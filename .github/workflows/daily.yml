@@ -9,9 +9,6 @@ on:
         description: "Only these sources, comma separated (empty = all)"
         required: false
         default: ""
-  push:
-    branches: [main]
-    paths: ["scraper/**", "requirements.txt"]
 
 permissions:
   contents: write
