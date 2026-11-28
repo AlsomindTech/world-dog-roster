@@ -1,9 +1,10 @@
-"""Translate the free-text fields (breed, notes) into the page languages with free open-source models.
+"""Translate the free-text fields into the page languages with free open-source models.
 
-Runs after run.py on the GitHub runner. No AI service is called: the models are Argos Translate packages
-(OpenNMT models run with CTranslate2 on the runner's CPU). Names (dog, shelter, city) are not translated.
+Runs after run.py on the GitHub runner. No AI service is called: the models are quickmt translation models
+(open, CC BY 4.0, run with CTranslate2 on the runner's CPU). Names (dog, shelter, city) are not translated.
+Breed names come from a hand-made table (BREEDS), because models translate breed names badly.
 
-Results are kept in site/data/i18n/cache.json so each text is translated once; only new text is translated
+Results are kept in site/data/i18n/cache3.json so each text is translated once; only new text is translated
 each day. Output: site/data/i18n/<lang>.json, one map {original text: translation} per page language.
 """
 import glob
@@ -11,22 +12,21 @@ import json
 import os
 import re
 import sys
+import shutil
 import time
-import zipfile
 
 import requests
 
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or "site")
 DATA = os.path.join(SITE, "data")
 OUT = os.path.join(DATA, "i18n")
-MODELS = os.path.expanduser(os.environ.get("MODEL_DIR") or "~/.cache/argos-models")
+MODELS = os.path.expanduser(os.environ.get("MODEL_DIR") or "~/.cache/quickmt-models")
 TIME_LIMIT = int(os.environ.get("TRANSLATE_SECONDS") or 1800)
-INDEX = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json"
-# the model host refuses requests that do not say who they are, so send the project's name like the scraper does
+# say who is downloading, like the scraper does
 UA = {"User-Agent": "world-dog-roster/1.0 (+https://github.com/AlsomindTech/world-dog-roster; translation models)"}
 
 LANGS = ["zh-TW", "en", "ja", "de", "fr", "pl", "es", "it"]  # page languages
-CODE = {"zh-TW": "zt", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it"}
+CODE = {"zh-TW": "zh", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it"}
 
 # Short fixed values and the program's own phrases: written by hand, not machine translated.
 FIXED = {
@@ -249,90 +249,149 @@ def collect():
     return texts, breeds
 
 
-class Engine:
-    def __init__(self):
-        self.index = None
-        self.loaded = {}
+SENT = re.compile(r"(?<=[.!?。！？…])\s+|(?<=[。！？])")
+WORD = re.compile(r"(?<![A-Za-z'’])[A-Za-z]+")  # a word; the "s" of "Pup's" is not a word of its own
 
-    def _index(self):
-        if self.index is None:
-            r = requests.get(INDEX, headers=UA, timeout=60)
-            r.raise_for_status()
-            self.index = r.json()
-        return self.index
+
+def sentences(text):
+    """Split text into sentences, as the model translates one sentence at a time best. Tiny pieces stay joined."""
+    out = []
+    for part in SENT.split(text):
+        part = part.strip()
+        if not part:
+            continue
+        if out and len(part) < 5:
+            out[-1] += ("" if re.search(r"[。！？]$", out[-1]) else " ") + part
+        else:
+            out.append(part)
+    return out or [text]
+
+
+def fix_case(text, freq):
+    """Headlines Written Like This or in CAPITALS translate badly: the model takes the words for names.
+    Each capitalised word gets the spelling the model saw most often in its own training data
+    (its word list keeps a score per spelling), so ordinary words become lower case and names stay."""
+    words = WORD.findall(text)
+    if len(words) < 3:
+        return text
+    capital = sum(1 for w in words if w[0].isupper())
+    shouting = [w for w in words if len(w) > 1 and w.isupper()]
+    if capital / len(words) < 0.6 and not shouting:
+        return text  # an ordinary sentence: leave it as written
+
+    def best(m):
+        w = m.group(0)
+        if w == "I" or not w[0].isupper():
+            return w
+        low, cap = w.lower(), w[0] + w[1:].lower()
+        if w.isupper() and len(w) > 1 and "\u2581" + low not in freq and "\u2581" + cap not in freq:
+            return w if len(w) <= 4 else cap  # short unknown capitals are usually abbreviations (UK, ICU)
+        lo, ca = freq.get("\u2581" + low), freq.get("\u2581" + cap)
+        if lo is not None and (ca is None or lo >= ca):
+            return low
+        return cap if w.isupper() else w
+
+    out = WORD.sub(best, text)
+    return re.sub(r"(^|[.!?:;…]\s+|\s[-–]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
+
+
+class Engine:
+    """quickmt models: free, open (CC BY 4.0), already in CTranslate2 form, one model per language pair.
+    Downloaded once from Hugging Face and kept between runs by the workflow cache."""
+    HUB = "https://huggingface.co"
+
+    def __init__(self):
+        self.loaded = {}
+        self.cc = {}
+
+    def _download(self, key, home):
+        repo = f"quickmt/quickmt-{key}"
+        r = requests.get(f"{self.HUB}/api/models/{repo}", headers=UA, timeout=60)
+        r.raise_for_status()
+        names = [x["rfilename"] for x in r.json().get("siblings", [])]
+        need = [n for n in names if "/" not in n and not re.match(r"(eole|README|\.)", n, re.I)]
+        if "model.bin" not in need:
+            raise RuntimeError(f"{repo}: no model.bin among {names[:20]}")
+        part = home + ".part"
+        shutil.rmtree(part, ignore_errors=True)
+        os.makedirs(part)
+        for n in need:
+            with requests.get(f"{self.HUB}/{repo}/resolve/main/{n}", headers=UA, timeout=900, stream=True) as resp:
+                resp.raise_for_status()
+                with open(os.path.join(part, n), "wb") as fh:
+                    for block in resp.iter_content(1 << 20):
+                        fh.write(block)
+        shutil.rmtree(home, ignore_errors=True)
+        os.replace(part, home)
 
     def load(self, src, dst):
-        key = f"{src}_{dst}"
+        key = f"{src}-{dst}"
         if key in self.loaded:
             return self.loaded[key]
         import ctranslate2
         import sentencepiece
         home = os.path.join(MODELS, key)
-        if not os.path.isdir(home):
-            pkg = next(p for p in self._index() if p.get("from_code") == src and p.get("to_code") == dst)
+        if not os.path.exists(os.path.join(home, "model.bin")):
             os.makedirs(MODELS, exist_ok=True)
-            zpath = home + ".zip"
-            url = next(u for u in pkg["links"] if u.startswith("http"))
-            print(f"downloading model {key} from {url}", flush=True)
-            with requests.get(url, headers=UA, timeout=300, stream=True) as r:
-                if r.status_code != 200:
-                    raise RuntimeError(f"model download {url} answered {r.status_code}")
-                with open(zpath, "wb") as fh:
-                    for block in r.iter_content(1 << 20):
-                        fh.write(block)
-            with zipfile.ZipFile(zpath) as z:
-                z.extractall(home)
-            os.remove(zpath)
-        model_dir = sp_path = meta = None
-        other_sp = []
-        for root, dirs, files in os.walk(home):
-            if "model.bin" in files and model_dir is None:
-                model_dir = root
-            if "sentencepiece.model" in files and sp_path is None:
-                sp_path = os.path.join(root, "sentencepiece.model")
-            other_sp += [os.path.join(root, f) for f in files if f.endswith(".model") and "stanza" not in root]
-            if "metadata.json" in files and meta is None:
-                meta = json.load(open(os.path.join(root, "metadata.json"), encoding="utf-8"))
-        sp_path = sp_path or (other_sp[0] if other_sp else None)
-        if not model_dir or not sp_path:
-            listing = [os.path.relpath(os.path.join(r, f), home) for r, _, fs in os.walk(home) for f in fs][:30]
-            raise RuntimeError(f"model {key}: files not recognised: {listing}")
-        translator = ctranslate2.Translator(model_dir, device="cpu", inter_threads=1, intra_threads=os.cpu_count() or 2)
-        sp = sentencepiece.SentencePieceProcessor(model_file=sp_path)
-        prefix = (meta or {}).get("target_prefix") or ""
-        self.loaded[key] = (translator, sp, prefix)
+            t = time.time()
+            self._download(key, home)
+            print(f"  model {key} downloaded ({time.time() - t:.0f}s)", flush=True)
+            open(os.path.join(MODELS, ".new"), "w").close()  # tells the workflow to save the models
+        joint = os.path.join(home, "joint.spm.model")
+        src_sp = sentencepiece.SentencePieceProcessor(model_file=joint if os.path.exists(joint) else os.path.join(home, "src.spm.model"))
+        tgt_sp = sentencepiece.SentencePieceProcessor(model_file=joint if os.path.exists(joint) else os.path.join(home, "tgt.spm.model"))
+        freq = {src_sp.id_to_piece(i): src_sp.get_score(i) for i in range(src_sp.get_piece_size())}
+        translator = ctranslate2.Translator(home, device="cpu", compute_type="int8", inter_threads=1,
+                                            intra_threads=os.cpu_count() or 2)
+        self.loaded[key] = (translator, src_sp, tgt_sp, freq)
         return self.loaded[key]
 
+    def chinese(self, conv):
+        if conv not in self.cc:
+            from opencc import OpenCC
+            self.cc[conv] = OpenCC(conv)
+        return self.cc[conv]
+
     def translate(self, src, dst, texts):
+        """src/dst are quickmt codes (en, zh, ja, de ...). Returns one translation per text, "" when it failed the checks."""
         if not texts:
             return []
-        translator, sp, prefix = self.load(src, dst)
-        out = []
-        for i in range(0, len(texts), 64):
-            chunk = texts[i:i + 64]
-            toks = [sp.encode(t, out_type=str) for t in chunk]
-            kw = {"target_prefix": [[prefix]] * len(toks)} if prefix else {}
-            res = translator.translate_batch(toks, beam_size=4, length_penalty=0.2, repetition_penalty=1.2,
-                                             no_repeat_ngram_size=4, max_batch_size=64, max_decoding_length=160,
-                                             replace_unknowns=True, **kw)
-            for r in res:
-                hyp = r.hypotheses[0]
-                if prefix and hyp and hyp[0] == prefix:
-                    hyp = hyp[1:]
-                text = sp.decode_pieces(hyp).replace("\u2581", " ").strip()
-                out.append(text)
-        return [x if ok(src, x) else "" for src, x in zip(texts, out)]
+        translator, src_sp, tgt_sp, freq = self.load(src, dst)
+        ids, sents = [], []
+        for i, t in enumerate(texts):
+            if src == "zh":
+                t = self.chinese("t2s").convert(t)  # the Chinese model reads simplified characters
+            for x in (sentences(t) if t.strip() else []):
+                ids.append(i)
+                sents.append(fix_case(x, freq) if src == "en" else x)
+        done = []
+        for i in range(0, len(sents), 64):
+            chunk = sents[i:i + 64]
+            toks = [x + ["</s>"] for x in src_sp.encode(chunk, out_type=str)]
+            res = translator.translate_batch(toks, beam_size=4, max_batch_size=32, max_decoding_length=256,
+                                             disable_unk=True)
+            done += [tgt_sp.decode(r.hypotheses[0]) for r in res]
+        joiner = "" if dst in ("zh", "ja") else " "
+        out = [""] * len(texts)
+        for i, x in zip(ids, done):
+            x = x.strip()
+            out[i] = (out[i] + joiner + x) if out[i] else x
+        if dst == "zh":
+            out = [self.chinese("s2twp").convert(x) for x in out]  # Taiwan characters and wording
+        return [x if ok(t, x) else "" for t, x in zip(texts, out)]
 
 
 def ok(src, out):
     """Reject output that is empty, far longer than the source, or repeats itself."""
-    return bool(out) and len(out) <= 3 * len(src) + 20 and not BAD.search(out)
+    if not out or len(out) > 6 * len(src) + 20:
+        return False
+    return not BAD.search(out) or bool(BAD.search(src))
 
 
 def main():
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
-    cache_path = os.path.join(OUT, "cache2.json")  # notes only; breed names come from the table
+    cache_path = os.path.join(OUT, "cache3.json")  # notes only; breed names come from the table
     try:
         cache = json.load(open(cache_path, encoding="utf-8"))
     except Exception:
@@ -376,6 +435,8 @@ def main():
         print("time limit reached; the rest is translated in the next run", flush=True)
     except Exception as e:
         print(f"translation stopped: {type(e).__name__}: {e}", flush=True)
+    for t in todo[:4]:  # a few examples in the log, to check the quality by eye
+        print("  example:", json.dumps({k: v for k, v in cache.get(t, {}).items()}, ensure_ascii=False)[:600], flush=True)
     # keep only text still in use, so the cache does not grow forever
     cache = {t: v for t, v in cache.items() if t in texts}
     with open(cache_path, "w", encoding="utf-8") as fh:
@@ -385,9 +446,9 @@ def main():
 
     breed_rows = {b: breed_names(b) for b in breeds}
     print(f"{len(breeds)} breed names, {sum(1 for v in breed_rows.values() if v)} found in the table", flush=True)
-    old = os.path.join(OUT, "cache.json")
-    if os.path.exists(old):
-        os.remove(old)
+    for old in ("cache.json", "cache2.json"):  # earlier, weaker translations
+        if os.path.exists(os.path.join(OUT, old)):
+            os.remove(os.path.join(OUT, old))
     for li, lang in enumerate(LANGS):
         m = {k: v[li] for k, v in FIXED.items()}
         for b, row in breed_rows.items():
