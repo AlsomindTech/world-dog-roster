@@ -1,0 +1,2 @@
+# Sources to read right away when this file is saved (comma separated). Empty = all.
+meetpets,spca_tw,cawia,doghome,thara,artt,cuddly
