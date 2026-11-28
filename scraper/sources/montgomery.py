@@ -40,7 +40,8 @@ def fetch(f):
             "org": "Montgomery County Animal Services",
             "status": "available",
             "photo": photo,
-            "link": URL,
+            "link": f"https://www.petharbor.com/pet.asp?uaid=MONT.{aid}",
+            "ref": aid,
             "note": f"編號 {aid}",
             "since": since,
         })

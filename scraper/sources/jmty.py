@@ -8,6 +8,7 @@ from scraper.common import cards
 
 NAME = "ジモティー 犬の里親募集（日本全國）"
 URL = "https://jmty.jp/all/pet-dog"
+MAX_AGE_DAYS = 180  # posts older than this are not counted as valid
 COMPLETE = True
 EXTRA = {}
 MAX_PAGES = 900

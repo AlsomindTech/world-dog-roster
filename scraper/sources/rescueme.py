@@ -11,6 +11,7 @@ from scraper.common import clean
 
 NAME = "Rescue Me!（美國各州，個人與救援團體刊登）"
 URL = "https://dog.rescueme.org/"
+MAX_AGE_DAYS = 180  # posts older than this are not counted as valid
 COMPLETE = True
 EXTRA = {}
 COMPLETE_SCOPES = set()

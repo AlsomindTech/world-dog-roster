@@ -52,6 +52,10 @@ def fetch(f):
             "status": status,
             "photo": photo,
             "link": "https://www.pet.gov.tw/AnimalApp/AnnounceMent.aspx?PageType=Adopt",
+            "link_kind": "shelter",  # no page per dog: ask the shelter with ref and contact
+            "ref": subid,
+            "contact": " ".join(x for x in ((x.get("shelter_name") or "").strip(), (x.get("shelter_tel") or "").strip(),
+                                            addr) if x),
             "note": note,
             "since": "" if (x.get("animal_opendate") or "").startswith("1900") else (x.get("animal_opendate") or "")[:10],
         })

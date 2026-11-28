@@ -5,6 +5,7 @@ NAME = "CUDDLY（收容所為傷病狗募醫療費）"
 URL = "https://cuddly.com/campaigns"
 LIST = "help"
 COMPLETE = True
+MAX_AGE_DAYS = 180
 EXTRA = {}
 API = "https://v2-api.prod2.cuddlytechnology.com/api/v1/campaigns"
 US_STATES = {s.lower() for s in (
@@ -28,6 +29,12 @@ def to_record(c):
     got = (c.get("funded_amount_cents") or 0) / 100
     need = f"目標 US${goal:,.0f}，已募 US${got:,.0f}" if goal else ""
     org = (c.get("organization") or {}).get("name", "")
+    if c.get("has_multiple_pets") or not c.get("pet_name"):
+        # a fundraiser for the rescue as a whole, not for one dog: level 3 (organisation)
+        return {"id": f"cuddly-{c['id']}", "tier": 3, "cc": cc, "name": org, "org": org, "status": "help",
+                "photo": c["profile_photo"], "link": f"https://cuddly.com/donate/{c['id']}/{c.get('slug', '')}",
+                "place": ", ".join(x for x in (c.get("city"), state) if x), "note": (c.get("title") or "")[:140],
+                "need": need, "since": (c.get("activated_at") or "")[:10], "list": "help"}
     return {"id": f"cuddly-{c['id']}", "cc": cc, "name": (c.get("pet_name") or "")[:60], "breed": "", "sex": "",
             "age": "", "place": ", ".join(x for x in (c.get("city"), state) if x), "org": org, "status": "help",
             "photo": c["profile_photo"], "link": f"https://cuddly.com/donate/{c['id']}/{c.get('slug', '')}",

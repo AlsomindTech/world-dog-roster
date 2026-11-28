@@ -13,6 +13,7 @@ from scraper.common import clean
 NAME = "台灣流浪動物救援協會（嘉義、台南）"
 URL = "https://thara.eoffering.org.tw/helpproject/helpproject?t_id=1"
 COMPLETE = True
+MAX_AGE_DAYS = 365  # cases older than a year are not counted as valid
 EXTRA = {}
 GONE = re.compile(r"已送出|過世|去世|離世|天使|已原放|原放\)|已認養|找到家|已送回|送回\)|已領回|已結案")
 ADOPT = re.compile(r"歡迎認養|開放認養|送養|待認養|預約認養|找尋一個家|找家")
