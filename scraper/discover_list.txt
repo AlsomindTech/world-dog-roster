@@ -1,0 +1,47 @@
+# Taiwan adoption
+tw_meetpets_dog https://www.meetpets.org.tw/pets/dog
+tw_meetpets_home https://www.meetpets.org.tw/
+tw_ptt_petget https://www.ptt.cc/bbs/Pet_Get/index.html
+tw_spca_home https://www.spca.org.tw/
+tw_spca_sitemap https://www.spca.org.tw/sitemap.xml
+tw_spca_luca https://www.spca.org.tw/post/luca
+tw_apa_home https://www.apatw.org/
+tw_apa_sitemap https://www.apatw.org/sitemap.xml
+tw_animalstaiwan https://www.animalstaiwan.org/
+tw_animalstaiwan_sm https://www.animalstaiwan.org/sitemap.xml
+tw_lhf_home https://www.lifeofhopefoundation.org/
+tw_lhf_sitemap https://www.lifeofhopefoundation.org/sitemap.xml
+tw_artt_home https://www.savedogs.org/
+tw_artt_sitemap https://www.savedogs.org/sitemap.xml
+tw_marys https://www.marysdoggies.org/
+tw_hotac https://www.hotac.org.tw/
+tw_rescueme https://dog.rescueme.org/tw
+tw_adoptadoggie https://www.adoptadoggie.org/
+tw_oceandog https://www.oceandogrescue.org/
+tw_savealife https://www.savealifesociety.ca/
+tw_wonderdogs https://www.wonderdogsrescue.ca/
+tw_dcard_pet https://www.dcard.tw/f/pet
+tw_taichung_en https://english.animal.taichung.gov.tw/
+# other adoption
+uk_dogstrust_list https://www.dogstrust.org.uk/rehoming/dogs
+uk_dogstrust_pd https://www.dogstrust.org.uk/page-data/rehoming/dogs/page-data.json
+ie_dogstrust https://www.dogstrust.ie/rehoming/dogs
+uk_bluecross https://www.bluecross.org.uk/rehome/dog
+nz_spca https://www.spca.nz/adopt
+us_adoptapet_robots https://www.adoptapet.com/robots.txt
+us_adoptapet_sm https://www.adoptapet.com/sitemaps/sitemap-index.xml
+sg_spca https://spca.org.sg/adopt/
+hk_spca https://www.spca.org.hk/what-we-do/animal-adoption/
+kr_animal https://www.animal.go.kr/front/awtis/protection/protectionList.do
+# help (sick / injured / disabled dogs needing support)
+help_cuddly_home https://cuddly.com/
+help_cuddly_sm https://cuddly.com/sitemap.xml
+help_cuddly_donate https://cuddly.com/donate
+help_cuddly_pet https://cuddly.com/donate/4947897/moo-moo
+help_gofundme https://www.gofundme.com/discover/animal-fundraiser
+help_givealittle https://givealittle.co.nz/browse/animals
+help_soidog_sponsor https://www.soidog.org/sponsor-a-dog
+help_soidog_sm https://www.soidog.org/sitemap.xml
+help_aau https://animalaidunlimited.org/
+help_greatergood https://greatergood.org/
+help_nfa https://www.networkforanimals.org/
