@@ -8,7 +8,10 @@ on:
       only:
         description: "Only these sources, comma separated (empty = all)"
         required: false
-        default: "meetpets,spca_tw,cawia,doghome,thara,artt,cuddly"
+        default: ""
+  push:
+    branches: [main]
+    paths: ["run_now.txt"]   # editing this file starts a run of the sources listed in it
 
 permissions:
   contents: write
@@ -49,9 +52,14 @@ jobs:
 
       - name: Fetch all sources and compare
         env:
-          ONLY_SOURCES: ${{ github.event.inputs.only }}
+          ONLY_INPUT: ${{ github.event.inputs.only }}
+          EVENT: ${{ github.event_name }}
           SITE_DIR: site
-        run: python scraper/run.py
+        run: |
+          ONLY_SOURCES="$ONLY_INPUT"
+          if [ "$EVENT" = "push" ]; then ONLY_SOURCES=$(grep -v '^#' run_now.txt | tr -d ' \n'); fi
+          echo "sources this run: ${ONLY_SOURCES:-all}"
+          ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
       - name: Add the page
         run: |
