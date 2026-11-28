@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>world dog roster · cleonap</title>
+<title>cleonap · world dog roster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -19,9 +19,9 @@ a{color:inherit}
 .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.brand{display:flex;flex-direction:column;gap:4px;margin-right:auto}
-.logo{font:900 22px/1 var(--serif);letter-spacing:.01em;text-decoration:none}
-.by{font-size:12px;line-height:1;color:var(--muted);text-decoration:none}.by b{font:900 13px/1 var(--serif);color:var(--ink)}.by:hover b{text-decoration:underline}
+.brand{display:flex;flex-direction:column;gap:5px;margin-right:auto;text-decoration:none;color:inherit}
+.logo{font:900 22px/1 var(--serif);letter-spacing:.01em}
+.sub{font-size:12px;line-height:1;color:var(--muted);letter-spacing:.03em}
 .lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .lang svg{width:18px;height:18px}
 select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 34px 6px 14px;
@@ -99,14 +99,13 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card h3{font-size:17px}
-  .hero{padding-top:36px}.page{padding-top:32px}.logo{font-size:19px}.btn{padding:8px 14px}
+  .hero{padding-top:36px}.page{padding-top:32px}.logo{font-size:20px}.btn{padding:8px 14px}
   .controls .count{width:100%;margin-left:0}footer .copy{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <div class="brand"><a class="logo" href="./">world dog roster</a>
-    <a class="by" id="byCleo" href="https://cleonap.com/" target="_blank" rel="noopener">by <b>cleonap</b></a></div>
+  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sub">world dog roster</span></a>
   <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
     <select id="lang" aria-label="Language"></select></label>
   <button class="btn ghost" id="contact" type="button"></button>
@@ -248,21 +247,21 @@ const T2 = {
 for (const k in T2) Object.assign(T[k], T2[k]);
 // cleonap: the memorial service for dogs made by the same team (Alsomind Tech)
 const T3 = {
- 'zh-TW': {cleoFoot:'cleonap：為離開的狗狗建一頁紀念', makerH:'製作者', goCleo:'前往 cleonap', cMail:'改用 Email 寄出',
+ 'zh-TW': {cWait:'剛剛已送出。請過一分鐘再送下一封。', cleoFoot:'cleonap：為離開的狗狗建一頁紀念', makerH:'製作者', goCleo:'前往 cleonap', cMail:'改用 Email 寄出',
    maker:'這份名單由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的狗狗線上紀念服務：為離開的狗狗建一頁紀念，親友可以點一盞燈、留一句話。'},
- en: {cleoFoot:'cleonap: a memorial page for a dog who has passed away', makerH:'Made by', goCleo:'Visit cleonap', cMail:'Send by email instead',
+ en: {cWait:'Your message was just sent. Please wait a minute before sending another.', cleoFoot:'cleonap: a memorial page for a dog who has passed away', makerH:'Made by', goCleo:'Visit cleonap', cMail:'Send by email instead',
    maker:'This list is made and maintained by cleonap, an online memorial service for dogs run by Alsomind Tech. Families make a page for a dog who has passed away, and friends can light a candle and leave a message.'},
- ja: {cleoFoot:'cleonap：旅立った犬の追悼ページ', makerH:'制作', goCleo:'cleonap を見る', cMail:'メールで送る',
+ ja: {cWait:'送信したばかりです。1 分ほどしてから送ってください。', cleoFoot:'cleonap：旅立った犬の追悼ページ', makerH:'制作', goCleo:'cleonap を見る', cMail:'メールで送る',
    maker:'このリストは cleonap が制作・運営しています。cleonap は Alsomind Tech が運営する犬のためのオンライン追悼サービスです。旅立った犬のページを作り、家族や友人がろうそくを灯し、メッセージを残せます。'},
- de: {cleoFoot:'cleonap: eine Gedenkseite für einen verstorbenen Hund', makerH:'Erstellt von', goCleo:'Zu cleonap', cMail:'Stattdessen per E-Mail senden',
+ de: {cWait:'Ihre Nachricht wurde gerade gesendet. Bitte warten Sie eine Minute.', cleoFoot:'cleonap: eine Gedenkseite für einen verstorbenen Hund', makerH:'Erstellt von', goCleo:'Zu cleonap', cMail:'Stattdessen per E-Mail senden',
    maker:'Diese Liste wird von cleonap erstellt und gepflegt, einem Online-Gedenkdienst für Hunde von Alsomind Tech. Familien legen eine Seite für einen verstorbenen Hund an; Freunde können eine Kerze anzünden und eine Nachricht hinterlassen.'},
- fr: {cleoFoot:'cleonap : une page souvenir pour un chien disparu', makerH:'Réalisé par', goCleo:'Voir cleonap', cMail:'Envoyer par e-mail',
+ fr: {cWait:'Votre message vient d’être envoyé. Attendez une minute avant d’en envoyer un autre.', cleoFoot:'cleonap : une page souvenir pour un chien disparu', makerH:'Réalisé par', goCleo:'Voir cleonap', cMail:'Envoyer par e-mail',
    maker:'Cette liste est réalisée et tenue à jour par cleonap, un service de mémorial en ligne pour chiens géré par Alsomind Tech. Les familles créent une page pour un chien disparu ; les proches peuvent allumer une bougie et laisser un message.'},
- pl: {cleoFoot:'cleonap: strona pamięci psa, który odszedł', makerH:'Autor', goCleo:'Przejdź do cleonap', cMail:'Wyślij e-mailem',
+ pl: {cWait:'Wiadomość została właśnie wysłana. Odczekaj minutę przed wysłaniem kolejnej.', cleoFoot:'cleonap: strona pamięci psa, który odszedł', makerH:'Autor', goCleo:'Przejdź do cleonap', cMail:'Wyślij e-mailem',
    maker:'Tę listę tworzy i prowadzi cleonap, internetowy serwis pamięci psów prowadzony przez Alsomind Tech. Rodziny tworzą stronę psa, który odszedł, a bliscy mogą zapalić świeczkę i zostawić wiadomość.'},
- es: {cleoFoot:'cleonap: una página en memoria de un perro que se fue', makerH:'Hecho por', goCleo:'Ir a cleonap', cMail:'Enviar por correo',
+ es: {cWait:'Tu mensaje se acaba de enviar. Espera un minuto para enviar otro.', cleoFoot:'cleonap: una página en memoria de un perro que se fue', makerH:'Hecho por', goCleo:'Ir a cleonap', cMail:'Enviar por correo',
    maker:'Esta lista la hace y mantiene cleonap, un servicio de memoriales en línea para perros de Alsomind Tech. Las familias crean una página para un perro que se fue y sus amigos pueden encender una vela y dejar un mensaje.'},
- it: {cleoFoot:'cleonap: una pagina in ricordo di un cane scomparso', makerH:'Realizzato da', goCleo:'Vai a cleonap', cMail:'Invia via e-mail',
+ it: {cWait:'Il messaggio è appena stato inviato. Attendi un minuto prima di inviarne un altro.', cleoFoot:'cleonap: una pagina in ricordo di un cane scomparso', makerH:'Realizzato da', goCleo:'Vai a cleonap', cMail:'Invia via e-mail',
    maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online per cani gestito da Alsomind Tech. Le famiglie creano una pagina per un cane scomparso e gli amici possono accendere una candela e lasciare un messaggio.'},
 };
 for (const k in T3) Object.assign(T[k], T3[k]);
@@ -271,6 +270,8 @@ const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medi
 const SUPPORT = 'support@alsomindtech.com';
 // messages go through FormSubmit (free form-to-email service) to SUPPORT
 const FORM_URL = 'https://formsubmit.co/ajax/' + SUPPORT;
+// junk-message checks: FormSubmit drops messages containing these words (at most 20)
+const BLOCK_WORDS = 'casino,viagra,cialis,bitcoin,crypto,forex,betting,porn,escort,loan,seo service,backlinks,guest post,rank your website,web design offer';
 const KOFI = 'https://ko-fi.com/ariescar/?hidefeed=true&widget=true&embed=true&preview=true';
 const AGE_FMT = {
   'zh-TW': (y,m) => (y ? y + '歲' : '') + (m ? m + '個月' : ''),
@@ -285,7 +286,7 @@ const AGE_FMT = {
 const PER = 60;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null};
+const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0};
 const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
 const fmt = n => Number(n).toLocaleString(S.lang);
 let regionNames = null;
@@ -400,7 +401,7 @@ function texts(){
   $('sCode').textContent = t('code') + ' (GitHub)'; $('sData').textContent = t('data');
   $('fCleo').textContent = t('cleoFoot'); $('sMakerH').textContent = t('makerH'); $('sMaker').textContent = t('maker');
   $('sCleo').textContent = t('goCleo') + ' →';
-  $('byCleo').href = cleo('header'); $('fCleo').href = cleo('footer'); $('sCleo').href = cleo('sources');
+  $('fCleo').href = cleo('footer'); $('sCleo').href = cleo('sources');
   if (S.sum) {
     $('total').textContent = fmt((S.sum.total || 0) + (S.sum.help_total || 0));
     $('sUpdated').textContent = t('updated', new Date(S.sum.updated).toLocaleString(S.lang, {dateStyle:'medium', timeStyle:'short'}));
@@ -485,16 +486,18 @@ function closeDlg(d){ if (typeof d.close === 'function') d.close(); else d.remov
 async function sendForm(e){
   e.preventDefault();
   const f = e.target, st = $('cStatus');
-  if (f.elements._honey.value) return;  // filled in by a spam program, not a person
   const name = $('cName').value.trim(), email = $('cEmail').value.trim(), message = $('cMsg').value.trim();
+  // spam programs fill the hidden field or send within a moment of the window opening: show "sent" and send nothing
+  if (f.elements._honey.value || Date.now() - S.opened < 4000) { st.className = 'msg ok'; st.textContent = t('cSent'); f.reset(); return; }
+  if (Date.now() - S.lastSent < 60000) { st.className = 'msg'; st.textContent = t('cWait'); return; }  // one message a minute
   $('cSend').disabled = true; st.className = 'msg'; st.textContent = t('cSending');
   try {
     const r = await fetch(FORM_URL, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
       body: JSON.stringify({name, email, message, _replyto: email, _subject: 'world dog roster：' + (name || email),
-        _template: 'table', page: location.href, language: S.lang})});
+        _template: 'table', _blacklist: BLOCK_WORDS, page: location.href, language: S.lang})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
-    st.className = 'msg ok'; st.textContent = t('cSent'); f.reset();
+    st.className = 'msg ok'; st.textContent = t('cSent'); f.reset(); S.lastSent = Date.now();
   } catch (err) {
     // tell the visitor what happened and give a way that always works: their own email program
     const mail = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('world dog roster：' + (name || email)) +
@@ -543,13 +546,13 @@ for (const tab of ['adopt','help']) $('t-' + tab).onclick = () => {
   S.cc = null; render();
 };
 $('more').onclick = () => { S.shown += PER * 2; render(); };
-$('contact').onclick = () => { $('cStatus').textContent = ''; openDlg($('dlgContact')); };
+$('contact').onclick = () => { $('cStatus').textContent = ''; S.opened = Date.now(); openDlg($('dlgContact')); };
 $('sponsor').onclick = () => { if (!$('kofi').src) $('kofi').src = KOFI; openDlg($('dlgSponsor')); };
 $('cForm').addEventListener('submit', sendForm);
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => closeDlg(b.closest('dialog'));
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) closeDlg(d); });
 window.addEventListener('hashchange', route);
-document.querySelector('.logo').onclick = e => {
+document.querySelector('.brand').onclick = e => {
   if (location.hash === '#sources') { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); route(); }
 };
 
