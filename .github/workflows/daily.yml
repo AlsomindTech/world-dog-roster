@@ -61,19 +61,32 @@ jobs:
           echo "sources this run: ${ONLY_SOURCES:-all}"
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
-      - name: Keep the translation models between runs
-        uses: actions/cache@v4
+      - name: Get the translation models saved by earlier runs
+        uses: actions/cache/restore@v4
         with:
-          path: ~/.cache/argos-models
-          key: argos-models-v1
+          path: ~/.cache/quickmt-models
+          key: quickmt-models-${{ github.run_id }}
+          restore-keys: quickmt-models-
 
       - name: Translate new text (free open-source models, no AI service)
+        id: tr
         continue-on-error: true
         timeout-minutes: 45
         env:
           SITE_DIR: site
           TRANSLATE_SECONDS: "2100"
-        run: python scraper/translate.py
+        run: |
+          status=0
+          python scraper/translate.py || status=$?
+          if [ -f ~/.cache/quickmt-models/.new ]; then rm ~/.cache/quickmt-models/.new; echo "new=1" >> "$GITHUB_OUTPUT"; fi
+          exit $status
+
+      - name: Keep newly downloaded models for the next runs
+        if: steps.tr.outputs.new == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/quickmt-models
+          key: quickmt-models-${{ github.run_id }}
 
       - name: Add the page
         run: |
