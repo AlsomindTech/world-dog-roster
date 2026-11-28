@@ -26,7 +26,10 @@ PREF = {
     "kagoshima": "鹿児島県", "okinawa": "沖縄県",
 }
 ART = r"^https://jmty\.jp/([a-z_]+)/pet-dog/article-([0-9a-z]+)/?$"
-CLOSED = re.compile(r"(里親決定|決まりました|決定しました|募集終了|受付終了|締め切り|締切|成約|迷子|譲ってください|譲って下さい)")
+# the poster says the dog went to its new family: counted as adopted (only these exact phrases)
+ADOPTED = re.compile(r"(里親(?:さん|様)?(?:が|も)?(?:決定|決まりました|決まりまし)|譲渡(?:先)?決定|譲渡済)")
+CLOSED = re.compile(r"(決まりました|決定しました|募集終了|受付終了|締め切り|締切|成約|迷子|譲ってください|譲って下さい)")
+CONFIRM_MAX = 100  # posts that left the list and are opened once a day to look for 里親決定 (3 s apart)
 RESERVED = re.compile(r"(候補|お見合い|交渉中|予約|商談中|仮決定|トライアル)")
 SEX = {"オス": "公", "メス": "母"}
 
@@ -47,7 +50,8 @@ def parse(html_text, base, today=None):
     for link, c in cards(html_text, base, ART).items():
         m = re.match(ART, link)
         title = c["title"] or c["text"][:60]
-        if CLOSED.search(title):
+        adopted = bool(ADOPTED.search(title))
+        if CLOSED.search(title) and not adopted:
             continue
         photo = c["img"] if c["img"] and "no_img" not in c["img"] and "/articles/images/" in c["img"] else ""
         txt = c["text"]
@@ -75,7 +79,7 @@ def parse(html_text, base, today=None):
         out.append({
             "id": f"jp-jmty-{m.group(2)}", "cc": "JP", "name": title[:80], "breed": breed, "sex": sex,
             "age": age, "place": f"{pref}{city}" if city and pref else (pref or city),
-            "org": "ジモティー", "status": "reserved" if RESERVED.search(title) else "listed",
+            "org": "ジモティー", "status": "adopted" if adopted else ("reserved" if RESERVED.search(title) else "listed"),
             "photo": photo, "link": link, "note": "", "since": since,
         })
     return out
@@ -110,3 +114,24 @@ def fetch(f):
     if not recs:
         raise RuntimeError("no listings parsed")
     return recs
+
+
+def confirm_adopted(f, gone):
+    """Posts that left the list: open each once (at most CONFIRM_MAX a day) and return {id: proof} for those
+    whose page title now says the dog found its family (里親決定 …). Anything else is not counted as adopted."""
+    from bs4 import BeautifulSoup
+    out = {}
+    f.host_delay["jmty.jp"] = 3.0
+    for r in gone[:CONFIRM_MAX]:
+        try:
+            g = f.get(r["link"], timeout=40, retries=1)
+            if g.status_code != 200:
+                continue
+            soup = BeautifulSoup(g.text, "lxml")
+            head = " ".join(x.get_text(" ") for x in soup.select("title, h1"))
+            m = ADOPTED.search(head)
+            if m:
+                out[r["id"]] = f"ジモティー投稿標題：{m.group(1)}"
+        except Exception:
+            continue
+    return out
