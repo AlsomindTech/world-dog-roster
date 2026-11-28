@@ -1,26 +1,10 @@
-# round 2
-tw_meetpets_feed https://www.meetpets.org.tw/pets/dog/feed
-tw_meetpets_p2 https://www.meetpets.org.tw/pets/dog?page=2
-tw_meetpets_node https://www.meetpets.org.tw/content/82555
-tw_meetpets_full https://www.meetpets.org.tw/files_meetpets/IMG_2276_0.jpeg
-tw_spca_adopt https://www.spca.org.tw/help/adopt
-tw_spca_rehoming https://www.spca.org.tw/help/rehoming
-tw_artt_adopt https://www.savedogs.org/index.php/Adoption
-tw_artt_follow https://www.savedogs.org/index.php/RescueFollowups
-tw_artt_ocean https://cross-ocean.savedogs.org/
-tw_thara_dogs https://thara.eoffering.org.tw/helpproject/helpproject?t_id=1
-tw_thara_case https://thara.eoffering.org.tw/helpproject/helpproject_ct?i_id=1002&p_id=8
-tw_dogslover_eo https://dogslover.eoffering.org.tw/sponsor/project?p_id=2
-tw_dogslover https://www.dogslover.org.tw/AdoptMeList
-tw_garden_eo https://offerdoghome.eoffering.org.tw/
-tw_garden_site https://www.doghome.org.tw/
-tw_mixdogcat https://mixdogcat.eoffering.org.tw/
-tw_ksapa https://ksapa.eoffering.org.tw/
-tw_cawia https://www.cawia.org/
-tw_tsaca https://tsaca.org.tw/
-tw_tnranimal https://www.tnranimal.org.tw/
-tw_igiving https://www.igiving.org.tw/npo
-help_cuddly_dog https://cuddly.com/campaigns?species=dog
-help_cuddly_cursor https://cuddly.com/campaigns?cursor=eyJhY3RpdmF0ZWRfYXQiOiIyMDI2LTExLTI1IDE3OjAxOjIyIiwiaWQiOjQ5NjU3MjcsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0
-help_cuddly_api https://v2-api.prod2.cuddlytechnology.com/api/v1/campaigns?species=dog
-help_aau_rescues https://www.animalaidunlimited.org/rescues/
+# round 3
+tw_garden_all https://www.doghome.org.tw/all_stories.php
+tw_cathome https://www.cathome.org.tw/
+tw_cawia_wait https://www.cawia.org/component/zoo/advanced-search/23.html?Itemid=212
+tw_cawia_sponsor https://www.cawia.org/component/zoo/advanced-search/22.html?Itemid=211
+tw_dogslover_case https://dogslover.eoffering.org.tw/sponsor/project_ct?i_id=26&p_id=2
+tw_spca_barbie https://www.spca.org.tw/post/barbie
+tw_spca_cat_tab https://www.spca.org.tw/help/rehoming?type=cat
+tw_artt_case https://www.savedogs.org/index.php/RescueFollowups/page?id=277
+tw_thara_p17 https://thara.eoffering.org.tw/helpproject/helpproject?t_id=1&page=17
