@@ -64,6 +64,7 @@ def main():
     except Exception:
         prev_version = None
     fresh = prev_version != STATE_VERSION
+    prev_all = prev  # used to keep a failed source's records and the sources not read in this run
     if fresh:
         print(f"state version {prev_version} -> {STATE_VERSION}: starting fresh, no change events this run", flush=True)
         prev = {}
@@ -84,7 +85,7 @@ def main():
                 r["src"] = name
                 ok_recs.append(r)
             before = sum(1 for v in prev.values() if v.get("src") == name)
-            if before >= 50 and len(ok_recs) < before * 0.5:
+            if not fresh and before >= 50 and len(ok_recs) < before * 0.5:
                 raise RuntimeError(f"count fell from {before} to {len(ok_recs)}; treated as a failed read")
             for r in ok_recs:
                 current[r["id"]] = r
@@ -102,7 +103,7 @@ def main():
         except Exception as e:
             traceback.print_exc()
             # keep the previous records of a failed source, so they do not count as 'left'
-            kept = {k: v for k, v in prev.items() if v.get("src") == name}
+            kept = {k: v for k, v in prev_all.items() if v.get("src") == name}
             for k, v in kept.items():
                 v = dict(v)
                 v["stale"] = True
@@ -111,6 +112,24 @@ def main():
                                "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
                                "seconds": round(time.time() - t0)})
             print(f"[{name}] FAILED, kept {len(kept)} from previous run: {e}", flush=True)
+
+    # sources not read in this run (ONLY_SOURCES set): keep their records as they are
+    read_now = set(names)
+    carried = 0
+    for k, v in prev_all.items():
+        if v.get("src") not in read_now and k not in current:
+            current[k] = v
+            carried += 1
+    if carried:
+        print(f"kept {carried} records of sources not read in this run", flush=True)
+        old_rep = {}
+        try:
+            old_rep = {x["id"]: x for x in json.load(open(os.path.join(DOCS, "summary.json"), encoding="utf-8"))["sources"]}
+        except Exception:
+            pass
+        for sid in sorted({v.get("src") for v in prev_all.values()} - read_now):
+            if sid in old_rep:
+                src_report.append(old_rep[sid])
 
     # ---- compare with previous run ----
     ok_sources = {s["id"] for s in src_report if s["ok"] and s.get("complete", True)}

@@ -19,6 +19,8 @@ class Fetcher:
         self.timeout = timeout
         self.last = {}
         self.robots = {}
+        self.robots_status = {}
+        self.host_delay = {}  # host -> minimum seconds between requests, for sites that ask for more
         self.count = 0
 
     def _robots(self, url):
@@ -30,6 +32,7 @@ class Fetcher:
             try:
                 r = self.s.get(base + "/robots.txt", timeout=20)
                 status = r.status_code
+                self.robots_status[base] = status
                 if status in (401, 403):
                     rp.disallow_all = True
                 elif status >= 400:
@@ -49,10 +52,14 @@ class Fetcher:
             d = self._robots(url).crawl_delay(UA)
         except Exception:
             d = None
-        return max(self.delay, float(d or 0))
+        return max(self.delay, float(d or 0), self.host_delay.get(urlparse(url).netloc, 0))
 
     def get(self, url, check_robots=True, retries=2, **kw):
         if check_robots and not self.allowed(url):
+            p = urlparse(url)
+            st = self.robots_status.get(f"{p.scheme}://{p.netloc}")
+            if st in (401, 403):
+                raise PermissionError(f"site refused this runner (robots.txt answered {st}); will retry next run")
             raise PermissionError(f"robots.txt disallows {url}")
         host = urlparse(url).netloc
         wait = self.crawl_delay(url) - (time.time() - self.last.get(host, 0))
