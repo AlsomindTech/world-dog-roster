@@ -1,0 +1,82 @@
+name: daily-update
+
+on:
+  schedule:
+    - cron: "17 20 * * *"   # every day 04:17 Taipei time
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these sources, comma separated (empty = all)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["scraper/**", "docs/**", "requirements.txt", ".github/workflows/daily.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore yesterday's data from the state branch
+        run: |
+          mkdir -p site
+          if git fetch --depth=1 origin state; then
+            git archive --format=tar FETCH_HEAD | tar -x -C site
+            echo "restored $(find site -type f | wc -l) files"
+          else
+            echo "no state branch yet (first run)"
+          fi
+
+      - name: Fetch all sources and compare
+        env:
+          ONLY_SOURCES: ${{ github.event.inputs.only }}
+          SITE_DIR: site
+        run: python scraper/run.py
+
+      - name: Add the page
+        run: |
+          cp docs/index.html site/index.html
+          touch site/.nojekyll
+
+      - name: Save today's data to the state branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd site
+          rm -rf .git
+          git init -q -b state
+          git config user.name "dog-roster-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "data $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" state
+          rm -rf .git
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
