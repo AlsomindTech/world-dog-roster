@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "README.md"]
 
 permissions:
   contents: read
@@ -30,6 +30,7 @@ jobs:
           git fetch --depth=1 origin state
           git archive --format=tar FETCH_HEAD | tar -x -C site
           cp docs/index.html site/index.html
+          cp README.md site/README.md  # shown on the sources page
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

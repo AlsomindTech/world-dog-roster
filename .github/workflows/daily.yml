@@ -91,6 +91,7 @@ jobs:
       - name: Add the page
         run: |
           cp docs/index.html site/index.html
+          cp README.md site/README.md  # shown on the sources page
           touch site/.nojekyll
 
       - name: Save today's data to the state branch
