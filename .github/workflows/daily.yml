@@ -8,7 +8,7 @@ on:
       only:
         description: "Only these sources, comma separated (empty = all)"
         required: false
-        default: ""
+        default: "meetpets,spca_tw,cawia,doghome,thara,artt,cuddly"
 
 permissions:
   contents: write
