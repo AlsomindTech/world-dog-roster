@@ -4,7 +4,7 @@ Runs after run.py on the GitHub runner. No AI service is called: the models are 
 (open, CC BY 4.0, run with CTranslate2 on the runner's CPU). Names (dog, shelter, city) are not translated.
 Breed names come from a hand-made table (BREEDS), because models translate breed names badly.
 
-Results are kept in site/data/i18n/cache3.json so each text is translated once; only new text is translated
+Results are kept in site/data/i18n/cache4.json so each text is translated once; only new text is translated
 each day. Output: site/data/i18n/<lang>.json, one map {original text: translation} per page language.
 """
 import glob
@@ -213,7 +213,7 @@ def breed_names(text):
 
 
 AGE = re.compile(r"^(?:約)?(?:(\d+)歲)?(?:(\d+)個月)?$")
-BAD = re.compile(r"(.{1,6}?)\1{3,}")  # the same piece repeated: a broken translation
+BAD = re.compile(r"([^\W\d_]{1,6}?)\1{3,}")  # the same letters repeated: a broken translation
 
 
 def detect(s):
@@ -240,7 +240,7 @@ def collect():
                 v = r.get(field)
                 if not isinstance(v, str) or not v.strip():
                     continue
-                if field == "age" and AGE.match(v.strip()):
+                if field == "age" and AGE.match(re.sub(r"\s+", "", v)):
                     continue  # ages like 2歲3個月 are written out by the page itself
                 for part in v.split("｜"):
                     part = part.strip()
@@ -268,6 +268,11 @@ def sentences(text):
 
 
 def fix_case(text, freq):
+    """freq(word) -> how likely the model finds this spelling (higher = more usual)."""
+    return _fix_case(text, freq)
+
+
+def _fix_case(text, freq):
     """Headlines Written Like This or in CAPITALS translate badly: the model takes the words for names.
     Each capitalised word gets the spelling the model saw most often in its own training data
     (its word list keeps a score per spelling), so ordinary words become lower case and names stay."""
@@ -283,13 +288,10 @@ def fix_case(text, freq):
         w = m.group(0)
         if w == "I" or not w[0].isupper():
             return w
-        low, cap = w.lower(), w[0] + w[1:].lower()
-        if w.isupper() and len(w) > 1 and "\u2581" + low not in freq and "\u2581" + cap not in freq:
-            return w if len(w) <= 4 else cap  # short unknown capitals are usually abbreviations (UK, ICU)
-        lo, ca = freq.get("\u2581" + low), freq.get("\u2581" + cap)
-        if lo is not None and (ca is None or lo >= ca):
-            return low
-        return cap if w.isupper() else w
+        choices = [w.lower(), w[0] + w[1:].lower()]
+        if w.isupper() and len(w) <= 4:
+            choices.append(w)  # short capitals may be abbreviations (UK, ICU)
+        return max(choices, key=freq)  # first wins a tie: lower case
 
     out = WORD.sub(best, text)
     return re.sub(r"(^|[.!?:;…]\s+|\s[-–]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
@@ -340,10 +342,18 @@ class Engine:
         joint = os.path.join(home, "joint.spm.model")
         src_sp = sentencepiece.SentencePieceProcessor(model_file=joint if os.path.exists(joint) else os.path.join(home, "src.spm.model"))
         tgt_sp = sentencepiece.SentencePieceProcessor(model_file=joint if os.path.exists(joint) else os.path.join(home, "tgt.spm.model"))
-        freq = {src_sp.id_to_piece(i): src_sp.get_score(i) for i in range(src_sp.get_piece_size())}
+        scores = {}
+
+        def freq(word):
+            if word not in scores:
+                scores[word] = sum(src_sp.get_score(i) for i in src_sp.encode(word))
+            return scores[word]
+
+        latin = [[tgt_sp.id_to_piece(i)] for i in range(tgt_sp.get_piece_size())
+                 if re.search(r"[A-Za-z]", tgt_sp.id_to_piece(i))]
         translator = ctranslate2.Translator(home, device="cpu", compute_type="int8", inter_threads=1,
                                             intra_threads=os.cpu_count() or 2)
-        self.loaded[key] = (translator, src_sp, tgt_sp, freq)
+        self.loaded[key] = (translator, src_sp, tgt_sp, freq, latin)
         return self.loaded[key]
 
     def chinese(self, conv):
@@ -356,21 +366,39 @@ class Engine:
         """src/dst are quickmt codes (en, zh, ja, de ...). Returns one translation per text, "" when it failed the checks."""
         if not texts:
             return []
-        translator, src_sp, tgt_sp, freq = self.load(src, dst)
+        translator, src_sp, tgt_sp, freq, latin = self.load(src, dst)
         ids, sents = [], []
+        keep = set()
         for i, t in enumerate(texts):
+            if src == "en" and re.fullmatch(r"[A-Za-z][a-z]+|[A-Z]+", t.strip()) and freq(t.strip().lower()) < freq(t.strip()):
+                keep.add(i)  # one word that is more likely a name (Bamse, Riya): not translated
+                continue
             if src == "zh":
                 t = self.chinese("t2s").convert(t)  # the Chinese model reads simplified characters
             for x in (sentences(t) if t.strip() else []):
                 ids.append(i)
                 sents.append(fix_case(x, freq) if src == "en" else x)
-        done = []
-        for i in range(0, len(sents), 64):
-            chunk = sents[i:i + 64]
+        def run(chunk, **kw):
             toks = [x + ["</s>"] for x in src_sp.encode(chunk, out_type=str)]
             res = translator.translate_batch(toks, beam_size=4, max_batch_size=32, max_decoding_length=256,
-                                             disable_unk=True)
-            done += [tgt_sp.decode(r.hypotheses[0]) for r in res]
+                                             disable_unk=True, **kw)
+            return [tgt_sp.decode(r.hypotheses[0]) for r in res]
+
+        done = []
+        for i in range(0, len(sents), 64):
+            done += run(sents[i:i + 64])
+        if dst in ("zh", "ja"):
+            # these models sometimes copy the English instead of translating it; such sentences are
+            # translated again with letters A-Z switched off, so the model has to write Chinese or Japanese
+            again = [k for k, (a, b) in enumerate(zip(sents, done)) if copied(a, b)]
+            try:
+                for i in range(0, len(again), 64):
+                    part = again[i:i + 64]
+                    for k, x in zip(part, run([sents[k] for k in part], suppress_sequences=latin)):
+                        done[k] = x
+                print(f"    {src}-{dst}: {len(again)} copied sentences translated again", flush=True)
+            except Exception as e:  # keep the first result rather than lose the language
+                print(f"    {src}-{dst}: second try failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
         joiner = "" if dst in ("zh", "ja") else " "
         out = [""] * len(texts)
         for i, x in zip(ids, done):
@@ -378,7 +406,20 @@ class Engine:
             out[i] = (out[i] + joiner + x) if out[i] else x
         if dst == "zh":
             out = [self.chinese("s2twp").convert(x) for x in out]  # Taiwan characters and wording
+        for i in keep:
+            out[i] = texts[i]
         return [x if ok(t, x) else "" for t, x in zip(texts, out)]
+
+
+def copied(src, out):
+    """True when the output repeats three or more words of the English source in a row."""
+    a = [w.lower() for w in re.findall(r"[A-Za-z]+", src)]
+    b = [w.lower() for w in re.findall(r"[A-Za-z]+", out)]
+    n = min(3, len(a))
+    if n == 0 or len(b) < n:
+        return False
+    grams = {tuple(a[i:i + n]) for i in range(len(a) - n + 1)}
+    return any(tuple(b[i:i + n]) in grams for i in range(len(b) - n + 1))
 
 
 def ok(src, out):
@@ -391,7 +432,7 @@ def ok(src, out):
 def main():
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
-    cache_path = os.path.join(OUT, "cache3.json")  # notes only; breed names come from the table
+    cache_path = os.path.join(OUT, "cache4.json")  # notes only; breed names come from the table
     try:
         cache = json.load(open(cache_path, encoding="utf-8"))
     except Exception:
@@ -446,7 +487,7 @@ def main():
 
     breed_rows = {b: breed_names(b) for b in breeds}
     print(f"{len(breeds)} breed names, {sum(1 for v in breed_rows.values() if v)} found in the table", flush=True)
-    for old in ("cache.json", "cache2.json"):  # earlier, weaker translations
+    for old in ("cache.json", "cache2.json", "cache3.json"):  # earlier, weaker translations
         if os.path.exists(os.path.join(OUT, old)):
             os.remove(os.path.join(OUT, old))
     for li, lang in enumerate(LANGS):
