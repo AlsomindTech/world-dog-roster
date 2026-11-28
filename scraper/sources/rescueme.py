@@ -13,6 +13,8 @@ NAME = "Rescue Me!（美國各州，個人與救援團體刊登）"
 URL = "https://dog.rescueme.org/"
 COMPLETE = True
 EXTRA = {}
+COMPLETE_SCOPES = set()
+PAGE_CAP = 250  # a state page shows at most this many posts
 
 STATES = [
     "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
@@ -62,9 +64,10 @@ def parse(html_text, cc):
 
 def fetch(f):
     global COMPLETE
-    COMPLETE = True
+    COMPLETE = False  # big states show only their newest posts, so 'left' is judged per state
     EXTRA.clear()
-    recs, seen, failed, missing = [], set(), [], []
+    COMPLETE_SCOPES.clear()
+    recs, seen, failed, missing, capped = [], set(), [], [], []
     pages = [(s, "US") for s in STATES] + list(OTHER.items())
     for slug, cc in pages:
         try:
@@ -73,7 +76,13 @@ def fetch(f):
                 missing.append(slug)
                 continue
             r.raise_for_status()
-            for x in parse(r.text, cc):
+            got = parse(r.text, cc)
+            if len(got) >= PAGE_CAP:
+                capped.append(slug)
+            else:
+                COMPLETE_SCOPES.add(slug)
+            for x in got:
+                x["scope"] = slug
                 if x["id"] not in seen:
                     seen.add(x["id"])
                     recs.append(x)
@@ -81,8 +90,7 @@ def fetch(f):
             failed.append(f"{slug}: {type(e).__name__}")
     EXTRA["failed"] = failed
     EXTRA["missing"] = missing
-    if failed:
-        COMPLETE = False
+    EXTRA["capped_at_250"] = capped
     if not recs:
         raise RuntimeError("no dogs parsed")
     return recs

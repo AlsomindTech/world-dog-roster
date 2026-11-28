@@ -12,7 +12,7 @@ STATUS = {"OPEN": "available", "ADOPTED": "adopted"}
 def fetch(f):
     rows = []
     for page in range(60):
-        r = f.get(f"{API}&$top=1000&$skip={page * 1000}")
+        r = f.get(f"{API}&$top=1000&$skip={page * 1000}", timeout=180)
         r.raise_for_status()
         batch = r.json()
         if not batch:
@@ -53,6 +53,6 @@ def fetch(f):
             "photo": photo,
             "link": "https://www.pet.gov.tw/AnimalApp/AnnounceMent.aspx?PageType=Adopt",
             "note": note,
-            "since": (x.get("animal_opendate") or "")[:10],
+            "since": "" if (x.get("animal_opendate") or "").startswith("1900") else (x.get("animal_opendate") or "")[:10],
         })
     return out

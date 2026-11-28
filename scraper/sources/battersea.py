@@ -27,10 +27,10 @@ def parse(html_text, base):
         name, breed, age = slug.replace("-", " ").title(), "", ""
         if rest:
             name = rest[0]
-            if "Age" in rest:
-                i = rest.index("Age")
-                breed = " ".join(rest[1:i])
-                age = _age(rest[i + 1:])
+            ai = next((i for i, x in enumerate(rest) if x.startswith("Age")), None)
+            if ai is not None:
+                breed = " ".join(rest[1:ai])
+                age = _age([x[3:] if x.startswith("Age") else x for x in rest[ai:]])
             elif len(rest) > 1:
                 breed = rest[1]
         if breed and ":" in breed:  # 'Terrier: Staff Bull' -> 'Staff Bull Terrier'
