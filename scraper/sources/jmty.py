@@ -84,6 +84,7 @@ def fetch(f):
     global COMPLETE
     COMPLETE = True
     EXTRA.clear()
+    f.host_delay["jmty.jp"] = 3.0  # the site asks crawlers for at least 2 s between requests
     recs, seen, empty_run = [], set(), 0
     last = 0
     for n in range(1, MAX_PAGES + 1):
