@@ -63,10 +63,11 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 
 網址開頭：`https://alsomindtech.github.io/world-dog-roster/data/game/`
 
-- `manifest.json`：更新時間、有效規則、三級資料各有幾筆、每個檔案的位置（先讀這個）
+- `manifest.json`：格式版本（`schema`）、更新時間、有效規則、欄位說明（`fields`）、三級資料各有幾筆、每個檔案的位置（先讀這個）
 - `t1/<國家代碼>-<n>.json`：第 1 級，單隻狗＋照片
 - `t2/<國家代碼>-<n>.json`：第 2 級，單隻狗、沒有照片
 - `t3.json`：第 3 級，組織（沒有單隻狗的資料）
+- `sample.json`：每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家至少 5 隻（不足 5 隻就全部）
 
 這裡只放「目前有效」的資料：
 1. 程式在今天或昨天，於原網站目前的名單上實際看到（欄位 `checked`）
@@ -76,7 +77,22 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 5. 組織：網站今天打得開，而且頁面上看得到一年內的日期
 6. `link_kind` 是 `page` 時，`link` 是這隻狗自己的頁面；是 `shelter` 時，找不到這隻狗自己的頁面，用 `ref`（收容編號）和 `contact` 向收容所查詢
 
-主要欄位：`id`、`tier`（1/2/3）、`list`（adopt 認養／help 幫助）、`cc`（國家）、`name`、`photo`、`link`、`org`、`place`、`sex`、`age`、`breed`、`status`、`since`（刊登或入所日）、`first`（第一次看到）、`checked`（最後確認日）、`src`（來源）
+主要欄位：`id`、`tier`（1/2/3）、`list`（adopt 認養／help 幫助）、`cc`（國家）、`name`、`photo`、`link`、`link_kind`、`org`、`place`、`sex`、`age`、`breed`、`status`、`since`（刊登或入所日）、`first`（第一次看到）、`checked`（最後確認日）、`src`（來源）
+
+原網站有寫才有的欄位：
+- `color`：毛色，原網站的寫法（農業部、TailHarbor、Montgomery County）
+- `size`：S / M / L / XL（農業部、TailHarbor、Montgomery County）
+- `neutered`：true 已結紮 / false 未結紮
+- `need`：幫助區的募款目標與已募金額（數字）
+
+從原網站文字算出來的欄位（算不出來就不給）：
+- `sex_code`：M 公 / F 母
+- `age_months`：知道歲數時的月數（「約 3 歲」算 36 個月）
+- `stage`：puppy 未滿 1 歲 / adult 1 到 7 歲 / senior 7 歲以上，分法照全國動物收容管理系統；原網站只寫幼犬、成犬、老犬時照它
+- `breed_std`：品種的標準英文名（`scraper/translate.py` 的品種對照表找得到才給）
+- `mix`：true 混種 / false 標示為單一品種
+
+欄位只會增加；改變意思或拿掉欄位時，`manifest.json` 的 `schema` 會加 1。
 
 ## 檔案
 
