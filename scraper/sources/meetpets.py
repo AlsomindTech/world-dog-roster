@@ -33,7 +33,7 @@ def parse(html_text):
         out.append({"id": f"tw-meetpets-{node.group(1)}", "cc": "TW", "name": name[:60], "breed": "", "sex": "",
                     "age": field(".view-data-node-data-field-pet-age-field-pet-age-value").replace(" 了", ""),
                     "place": field(".view-data-node-data-field-county-field-county-value"),
-                    "org": "台灣認養地圖（個人或團體刊登）",
+                    "org": "台灣認養地圖",
                     "status": "adopted" if DONE.search(title) else "listed",
                     "photo": photo, "link": "https://www.meetpets.org.tw/content/" + node.group(1),
                     "note": title[:80]})

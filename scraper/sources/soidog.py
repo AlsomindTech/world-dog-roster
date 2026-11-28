@@ -28,14 +28,15 @@ def parse(html_text, base):
         size = re.search(r"\b(?:Male|Female),\s*(Small|Medium|Large|Extra Large)\b", txt)
         age_m = re.search(r"\d+\s+years?(?:\s+and\s+\d+\s+months?)?|\d+\s+months?", txt)
         abroad = re.search(r"Already in ([A-Za-z ]+?)(?:\s*$|\s{2,}|\s+Learn|\s+\d)", txt)
-        note = ""
-        place = "普吉島"
-        if abroad:
-            where = abroad.group(1).strip()
-            place = f"已送到{COUNTRY_ZH.get(where.lower(), where)}，在當地等待認養"
+        notes = []
+        place = "Phuket"
         if size:
-            note = {"Small": "小型（11 公斤以下）", "Medium": "中型（11–24 公斤）", "Large": "大型（25–30 公斤）",
-                    "Extra Large": "特大型（30 公斤以上）"}[size.group(1)]
+            notes.append({"Small": "小型（11 公斤以下）", "Medium": "中型（11–24 公斤）", "Large": "大型（25–30 公斤）",
+                          "Extra Large": "特大型（30 公斤以上）"}[size.group(1)])
+        if abroad:  # the dog has already flown to a partner country and waits for adoption there
+            place = abroad.group(1).strip()
+            notes.append(f"Already in {place}")
+        note = "｜".join(notes)
         status = "reserved" if re.search(r"\b(reserved|on hold|adoption pending)\b", txt, re.I) else "listed"
         out.append({"id": f"th-soidog-{slug}", "cc": "TH", "name": name[:60], "breed": "", "sex": sex,
                     "age": _age(age_m.group(0)) if age_m else "", "place": place, "org": "Soi Dog Foundation",

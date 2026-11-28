@@ -38,8 +38,7 @@ def fetch(f):
         colour = (x.get("animal_colour") or "").strip()
         subid = (x.get("animal_subid") or "").strip()
         bits = [SIZE.get(x.get("animal_bodytype"), ""), "已結紮" if x.get("animal_sterilization") == "T" else ""]
-        note = "｜".join(b for b in [f"收容編號 {subid}" if subid else "", *bits,
-                                    f"電話 {x.get('shelter_tel')}" if x.get("shelter_tel") else ""] if b)
+        note = "｜".join(b for b in bits if b)
         out.append({
             "id": f"tw-{x.get('animal_id')}",
             "cc": "TW",

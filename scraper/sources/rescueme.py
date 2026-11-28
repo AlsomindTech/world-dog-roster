@@ -56,7 +56,7 @@ def parse(html_text, cc):
         out.append({
             "id": f"rescueme-{pid}", "cc": cc, "name": name or "未命名",
             "breed": clean(breed_el.get_text(" ")) if breed_el else "", "sex": sex, "age": "",
-            "place": clean(place_el.get_text(" ")) if place_el else "", "org": "Rescue Me!（刊登者自行聯絡）",
+            "place": clean(place_el.get_text(" ")) if place_el else "", "org": "Rescue Me!",
             "status": "listed", "photo": photo, "link": link.get("href", "").strip(),
             "note": "緊急：可能很快被安樂死" if "_fu" in classes else "", "since": since,
         })

@@ -14,16 +14,16 @@ EXTRA = {}
 MAX_PAGES = 900
 
 PREF = {
-    "hokkaido": "北海道", "aomori": "青森縣", "iwate": "岩手縣", "miyagi": "宮城縣", "akita": "秋田縣",
-    "yamagata": "山形縣", "fukushima": "福島縣", "ibaraki": "茨城縣", "tochigi": "栃木縣", "gunma": "群馬縣",
-    "saitama": "埼玉縣", "chiba": "千葉縣", "tokyo": "東京都", "kanagawa": "神奈川縣", "niigata": "新潟縣",
-    "toyama": "富山縣", "ishikawa": "石川縣", "fukui": "福井縣", "yamanashi": "山梨縣", "nagano": "長野縣",
-    "gifu": "岐阜縣", "shizuoka": "靜岡縣", "aichi": "愛知縣", "mie": "三重縣", "shiga": "滋賀縣",
-    "kyoto": "京都府", "osaka": "大阪府", "hyogo": "兵庫縣", "nara": "奈良縣", "wakayama": "和歌山縣",
-    "tottori": "鳥取縣", "shimane": "島根縣", "okayama": "岡山縣", "hiroshima": "廣島縣", "yamaguchi": "山口縣",
-    "tokushima": "德島縣", "kagawa": "香川縣", "ehime": "愛媛縣", "kochi": "高知縣", "fukuoka": "福岡縣",
-    "saga": "佐賀縣", "nagasaki": "長崎縣", "kumamoto": "熊本縣", "oita": "大分縣", "miyazaki": "宮崎縣",
-    "kagoshima": "鹿兒島縣", "okinawa": "沖繩縣",
+    "hokkaido": "北海道", "aomori": "青森県", "iwate": "岩手県", "miyagi": "宮城県", "akita": "秋田県",
+    "yamagata": "山形県", "fukushima": "福島県", "ibaraki": "茨城県", "tochigi": "栃木県", "gunma": "群馬県",
+    "saitama": "埼玉県", "chiba": "千葉県", "tokyo": "東京都", "kanagawa": "神奈川県", "niigata": "新潟県",
+    "toyama": "富山県", "ishikawa": "石川県", "fukui": "福井県", "yamanashi": "山梨県", "nagano": "長野県",
+    "gifu": "岐阜県", "shizuoka": "静岡県", "aichi": "愛知県", "mie": "三重県", "shiga": "滋賀県",
+    "kyoto": "京都府", "osaka": "大阪府", "hyogo": "兵庫県", "nara": "奈良県", "wakayama": "和歌山県",
+    "tottori": "鳥取県", "shimane": "島根県", "okayama": "岡山県", "hiroshima": "広島県", "yamaguchi": "山口県",
+    "tokushima": "徳島県", "kagawa": "香川県", "ehime": "愛媛県", "kochi": "高知県", "fukuoka": "福岡県",
+    "saga": "佐賀県", "nagasaki": "長崎県", "kumamoto": "熊本県", "oita": "大分県", "miyazaki": "宮崎県",
+    "kagoshima": "鹿児島県", "okinawa": "沖縄県",
 }
 ART = r"^https://jmty\.jp/([a-z_]+)/pet-dog/article-([0-9a-z]+)/?$"
 CLOSED = re.compile(r"(里親決定|決まりました|決定しました|募集終了|受付終了|締め切り|締切|成約|迷子|譲ってください|譲って下さい)")
@@ -75,7 +75,7 @@ def parse(html_text, base, today=None):
         out.append({
             "id": f"jp-jmty-{m.group(2)}", "cc": "JP", "name": title[:80], "breed": breed, "sex": sex,
             "age": age, "place": f"{pref}{city}" if city and pref else (pref or city),
-            "org": "ジモティー（個人或團體刊登）", "status": "reserved" if RESERVED.search(title) else "listed",
+            "org": "ジモティー", "status": "reserved" if RESERVED.search(title) else "listed",
             "photo": photo, "link": link, "note": "", "since": since,
         })
     return out

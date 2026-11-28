@@ -27,7 +27,7 @@ def to_record(c):
     cc = "US" if state.lower() in US_STATES else NAME_TO_CC.get(state.lower(), "XX")
     goal = (c.get("goal_amount_cents") or 0) / 100
     got = (c.get("funded_amount_cents") or 0) / 100
-    need = f"目標 US${goal:,.0f}，已募 US${got:,.0f}" if goal else ""
+    need = {"goal": round(goal), "raised": round(got), "cur": "USD"} if goal else ""
     org = (c.get("organization") or {}).get("name", "")
     if c.get("has_multiple_pets") or not c.get("pet_name"):
         # a fundraiser for the rescue as a whole, not for one dog: level 3 (organisation)
