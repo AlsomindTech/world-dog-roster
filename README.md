@@ -18,6 +18,12 @@
 
 贊助：https://ko-fi.com/ariescar
 
+## 製作
+
+由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的狗狗線上紀念服務：為離開的狗狗建一頁紀念，親友可以點一盞燈、留一句話。
+
+https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-roster
+
 ## 資料來源
 
 | 來源 | 地區 | 放在 | 讀取方式 |
