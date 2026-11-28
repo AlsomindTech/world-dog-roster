@@ -40,6 +40,25 @@ Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有�
 - 某個來源當天讀取失敗，或筆數比前一天少一半以上，就沿用前一天的資料，不把狗算成「離開名單」
 - 照片與資料屬於原網站，網頁上每隻狗都有連到原始頁面
 
+## 給遊戲或其他程式使用的資料
+
+網址開頭：`https://alsomindtech.github.io/world-dog-roster/data/game/`
+
+- `manifest.json`：更新時間、有效規則、三級資料各有幾筆、每個檔案的位置（先讀這個）
+- `t1/<國家代碼>-<n>.json`：第 1 級，單隻狗＋照片
+- `t2/<國家代碼>-<n>.json`：第 2 級，單隻狗、沒有照片
+- `t3.json`：第 3 級，組織（沒有單隻狗的資料）
+
+這裡只放「目前有效」的資料：
+1. 程式在今天或昨天，於原網站目前的名單上實際看到（欄位 `checked`）
+2. 原網站標示已被認養、已結案、已過世、已送出的不放
+3. 個人刊登與募款平台只放刊登 180 天內的；台灣流浪動物救援協會只放 365 天內的個案（欄位 `since`）
+4. 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不放
+5. 組織：網站今天打得開，而且頁面上看得到一年內的日期
+6. `link_kind` 是 `shelter` 時，原網站沒有單隻狗的頁面，用 `ref`（收容編號）和 `contact` 向收容所查詢
+
+主要欄位：`id`、`tier`（1/2/3）、`list`（adopt 認養／help 幫助）、`cc`（國家）、`name`、`photo`、`link`、`org`、`place`、`sex`、`age`、`breed`、`status`、`since`（刊登或入所日）、`first`（第一次看到）、`checked`（最後確認日）、`src`（來源）
+
 ## 檔案
 
 - `scraper/run.py`：每天執行的主程式
@@ -47,3 +66,5 @@ Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有�
 - `scraper/probe.py`：快速檢查每個來源第一頁
 - `scraper/discover.py` 與 `scraper/discover_list.txt`：檢查候選網站（修改清單後自動執行，結果放在 `discover-results` 分支）
 - `docs/index.html`：名冊網頁
+- `scraper/orgs.txt`：第 3 級組織名單（一行一個，可自行增加）
+- `run_now.txt`：寫上來源名稱存檔，就會立刻只重抓這些來源
