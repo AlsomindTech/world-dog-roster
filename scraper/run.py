@@ -6,6 +6,7 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/c/<CC>-<n>.json         dog records per country, in chunks
   data/events.json             recent changes: adopted / left the list / reserved
   data/history.json            one line per day: totals and changes
+  data/help.json               help list: sick / injured / disabled dogs needing support (never also in the adoption list)
   state/first_seen.tsv         id -> first and last day seen
 """
 import datetime as dt
@@ -28,7 +29,8 @@ STATE = os.path.join(SITE, "state")
 CHUNK = 2000
 KEEP_EVENT_DAYS = 60
 STATE_VERSION = 2  # raise when record ids change; the next run then starts fresh (no change events)
-SOURCES = ["taiwan_moa", "montgomery", "rescueme", "jmty", "soidog", "battersea", "tailharbor"]
+SOURCES = ["taiwan_moa", "meetpets", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
+           "soidog", "battersea", "cuddly", "tailharbor"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -36,7 +38,7 @@ TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  
 
 def load_prev():
     prev = {}
-    for fn in glob.glob(os.path.join(DOCS, "c", "*.json")):
+    for fn in glob.glob(os.path.join(DOCS, "c", "*.json")) + [os.path.join(DOCS, "help.json")]:
         try:
             for d in json.load(open(fn, encoding="utf-8")):
                 prev[d["id"]] = d
@@ -78,18 +80,23 @@ def main():
             mod = importlib.import_module(f"scraper.sources.{name}")
             recs = mod.fetch(f)
             ok_recs, ids = [], set()
+            kind = getattr(mod, "LIST", "adopt")
             for r in recs:
                 if not r.get("photo") or r["id"] in ids:
                     continue  # the roster only lists dogs with a photo
                 ids.add(r["id"])
                 r["src"] = name
+                if kind == "help" or r.get("list") == "help":
+                    r["list"] = "help"
                 ok_recs.append(r)
             before = sum(1 for v in prev.values() if v.get("src") == name)
             if not fresh and before >= 50 and len(ok_recs) < before * 0.5:
                 raise RuntimeError(f"count fell from {before} to {len(ok_recs)}; treated as a failed read")
             for r in ok_recs:
                 current[r["id"]] = r
-            rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True,
+            n_help = sum(1 for r in ok_recs if r.get("list") == "help")
+            kind = "help" if n_help == len(ok_recs) and ok_recs else ("both" if n_help else kind)
+            rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True, "list": kind, "help_count": n_help,
                    "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(ok_recs),
                    "seconds": round(time.time() - t0)}
             scopes = getattr(mod, "COMPLETE_SCOPES", None)
@@ -109,7 +116,7 @@ def main():
                 v["stale"] = True
                 current[k] = v
             src_report.append({"id": name, "name": getattr(mod, "NAME", name), "url": getattr(mod, "URL", ""),
-                               "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
+                               "list": getattr(mod, "LIST", "adopt"), "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
                                "seconds": round(time.time() - t0)})
             print(f"[{name}] FAILED, kept {len(kept)} from previous run: {e}", flush=True)
 
@@ -131,6 +138,27 @@ def main():
             if sid in old_rep:
                 src_report.append(old_rep[sid])
 
+    # ---- help list: kept apart; a dog listed for adoption is never also in the help list ----
+    help_recs = {k: v for k, v in current.items() if v.get("list") == "help"}
+    current = {k: v for k, v in current.items() if v.get("list") != "help"}
+    prev = {k: v for k, v in prev.items() if v.get("list") != "help"}
+    adopt_keys = set()
+    for r in current.values():
+        for x in (r.get("link"), r.get("photo")):
+            if x:
+                adopt_keys.add(x)
+        if r.get("name") and r.get("org"):
+            adopt_keys.add((r["name"].strip().lower(), r["org"].strip().lower()))
+    overlap = 0
+    for k in list(help_recs):
+        r = help_recs[k]
+        if (r.get("link") in adopt_keys or r.get("photo") in adopt_keys
+                or (r.get("name") and r.get("org") and (r["name"].strip().lower(), r["org"].strip().lower()) in adopt_keys)):
+            del help_recs[k]
+            overlap += 1
+    if overlap:
+        print(f"help list: dropped {overlap} dogs that are also listed for adoption", flush=True)
+
     # ---- compare with previous run ----
     ok_sources = {s["id"] for s in src_report if s["ok"] and s.get("complete", True)}
     events = []
@@ -149,7 +177,7 @@ def main():
             events.append({"date": TODAY, "type": new["status"], **slim(new)})
     new_ids = [] if fresh else [k for k in current if k not in prev]
 
-    for k, r in current.items():
+    for k, r in list(current.items()) + list(help_recs.items()):
         if k in seen:
             seen[k][1] = TODAY
         else:
@@ -216,10 +244,15 @@ def main():
     with open(os.path.join(ev_dir, "index.json"), "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, separators=(",", ":"))
 
+    help_list = sorted(help_recs.values(), key=lambda r: (r.get("since") or r.get("first") or ""), reverse=True)
+    with open(os.path.join(DOCS, "help.json"), "w", encoding="utf-8") as fh:
+        json.dump(help_list, fh, ensure_ascii=False, separators=(",", ":"))
+
     summary = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "date": TODAY,
         "total": len(current),
+        "help_total": len(help_list),
         "new_today": len(new_ids),
         "events_today": {t: sum(1 for e in events if e["type"] == t) for t in ("adopted", "left", "reserved")},
         "countries": countries,
