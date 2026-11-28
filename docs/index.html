@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球狗狗認養名冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain shelter-office roster, facts only
+   IDEA: the card clipped to each kennel door: photo, name, status stamp
+   PICTURE: the wall of dog photos is the page
+   COLOUR and TYPE: white paper, black ink, status colours only; Noto Sans TC
+   LAYOUT: title and daily figures, tabs, filters, card wall with pages */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#efefef);--muted:light-dark(#5b5b5b,#a7a7a7);
+--line:light-dark(#e4e4e4,#2a2c30);--soft:light-dark(#f4f4f2,#1a1c20);--card:light-dark(#ffffff,#16181b);
+--av:light-dark(#1450e6,#7aa5ff);--res:light-dark(#a35f00,#ffb45a);--ad:light-dark(#c8102e,#ff6f86);--unc:light-dark(#666,#9c9c9c);--focus:#ff5a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:900;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;line-height:1.25;margin:0 0 12px}
+.meta{color:var(--muted);margin:0 0 18px}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.fig{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.fig b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
+.fig span{font-size:14px;color:var(--muted)}
+.fig.av b{color:var(--av)}.fig.ad b{color:var(--ad)}.fig.res b{color:var(--res)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
+.tabs button{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.controls{background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+@media(min-width:900px){.controls{position:sticky;top:0;z-index:5}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.chip,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.warn{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:light-dark(#fff3e8,#2a1d12);border:1px solid light-dark(#ffc999,#5a3a1c);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:var(--soft)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:14px}
+.badge{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff;z-index:1}
+.s-av{background:var(--av)}.s-res{background:var(--res)}.s-ad{background:var(--ad)}.s-unc{background:var(--unc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge{color:#111}}
+:root[data-theme=dark] .badge{color:#111}
+.body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.body h3{font-size:16px;line-height:1.3;margin:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.body p{margin:0;font-size:14px;color:var(--muted)}
+.body .place{color:var(--ink)}
+.body a{margin-top:auto;padding-top:6px;color:var(--av);font-size:14px;font-weight:500;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.pager span{font-variant-numeric:tabular-nums;color:var(--muted)}
+.bars{display:grid;gap:6px;margin-top:18px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
+.bar button{all:unset;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:28px;display:flex;align-items:center}
+.track{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.track i{display:block;height:100%}
+.i-av{background:var(--av)}.i-res{background:var(--res)}.i-ad{background:var(--ad)}.i-unc{background:var(--unc)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--av);font-weight:700}.bad{color:var(--ad);font-weight:700}
+.empty,.loading{padding:36px 0;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:900px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .body{padding:9px}.body h3{font-size:15px}
+ .bar{grid-template-columns:6.5em minmax(0,1fr) 4em}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}
+ .stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted)}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>全球狗狗認養名冊</h1>
+  <p class="meta" id="meta">載入資料中…</p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-list" aria-selected="true">名冊</button>
+  <button role="tab" id="t-events" aria-selected="false">最近被認養／離開名單</button>
+  <button role="tab" id="t-src" aria-selected="false">各國筆數與資料來源</button>
+</nav>
+
+<section id="p-list">
+  <div class="band controls"><div class="wrap">
+    <div class="row">
+      <select id="cc" aria-label="國家"></select>
+      <input id="q" type="search" placeholder="搜尋名字、品種、城市、收容所" aria-label="搜尋">
+      <select id="sort" aria-label="排序">
+        <option value="default">預設排序</option>
+        <option value="new">最新上架</option>
+        <option value="days">收容最久</option>
+        <option value="name">名字</option>
+      </select>
+    </div>
+    <div class="row" id="chips" style="margin-top:10px"></div>
+    <p class="warn" id="imgWarn" hidden></p>
+  </div></div>
+  <main class="band"><div class="wrap"><div id="list"></div><div class="pager" id="pager"></div></div></main>
+</section>
+
+<section id="p-events" hidden>
+  <div class="band controls"><div class="wrap"><div class="row">
+    <select id="evDate" aria-label="日期"></select>
+    <select id="evType" aria-label="類型">
+      <option value="all">全部變動</option>
+      <option value="adopted">已被認養</option>
+      <option value="left">離開名單</option>
+      <option value="reserved">已預訂</option>
+    </select>
+    <select id="evCc" aria-label="國家"></select>
+    <span class="count" id="evCount"></span>
+  </div>
+  <p style="margin:10px 0 0;color:var(--muted);font-size:14px">「離開名單」是前一天還在、今天不在原網站名單上的狗，可能是被認養，也可能是被原主人領回或其他原因。「已被認養」是原網站直接標示的。</p>
+  </div></div>
+  <div class="band"><div class="wrap"><div id="evList"></div><div class="pager" id="evPager"></div></div></div>
+</section>
+
+<section id="p-src" hidden>
+  <div class="band"><div class="wrap">
+    <h2>各國筆數</h2>
+    <div class="bars" id="bars"></div>
+    <h2 style="margin-top:32px">資料來源（每天自動抓取）</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>來源</th><th>今天狀況</th><th>筆數</th><th>花費秒數</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+    <p style="color:var(--muted);font-size:14px">程式每天執行一次，只讀取網站規則允許自動讀取的頁面，每個網站之間至少間隔 1 秒。某個來源當天讀取失敗時，保留前一天的資料，不算成離開名單。</p>
+  </div></div>
+</section>
+
+<footer class="band"><div class="wrap">照片與資料屬於各原始網站，認養請聯絡原網站或收容所。名冊只列出有照片的狗。</div></footer>
+
+<script>
+{
+const ST = {available:['可認養','av'], listed:['刊登中','av'], reserved:['已預訂','res'], partial:['部分已送出','res'],
+  adopted:['已被認養','ad'], maybe:['可能已被認養','ad'], unconfirmed:['待確認','unc']};
+const EV = {adopted:['已被認養','ad'], left:['離開名單','unc'], reserved:['已預訂','res']};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const PER = 60;
+const S = {sum:null, cache:{}, cc:null, q:'', groups:new Set(), sort:'default', page:1, evIndex:null, evDay:null, evData:{}, evType:'all', evCc:'all', evPage:1};
+let failed = 0;
+const grp = d => (ST[d.status] || ST.available)[1];
+const fmt = n => Number(n).toLocaleString('zh-TW');
+const today = new Date();
+const daysSince = s => { if (!s) return null; const t = Date.parse(s); return isNaN(t) ? null : Math.max(0, Math.round((today - t) / 864e5)); };
+
+async function getJSON(u){ const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+
+async function loadCountry(cc){
+  if (S.cache[cc]) return S.cache[cc];
+  const c = S.sum.countries.find(x => x.cc === cc);
+  const arr = []; arr.done = false; arr.total = c ? c.count : 0; S.cache[cc] = arr;
+  for (const fn of (c ? c.files : [])) {
+    const part = await getJSON('data/c/' + fn);
+    for (const d of part) arr.push(d);
+    if (S.cc === cc || S.cc === 'ALL') renderList();
+  }
+  arr.done = true;
+  if (S.cc === cc || S.cc === 'ALL') renderList();
+  return arr;
+}
+
+function currentDogs(){
+  if (S.cc === 'ALL') return S.sum.countries.flatMap(c => S.cache[c.cc] || []);
+  return S.cache[S.cc] || [];
+}
+function allLoaded(){
+  if (S.cc === 'ALL') return S.sum.countries.every(c => S.cache[c.cc] && S.cache[c.cc].done);
+  return !!(S.cache[S.cc] && S.cache[S.cc].done);
+}
+
+function header(){
+  const s = S.sum;
+  const upd = new Date(s.updated).toLocaleString('zh-TW', {hour12:false});
+  $('meta').textContent = `每天自動更新｜最後更新 ${upd}｜${fmt(s.total)} 隻有照片的狗｜${s.countries.length} 個國家或地區`;
+  const by = st => s.countries.reduce((a,c) => a + (c.status[st] || 0), 0);
+  const et = s.events_today || {};
+  const tiles = [['總數','',s.total],['今天新上架','av',s.new_today],['今天離開名單','',(et.left||0)],['今天標示已被認養','ad',(et.adopted||0)],['名單上標示已被認養','ad',by('adopted')]];
+  $('figs').innerHTML = tiles.map(([l,c,v]) => `<div class="fig ${c}"><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('cc').innerHTML = `<option value="ALL">全部國家（${fmt(s.total)}，載入較久）</option>` +
+    s.countries.map(c => `<option value="${esc(c.cc)}">${esc(c.name)}（${fmt(c.count)}）</option>`).join('');
+  $('evCc').innerHTML = `<option value="all">全部國家</option>` + s.countries.map(c => `<option value="${esc(c.cc)}">${esc(c.name)}</option>`).join('');
+  const chips = [['av','可認養／刊登中'],['res','已預訂'],['ad','已被認養'],['unc','待確認']];
+  $('chips').innerHTML = `<button class="chip" data-g="all" aria-pressed="true">全部狀態</button>` +
+    chips.map(([g,t]) => `<button class="chip" data-g="${g}" aria-pressed="false">${t}</button>`).join('') + `<span class="count" id="count"></span>`;
+  const max = Math.max(...s.countries.map(c => c.count));
+  $('bars').innerHTML = s.countries.map(c => {
+    const g = {av:0,res:0,ad:0,unc:0};
+    for (const [k,v] of Object.entries(c.status)) g[(ST[k]||ST.available)[1]] += v;
+    const segs = Object.entries(g).filter(([,v]) => v).map(([k,v]) => `<i class="i-${k}" style="width:${(v/max*100).toFixed(3)}%"></i>`).join('');
+    return `<div class="bar"><button data-cc="${esc(c.cc)}">${esc(c.name)}</button><div class="track">${segs}</div><span class="n">${fmt(c.count)}</span></div>`;
+  }).join('');
+  $('srcBody').innerHTML = s.sources.map(x => `<tr><td data-l="來源"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></td>
+    <td data-l="今天狀況">${x.ok ? '<span class="ok">成功</span>' : '<span class="bad">失敗，沿用前一天資料</span><br><small>' + esc(x.error || '') + '</small>'}</td>
+    <td data-l="筆數" class="num">${fmt(x.count)}</td><td data-l="秒數" class="num">${fmt(x.seconds || 0)}</td></tr>`).join('');
+}
+
+function filtered(){
+  const q = S.q.trim().toLowerCase();
+  let list = currentDogs().filter(d => (S.groups.size === 0 || S.groups.has(grp(d))) &&
+    (!q || `${d.name} ${d.breed} ${d.place} ${d.org} ${d.note}`.toLowerCase().includes(q)));
+  if (S.sort === 'new') list = list.slice().sort((a,b) => (b.first||'').localeCompare(a.first||''));
+  else if (S.sort === 'days') list = list.slice().sort((a,b) => (daysSince(b.since) ?? -1) - (daysSince(a.since) ?? -1));
+  else if (S.sort === 'name') list = list.slice().sort((a,b) => String(a.name).localeCompare(String(b.name), 'zh-Hant'));
+  return list;
+}
+
+const img = d => d.thumb
+  ? `<img src="${esc(d.thumb)}" data-full="${esc(d.photo)}" alt="${esc(d.name)} 的照片" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+  : `<img src="${esc(d.photo)}" alt="${esc(d.name)} 的照片" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+function cardHTML(d, badge){
+  const days = daysSince(d.since);
+  const sub = [d.breed, d.sex, d.age].filter(x => x && x !== '未標示').join('｜');
+  const extra = [days != null ? `開放認養 ${days} 天` : '', d.note].filter(Boolean).join('｜');
+  const country = (S.sum.countries.find(c => c.cc === d.cc) || {}).name || d.cc;
+  return `<article class="card"><div class="ph">${img(d)}<span class="badge s-${badge[1]}">${esc(badge[0])}</span></div>
+    <div class="body"><h3 title="${esc(d.name)}">${esc(d.name)}</h3>
+    ${sub ? `<p>${esc(sub)}</p>` : ''}
+    <p class="place">${esc(country)}${d.place ? '・' + esc(d.place) : ''}</p>
+    <p>${esc(d.org)}</p>
+    ${extra ? `<p>${esc(extra)}</p>` : ''}
+    <a href="${esc(d.link)}" target="_blank" rel="noopener">看原始頁面 ↗</a></div></article>`;
+}
+
+function pager(el, page, pages, onGo){
+  if (pages <= 1) { el.innerHTML = ''; return; }
+  el.innerHTML = `<button class="btn" data-p="1" ${page<=1?'disabled':''}>第一頁</button><button class="btn" data-p="${page-1}" ${page<=1?'disabled':''}>上一頁</button>
+    <span>第 ${fmt(page)} / ${fmt(pages)} 頁</span><button class="btn" data-p="${page+1}" ${page>=pages?'disabled':''}>下一頁</button><button class="btn" data-p="${pages}" ${page>=pages?'disabled':''}>最後一頁</button>`;
+  el.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; onGo(+b.dataset.p); };
+}
+
+function renderList(){
+  const list = filtered();
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  if (S.page > pages) S.page = pages;
+  const loaded = allLoaded();
+  const total = S.cc === 'ALL' ? S.sum.total : ((S.sum.countries.find(c => c.cc === S.cc) || {}).count || 0);
+  const cnt = $('count');
+  if (cnt) cnt.textContent = loaded ? `符合 ${fmt(list.length)} 隻` : `載入中 ${fmt(currentDogs().length)} / ${fmt(total)}，符合 ${fmt(list.length)} 隻`;
+  if (!list.length) { $('list').innerHTML = loaded ? '<p class="empty">沒有符合條件的狗。</p>' : '<p class="loading">載入中…</p>'; $('pager').innerHTML=''; return; }
+  const slice = list.slice((S.page - 1) * PER, S.page * PER);
+  $('list').innerHTML = '<div class="grid">' + slice.map(d => cardHTML(d, ST[d.status] || ST.available)).join('') + '</div>';
+  pager($('pager'), S.page, pages, p => { S.page = p; renderList(); $('list').scrollIntoView({block:'start'}); });
+}
+
+async function renderEvents(){
+  if (!S.evIndex) {
+    $('evList').innerHTML = '<p class="loading">載入中…</p>';
+    try { S.evIndex = await getJSON('data/events/index.json'); } catch (e) { S.evIndex = []; }
+    $('evDate').innerHTML = S.evIndex.map(d => `<option value="${esc(d.date)}">${esc(d.date)}（${fmt(d.total)} 筆）</option>`).join('');
+    S.evDay = S.evIndex.length ? S.evIndex[0].date : null;
+  }
+  if (!S.evDay) { $('evList').innerHTML = '<p class="empty">還沒有變動紀錄。程式每天比對一次，第二天開始會出現。</p>'; $('evPager').innerHTML=''; $('evCount').textContent=''; return; }
+  if (!S.evData[S.evDay]) { $('evList').innerHTML = '<p class="loading">載入中…</p>'; S.evData[S.evDay] = await getJSON('data/events/' + S.evDay + '.json'); }
+  const list = S.evData[S.evDay].filter(e => (S.evType === 'all' || e.type === S.evType) && (S.evCc === 'all' || e.cc === S.evCc));
+  $('evCount').textContent = `${S.evDay} 符合 ${fmt(list.length)} 筆`;
+  if (!list.length) { $('evList').innerHTML = '<p class="empty">這一天沒有符合條件的變動。</p>'; $('evPager').innerHTML=''; return; }
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  if (S.evPage > pages) S.evPage = pages;
+  $('evList').innerHTML = '<div class="grid">' + list.slice((S.evPage - 1) * PER, S.evPage * PER).map(e => cardHTML(e, EV[e.type] || EV.left)).join('') + '</div>';
+  pager($('evPager'), S.evPage, pages, p => { S.evPage = p; renderEvents(); $('evList').scrollIntoView({block:'start'}); });
+}
+
+function selectCountry(cc){
+  S.cc = cc; S.page = 1; $('cc').value = cc; renderList();
+  if (cc === 'ALL') { (async () => { for (const c of S.sum.countries) await loadCountry(c.cc); })(); }
+  else loadCountry(cc);
+}
+
+function tab(id){
+  for (const t of ['list','events','src']) { $('t-' + t).setAttribute('aria-selected', String(t === id)); $('p-' + t).hidden = t !== id; }
+  if (id === 'events') renderEvents();
+}
+
+document.addEventListener('error', e => {
+  const el = e.target; if (!(el instanceof HTMLImageElement)) return;
+  if (el.dataset.full) { const full = el.dataset.full; delete el.dataset.full; el.src = full; return; }
+  failed++;
+  const box = document.createElement('div'); box.className = 'none'; box.textContent = '照片無法載入，請看原始頁面';
+  el.replaceWith(box);
+  const w = $('imgWarn'); w.hidden = false; w.textContent = `有 ${failed} 張照片沒有顯示，可能是原網站已移除照片，請點「看原始頁面」。`;
+}, true);
+
+$('t-list').onclick = () => tab('list');
+$('t-events').onclick = () => tab('events');
+$('t-src').onclick = () => tab('src');
+$('cc').onchange = e => selectCountry(e.target.value);
+$('q').oninput = e => { S.q = e.target.value; S.page = 1; renderList(); };
+$('sort').onchange = e => { S.sort = e.target.value; S.page = 1; renderList(); };
+$('evType').onchange = e => { S.evType = e.target.value; S.evPage = 1; renderEvents(); };
+$('evDate').onchange = e => { S.evDay = e.target.value; S.evPage = 1; renderEvents(); };
+$('evCc').onchange = e => { S.evCc = e.target.value; S.evPage = 1; renderEvents(); };
+document.addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (c) {
+    const g = c.dataset.g;
+    if (g === 'all') S.groups.clear(); else S.groups.has(g) ? S.groups.delete(g) : S.groups.add(g);
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === 'all' ? String(S.groups.size === 0) : String(S.groups.has(x.dataset.g))));
+    S.page = 1; renderList(); return;
+  }
+  const b = e.target.closest('.bar button[data-cc]');
+  if (b) { tab('list'); selectCountry(b.dataset.cc); }
+});
+
+(async () => {
+  try {
+    S.sum = await getJSON('data/summary.json');
+    header();
+    const first = (S.sum.countries.find(c => c.cc === 'TW') || S.sum.countries[0] || {}).cc;
+    if (first) selectCountry(first); else $('list').innerHTML = '<p class="empty">還沒有資料。</p>';
+  } catch (err) {
+    $('meta').textContent = '資料載入失敗：' + err.message;
+  }
+})();
+}
+</script>
+</body>
+</html>
