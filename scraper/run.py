@@ -7,6 +7,9 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/events.json             recent changes: adopted / left the list / reserved
   data/history.json            one line per day: totals and changes
   data/help.json               help list: sick / injured / disabled dogs needing support (never also in the adoption list)
+  data/nophoto.json            level 2: single dogs without a photo
+  data/orgs.json               level 3: organisations (no single-dog data)
+  data/game/                   files for other programs: only records confirmed valid (see manifest.json)
   state/first_seen.tsv         id -> first and last day seen
 """
 import datetime as dt
@@ -14,6 +17,7 @@ import glob
 import importlib
 import json
 import os
+import random
 import sys
 import time
 import traceback
@@ -30,7 +34,7 @@ CHUNK = 2000
 KEEP_EVENT_DAYS = 60
 STATE_VERSION = 2  # raise when record ids change; the next run then starts fresh (no change events)
 SOURCES = ["taiwan_moa", "meetpets", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
-           "soidog", "battersea", "cuddly", "tailharbor"]
+           "soidog", "battersea", "cuddly", "orgs", "tailharbor"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -38,7 +42,8 @@ TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  
 
 def load_prev():
     prev = {}
-    for fn in glob.glob(os.path.join(DOCS, "c", "*.json")) + [os.path.join(DOCS, "help.json")]:
+    extra = [os.path.join(DOCS, x) for x in ("help.json", "nophoto.json", "orgs.json")]
+    for fn in glob.glob(os.path.join(DOCS, "c", "*.json")) + extra:
         try:
             for d in json.load(open(fn, encoding="utf-8")):
                 prev[d["id"]] = d
@@ -71,7 +76,7 @@ def main():
         print(f"state version {prev_version} -> {STATE_VERSION}: starting fresh, no change events this run", flush=True)
         prev = {}
     f = Fetcher(delay=1.0)
-    current, src_report, complete_scopes = {}, [], {}
+    current, src_report, complete_scopes, aged_out = {}, [], {}, set()
     names = ONLY or SOURCES
     for name in names:
         t0 = time.time()
@@ -81,24 +86,36 @@ def main():
             recs = mod.fetch(f)
             ok_recs, ids = [], set()
             kind = getattr(mod, "LIST", "adopt")
+            max_age = getattr(mod, "MAX_AGE_DAYS", None)  # posting boards: old posts are not counted as valid
+            oldest = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=max_age)).isoformat() if max_age else ""
+            too_old = 0
             for r in recs:
-                if not r.get("photo") or r["id"] in ids:
-                    continue  # the roster only lists dogs with a photo
+                if r["id"] in ids:
+                    continue
                 ids.add(r["id"])
+                if max_age and (len((r.get("since") or "")[:10]) < 10 or r["since"][:10] < oldest):
+                    too_old += 1
+                    aged_out.add(r["id"])
+                    continue
                 r["src"] = name
+                r["checked"] = TODAY  # seen on the source's current list today
                 if kind == "help" or r.get("list") == "help":
                     r["list"] = "help"
+                if r.get("tier") != 3:
+                    r["tier"] = 1 if r.get("photo") else 2
                 ok_recs.append(r)
             before = sum(1 for v in prev.values() if v.get("src") == name)
-            if not fresh and before >= 50 and len(ok_recs) < before * 0.5:
-                raise RuntimeError(f"count fell from {before} to {len(ok_recs)}; treated as a failed read")
+            if not fresh and before >= 50 and len(ids) < before * 0.5:  # judged on everything read, before date limits
+                raise RuntimeError(f"count fell from {before} to {len(ids)}; treated as a failed read")
             for r in ok_recs:
                 current[r["id"]] = r
-            n_help = sum(1 for r in ok_recs if r.get("list") == "help")
-            kind = "help" if n_help == len(ok_recs) and ok_recs else ("both" if n_help else kind)
+            t1 = [r for r in ok_recs if r["tier"] == 1]
+            n_help = sum(1 for r in t1 if r.get("list") == "help")
+            kind = "help" if n_help == len(t1) and t1 else ("both" if n_help else kind)
             rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True, "list": kind, "help_count": n_help,
-                   "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(ok_recs),
-                   "seconds": round(time.time() - t0)}
+                   "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(t1),
+                   "tier2": sum(1 for r in ok_recs if r["tier"] == 2), "tier3": sum(1 for r in ok_recs if r["tier"] == 3),
+                   "too_old": too_old, "max_age_days": max_age, "seconds": round(time.time() - t0)}
             scopes = getattr(mod, "COMPLETE_SCOPES", None)
             if scopes:
                 complete_scopes[name] = set(scopes)
@@ -138,6 +155,17 @@ def main():
             if sid in old_rep:
                 src_report.append(old_rep[sid])
 
+    # ---- spot check: open a few dogs' own pages and photos per source ----
+    spot = spot_check(f, current, src_report, set(names))
+
+    # ---- levels: 1 = single dog with photo, 2 = single dog without photo, 3 = organisation ----
+    for v in current.values():
+        v.setdefault("tier", 1 if v.get("photo") else 2)
+    tier2 = {k: v for k, v in current.items() if v["tier"] == 2}
+    tier3 = {k: v for k, v in current.items() if v["tier"] == 3}
+    current = {k: v for k, v in current.items() if v["tier"] == 1}
+    prev = {k: v for k, v in prev.items() if v.get("tier", 1) == 1}
+
     # ---- help list: kept apart; a dog listed for adoption is never also in the help list ----
     help_recs = {k: v for k, v in current.items() if v.get("list") == "help"}
     current = {k: v for k, v in current.items() if v.get("list") != "help"}
@@ -166,7 +194,7 @@ def main():
     for k, old in prev.items():
         src = old.get("src")
         judged = src in ok_sources or (src in ok_names and old.get("scope") in complete_scopes.get(src, set()))
-        if judged and k not in current:
+        if judged and k not in current and k not in aged_out:
             ev = "adopted" if old.get("status") == "adopted" else "left"
             events.append({"date": TODAY, "type": ev, **slim(old)})
     for k, new in current.items():
@@ -177,7 +205,7 @@ def main():
             events.append({"date": TODAY, "type": new["status"], **slim(new)})
     new_ids = [] if fresh else [k for k in current if k not in prev]
 
-    for k, r in list(current.items()) + list(help_recs.items()):
+    for k, r in list(current.items()) + list(help_recs.items()) + list(tier2.items()) + list(tier3.items()):
         if k in seen:
             seen[k][1] = TODAY
         else:
@@ -247,12 +275,19 @@ def main():
     help_list = sorted(help_recs.values(), key=lambda r: (r.get("since") or r.get("first") or ""), reverse=True)
     with open(os.path.join(DOCS, "help.json"), "w", encoding="utf-8") as fh:
         json.dump(help_list, fh, ensure_ascii=False, separators=(",", ":"))
+    for fn, recs in (("nophoto.json", tier2), ("orgs.json", tier3)):
+        with open(os.path.join(DOCS, fn), "w", encoding="utf-8") as fh:
+            json.dump(list(recs.values()), fh, ensure_ascii=False, separators=(",", ":"))
+    game = write_game(list(current.values()) + help_list, list(tier2.values()), list(tier3.values()), src_report, spot)
 
     summary = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "date": TODAY,
         "total": len(current),
         "help_total": len(help_list),
+        "tier2_total": len(tier2),
+        "tier3_total": len(tier3),
+        "game": game,
         "new_today": len(new_ids),
         "events_today": {t: sum(1 for e in events if e["type"] == t) for t in ("adopted", "left", "reserved")},
         "countries": countries,
@@ -282,6 +317,108 @@ def main():
     print(json.dumps({k: summary[k] for k in ("total", "new_today", "events_today")}, ensure_ascii=False))
     for s_ in src_report:
         print(json.dumps(s_, ensure_ascii=False)[:2000])
+
+
+SPOT_N = 8
+
+
+def spot_check(f, current, src_report, read_now):
+    """Open up to SPOT_N random dogs' own pages and photos per source read today. Returns {source: result}."""
+    out = {}
+    rnd = random.Random(TODAY)
+    for rep in src_report:
+        if not rep.get("ok") or rep["id"] not in read_now:
+            continue
+        recs = [r for r in current.values() if r.get("src") == rep["id"] and r.get("checked") == TODAY
+                and r.get("tier") != 3 and r.get("link") and r.get("link_kind") != "shelter"]
+        sample = rnd.sample(recs, min(SPOT_N, len(recs)))
+        pages = page_n = photos = photo_n = 0
+        for r in sample:
+            try:
+                g = f.get(r["link"], timeout=40, retries=1)
+                page_n += 1
+                if g.status_code == 200:
+                    pages += 1
+            except PermissionError:
+                pass  # the site asks programs not to open this page; not counted
+            except Exception:
+                page_n += 1
+            if r.get("photo"):
+                photo_n += 1
+                try:  # a photo is opened the way a browser shows it on a page
+                    g = f.get(r["photo"], timeout=40, retries=1, stream=True, check_robots=False)
+                    if g.status_code == 200 and g.headers.get("content-type", "").startswith("image"):
+                        photos += 1
+                    g.close()
+                except Exception:
+                    pass
+        res = {"pages": f"{pages}/{page_n}", "photos": f"{photos}/{photo_n}",
+               "passed": (page_n == 0 or pages >= 0.75 * page_n) and (photo_n == 0 or photos >= 0.75 * photo_n)}
+        rep["spot_check"] = res
+        out[rep["id"]] = res
+        print(f"[spot check] {rep['id']}: pages {res['pages']}, photos {res['photos']}", flush=True)
+    return out
+
+
+GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
+               "sex", "age", "breed", "status", "need", "note", "since", "first", "checked", "src")
+
+
+def write_game(tier1, tier2, tier3, src_report, spot):
+    """Files for other programs (the game): only records confirmed valid. Rules are written into manifest.json."""
+    gdir = os.path.join(DOCS, "game")
+    for fn in glob.glob(os.path.join(gdir, "**", "*.json"), recursive=True):
+        os.remove(fn)
+    yesterday = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=1)).isoformat()
+    bad_src = {k for k, v in spot.items() if not v["passed"]}
+    for rep in src_report:
+        if rep["id"] in spot:
+            continue
+        old = (rep.get("spot_check") or {})
+        if old and not old.get("passed", True):
+            bad_src.add(rep["id"])
+
+    def valid(r):
+        return (r.get("checked", "") >= yesterday and r.get("status") not in ("adopted", "maybe")
+                and r.get("src") not in bad_src)
+
+    def slim_g(r):
+        return {k: r[k] for k in GAME_FIELDS if r.get(k) not in (None, "")}
+
+    manifest = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
+                "rules": [
+                    "每一筆都是程式在今天或昨天，於原網站目前的名單上實際看到的",
+                    "原網站標示已被認養、已結案、已過世、已送出的不列入",
+                    "個人刊登平台與募款平台（ジモティー、Rescue Me、台灣認養地圖、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
+                    "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
+                    "link_kind 為 shelter 時，原網站沒有單隻狗的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
+                ],
+                "levels": {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片", "3": "組織（沒有單隻狗的資料）"},
+                "excluded_sources_today": sorted(bad_src), "files": {}}
+    for tier, recs in (("1", tier1), ("2", tier2)):
+        by_cc = {}
+        for r in recs:
+            if valid(r):
+                by_cc.setdefault(r.get("cc") or "XX", []).append(slim_g(r))
+        files = {}
+        os.makedirs(os.path.join(gdir, f"t{tier}"), exist_ok=True)
+        for cc, rows in sorted(by_cc.items()):
+            rows.sort(key=lambda r: r["id"])
+            for i in range(0, len(rows), 5000):
+                fn = f"t{tier}/{cc}-{i // 5000}.json"
+                with open(os.path.join(gdir, fn), "w", encoding="utf-8") as fh:
+                    json.dump(rows[i:i + 5000], fh, ensure_ascii=False, separators=(",", ":"))
+                files.setdefault(cc, {"count": 0, "files": []})
+                files[cc]["count"] += len(rows[i:i + 5000])
+                files[cc]["files"].append(fn)
+        manifest["files"][f"level{tier}"] = {"count": sum(v["count"] for v in files.values()), "by_country": files}
+    orgs = [slim_g(r) for r in tier3 if valid(r)]
+    with open(os.path.join(gdir, "t3.json"), "w", encoding="utf-8") as fh:
+        json.dump(orgs, fh, ensure_ascii=False, separators=(",", ":"))
+    manifest["files"]["level3"] = {"count": len(orgs), "files": ["t3.json"]}
+    with open(os.path.join(gdir, "manifest.json"), "w", encoding="utf-8") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=1)
+    return {k: v["count"] for k, v in manifest["files"].items()} | {"excluded_sources": sorted(bad_src)}
 
 
 def slim(r):

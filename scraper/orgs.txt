@@ -1,0 +1,20 @@
+# Level 3: organisations that need help or rehome dogs but have no single-dog list we can read.
+# One per line: country | list (help / adopt / both) | name | website | what they do
+# Each day the program opens the website. It counts only if the page opens and shows a date within the last year.
+TW | both | 高雄市流浪動物保育協會（趙媽媽狗園） | https://ksapa.eoffering.org.tw/ | 園區安置近兩千隻狗，募飼料、辦認養會
+TW | both | 台灣愛狗人協會 | https://dogslover.eoffering.org.tw/ | 助養與認養
+US | help | Associated Humane Societies | https://www.ahscares.org/ | 收容所，徵求捐款與暫時照顧
+US | help | The Animal Foundation | https://animalfoundation.com/ | 拉斯維加斯收容所，為受傷幼犬募手術費
+US | help | DoveLewis | https://www.dovelewis.org/ | 靠捐款治療受傷的流浪動物
+GB | help | Hope Rescue | https://www.hoperescue.org.uk/ | 威爾斯救援，冬季募款，許多狗需要緊急治療
+GB | help | Dogs Trust | https://www.dogstrust.org.uk/ | 為生病、受傷的狗募治療費
+KR | help | Korean K9 Rescue | https://www.koreank9rescue.org/ | 救出肉犬場的狗，捐款用於治療與安置
+KR | help | CARE | https://www.fromcare.org/ | 救出繁殖場和肉犬場的狗並治療
+HK | help | 保護遺棄動物協會 | https://www.saa.org.hk/ | 每月定額助養，支付飼料和醫療費
+TH | help | Jai Dog Rescue | https://www.jaidogrescue.org/ | 救援並治療生病、受傷、受虐的流浪狗
+IN | help | Animal Aid Unlimited | https://www.animalaidunlimited.org/ | 救援受傷、生病的街頭動物，設有醫院
+UA | help | UAnimals | https://uanimals.org/en/ | 援助因戰爭受傷的動物和收容所
+RO | help | Save the Dogs and Other Animals | https://www.savethedogs.eu/en/ | 照顧受傷、挨餓的流浪狗
+GR | help | Save a Greek Stray | https://www.saveagreekstray.org/ | 收容受傷、生病的犬貓，設有急救診療室
+XX | help | Network for Animals | https://www.networkforanimals.org/ | 協助多國收容所
+US | help | GreaterGood | https://greatergood.org/ | 提供收容單位緊急醫療補助
