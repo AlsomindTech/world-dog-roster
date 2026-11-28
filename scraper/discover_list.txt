@@ -1,10 +1,8 @@
-# round 3
-tw_garden_all https://www.doghome.org.tw/all_stories.php
-tw_cathome https://www.cathome.org.tw/
-tw_cawia_wait https://www.cawia.org/component/zoo/advanced-search/23.html?Itemid=212
-tw_cawia_sponsor https://www.cawia.org/component/zoo/advanced-search/22.html?Itemid=211
-tw_dogslover_case https://dogslover.eoffering.org.tw/sponsor/project_ct?i_id=26&p_id=2
-tw_spca_barbie https://www.spca.org.tw/post/barbie
-tw_spca_cat_tab https://www.spca.org.tw/help/rehoming?type=cat
-tw_artt_case https://www.savedogs.org/index.php/RescueFollowups/page?id=277
-tw_thara_p17 https://thara.eoffering.org.tw/helpproject/helpproject?t_id=1&page=17
+# round 4: run the new readers from the GitHub runner
+source meetpets
+source spca_tw
+source cawia
+source doghome
+source thara
+source artt
+source cuddly

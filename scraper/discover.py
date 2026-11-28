@@ -31,6 +31,25 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
     if not raw or raw.startswith("#"):
         continue
     key, url = raw.split(None, 1)
+    if key == "source":  # run one source reader the way the daily run does
+        import importlib
+        t = time.time()
+        try:
+            mod = importlib.import_module(f"scraper.sources.{url.strip()}")
+            recs = mod.fetch(f)
+            photo = [x for x in recs if x.get("photo")]
+            helps = sum(1 for x in photo if x.get("list") == "help")
+            newest = max((x.get("since") or "" for x in photo), default="")
+            log(f"OK   source {url}: {len(photo)} dogs with photo (help list {helps}, adoption {len(photo) - helps}) "
+                f"newest={newest or '-'} {time.time() - t:.0f}s extra={getattr(mod, 'EXTRA', {})} "
+                f"e.g. {[(x['name'], x['photo'][:70]) for x in photo[:2]]}")
+            os.makedirs(f"{OUT}/sources", exist_ok=True)
+            import json
+            with open(f"{OUT}/sources/{url.strip()}.json", "w", encoding="utf-8") as fh:
+                json.dump(photo, fh, ensure_ascii=False, indent=0)
+        except Exception as e:
+            log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]}")
+        continue
     p = urlparse(url)
     base = f"{p.scheme}://{p.netloc}"
     if base not in seen_robots:
