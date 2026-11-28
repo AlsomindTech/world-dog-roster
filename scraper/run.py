@@ -59,7 +59,7 @@ def main():
     prev = load_prev()
     seen = load_seen()
     f = Fetcher(delay=1.0)
-    current, src_report = {}, []
+    current, src_report, complete_scopes = {}, [], {}
     names = ONLY or SOURCES
     for name in names:
         t0 = time.time()
@@ -82,6 +82,9 @@ def main():
             rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True,
                    "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(ok_recs),
                    "seconds": round(time.time() - t0)}
+            scopes = getattr(mod, "COMPLETE_SCOPES", None)
+            if scopes:
+                complete_scopes[name] = set(scopes)
             extra = getattr(mod, "EXTRA", None)
             if extra:
                 rep["extra"] = json.loads(json.dumps(extra, default=str))
@@ -103,8 +106,11 @@ def main():
     # ---- compare with previous run ----
     ok_sources = {s["id"] for s in src_report if s["ok"] and s.get("complete", True)}
     events = []
+    ok_names = {s_["id"] for s_ in src_report if s_["ok"]}
     for k, old in prev.items():
-        if old.get("src") in ok_sources and k not in current:
+        src = old.get("src")
+        judged = src in ok_sources or (src in ok_names and old.get("scope") in complete_scopes.get(src, set()))
+        if judged and k not in current:
             ev = "adopted" if old.get("status") == "adopted" else "left"
             events.append({"date": TODAY, "type": ev, **slim(old)})
     for k, new in current.items():
