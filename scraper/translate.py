@@ -149,13 +149,19 @@ class Engine:
                 z.extractall(home)
             os.remove(zpath)
         model_dir = sp_path = meta = None
+        other_sp = []
         for root, dirs, files in os.walk(home):
             if "model.bin" in files and model_dir is None:
                 model_dir = root
             if "sentencepiece.model" in files and sp_path is None:
                 sp_path = os.path.join(root, "sentencepiece.model")
+            other_sp += [os.path.join(root, f) for f in files if f.endswith(".model") and "stanza" not in root]
             if "metadata.json" in files and meta is None:
                 meta = json.load(open(os.path.join(root, "metadata.json"), encoding="utf-8"))
+        sp_path = sp_path or (other_sp[0] if other_sp else None)
+        if not model_dir or not sp_path:
+            listing = [os.path.relpath(os.path.join(r, f), home) for r, _, fs in os.walk(home) for f in fs][:30]
+            raise RuntimeError(f"model {key}: files not recognised: {listing}")
         translator = ctranslate2.Translator(model_dir, device="cpu", inter_threads=1, intra_threads=os.cpu_count() or 2)
         sp = sentencepiece.SentencePieceProcessor(model_file=sp_path)
         prefix = (meta or {}).get("target_prefix") or ""
@@ -191,9 +197,11 @@ def main():
         cache = {}
     texts = collect()
     todo = sorted(t for t in texts if t not in FIXED and any(l not in cache.get(t, {}) for l in LANGS))
+    todo.sort(key=lambda t: t in cache)  # text never translated first
     print(f"{len(texts)} texts, {len(todo)} need translation", flush=True)
     eng = Engine()
     done = 0
+    broken = {}
     by_src = {}
     for t in todo:
         by_src.setdefault(detect(t), []).append(t)
@@ -208,11 +216,16 @@ def main():
                     cache.setdefault(t, {})[src] = t
                     cache[t]["en"] = e
                 for lang in LANGS:
-                    if lang in (src, "en"):
+                    if lang in (src, "en") or lang in broken:
                         continue
                     if time.time() - t0 > TIME_LIMIT:
                         raise TimeoutError
-                    res = eng.translate("en", CODE[lang], english)
+                    try:
+                        res = eng.translate("en", CODE[lang], english)
+                    except Exception as e:  # one bad model must not stop the other languages
+                        broken[lang] = f"{type(e).__name__}: {str(e)[:300]}"
+                        print(f"  {lang} skipped: {broken[lang]}", flush=True)
+                        continue
                     for t, x in zip(batch, res):
                         cache[t][lang] = x
                 done += len(batch)
