@@ -41,6 +41,9 @@ SOURCES = ["taiwan_moa", "meetpets", "spca_tw", "cawia", "doghome", "thara", "ar
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
+# A dog that was on our list and that the source then clearly marks as adopted stays on the page with an
+# "adopted" label for this many days. Dogs that only disappear, or were already adopted when first read, are hidden.
+ADOPTED_KEEP_DAYS = 30
 
 
 def load_prev():
@@ -173,11 +176,15 @@ def main():
 
     # ---- reserved or adopted dogs are not listed; they are kept only in the change record (events) ----
     NOT_LISTED = ("reserved", "adopted", "maybe")
-    went = {}  # id -> status, for dogs the source now marks as reserved or adopted
-    for k in [k for k, v in current.items() if v.get("status") in NOT_LISTED]:
-        went[k] = current[k]["status"]
+    keep_from = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=ADOPTED_KEEP_DAYS)).isoformat()
+    marked_before = {k: v for k, v in prev_all.items() if v.get("adopted_on")}  # shown as adopted on earlier days
+    went, went_rec = {}, {}  # id -> status / record, for dogs the source now marks as reserved or adopted
+    for k in [k for k, v in current.items() if v.get("status") in NOT_LISTED or v.get("adopted_on")]:
+        if not current[k].get("adopted_on"):
+            went[k] = current[k]["status"]
+            went_rec[k] = current[k]
         del current[k]
-    prev = {k: v for k, v in prev.items() if v.get("status") not in NOT_LISTED}
+    prev = {k: v for k, v in prev.items() if v.get("status") not in NOT_LISTED and not v.get("adopted_on")}
 
     # ---- help list: kept apart; a dog listed for adoption is never also in the help list ----
     help_recs = {k: v for k, v in current.items() if v.get("list") == "help"}
@@ -201,23 +208,57 @@ def main():
         print(f"help list: dropped {overlap} dogs that are also listed for adoption", flush=True)
 
     # ---- compare with previous run ----
+    # prev = yesterday's adoption list as shown on the page (the "old list")
     ok_sources = {s["id"] for s in src_report if s["ok"] and s.get("complete", True)}
     events = []
     ok_names = {s_["id"] for s_ in src_report if s_["ok"]}
+    gone = {}  # source -> old records that left the source's list today
     for k, old in prev.items():
         src = old.get("src")
         judged = src in ok_sources or (src in ok_names and old.get("scope") in complete_scopes.get(src, set()))
-        if (judged or k in went) and k not in current and k not in aged_out:
-            ev = went.get(k) or ("adopted" if old.get("status") == "adopted" else "left")
-            ev = "adopted" if ev == "maybe" else ev
-            events.append({"date": TODAY, "type": ev, **slim(old)})
-    for k, new in current.items():
-        old = prev.get(k)
-        if new.get("stale"):
-            continue
-        if old and old.get("status") != new.get("status") and new.get("status") in ("adopted", "reserved"):
-            events.append({"date": TODAY, "type": new["status"], **slim(new)})
-    new_ids = [] if fresh else [k for k in current if k not in prev]
+        if judged and k not in current and k not in went and k not in aged_out:
+            gone.setdefault(src, []).append(old)
+    # sources that can show, for a dog that left, that it was clearly adopted (e.g. its post now says so)
+    proof = {}
+    for src, recs in gone.items():
+        try:
+            mod = importlib.import_module(f"scraper.sources.{src}")
+            if hasattr(mod, "confirm_adopted"):
+                found = mod.confirm_adopted(f, recs)
+                proof.update(found)
+                print(f"[{src}] {len(recs)} left the list, {len(found)} clearly adopted", flush=True)
+        except Exception as e:
+            print(f"[{src}] adoption check failed: {type(e).__name__}: {e}", flush=True)
+    for k, st in went.items():
+        if st == "adopted":
+            proof.setdefault(k, "原網站標示已被認養")
+
+    def mark(rec, why):
+        rec = dict(rec)
+        rec.update({"status": "adopted", "adopted_on": TODAY, "adopted_proof": why, "list": "adopt"})
+        rec.pop("stale", None)
+        return rec
+
+    marked = {}
+    for k, why in proof.items():
+        if k in prev:  # 100% clear adoption AND it was on our list: shown with an adopted label for a while
+            marked[k] = mark(went_rec.get(k) or prev[k], why)
+            events.append({"date": TODAY, "type": "adopted", "proof": why, **slim(prev[k])})
+        elif k in went_rec:  # already adopted when first read: hidden, not followed
+            events.append({"date": TODAY, "type": "hidden", **slim(went_rec[k])})
+    for src, recs in gone.items():
+        for old in recs:
+            if old["id"] not in marked:
+                events.append({"date": TODAY, "type": "left", **slim(old)})  # only disappeared: hidden
+    for k, st in went.items():
+        if st != "adopted" and k in prev:
+            events.append({"date": TODAY, "type": "reserved", **slim(prev[k])})  # reserved / not clear: hidden
+    # dogs marked on earlier days stay until their days are up, unless the source lists them again
+    for k, v in marked_before.items():
+        if v["adopted_on"] >= keep_from and k not in current and k not in marked:
+            marked[k] = v
+    current.update(marked)
+    new_ids = [] if fresh else [k for k in current if k not in prev and k not in marked]
 
     for k, r in list(current.items()) + list(help_recs.items()) + list(tier2.items()) + list(tier3.items()):
         if k in seen:
@@ -279,7 +320,7 @@ def main():
             evs = json.load(open(fn, encoding="utf-8"))
         except Exception:
             continue
-        cnt = {t: 0 for t in ("adopted", "left", "reserved")}
+        cnt = {t: 0 for t in ("adopted", "left", "reserved", "hidden")}
         for e in evs:
             cnt[e["type"]] = cnt.get(e["type"], 0) + 1
         index.append({"date": d, "total": len(evs), **cnt})
@@ -297,13 +338,14 @@ def main():
     summary = {
         "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "date": TODAY,
-        "total": len(current),
+        "total": sum(1 for r in current.values() if r.get("status") != "adopted"),  # still waiting
+        "adopted_shown": sum(1 for r in current.values() if r.get("status") == "adopted"),
         "help_total": len(help_list),
         "tier2_total": len(tier2),
         "tier3_total": len(tier3),
         "game": game,
         "new_today": len(new_ids),
-        "events_today": {t: sum(1 for e in events if e["type"] == t) for t in ("adopted", "left", "reserved")},
+        "events_today": {t: sum(1 for e in events if e["type"] == t) for t in ("adopted", "left", "reserved", "hidden")},
         "countries": countries,
         "sources": src_report,
         "requests": f.count,
@@ -318,7 +360,7 @@ def main():
     except Exception:
         hist = []
     hist = [h for h in hist if h.get("date") != TODAY]
-    hist.append({"date": TODAY, "total": len(current), "new": len(new_ids), **summary["events_today"],
+    hist.append({"date": TODAY, "total": summary["total"], "new": len(new_ids), **summary["events_today"],
                  "by_src": {s_["id"]: s_["count"] for s_ in src_report}})
     hist = sorted(hist, key=lambda h: h["date"])[-400:]
     with open(hist_path, "w", encoding="utf-8") as fh:
@@ -378,7 +420,7 @@ def spot_check(f, current, src_report, read_now):
 
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
                "sex", "sex_code", "neutered", "age", "age_months", "stage", "breed", "breed_std", "mix", "color", "size",
-               "status", "need", "note", "since", "first", "checked", "src")
+               "status", "need", "note", "since", "first", "checked", "src", "adopted_on", "adopted_proof")
 SCHEMA = 2  # raise when a field of the data files for other programs changes meaning or is removed
 FIELD_NOTES = {
     "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
@@ -390,6 +432,7 @@ FIELD_NOTES = {
     "mix": "true 混種 / false 標示為單一品種；看不出來就不給",
     "color": "原網站寫的毛色原文", "size": "S / M / L / XL，原網站有寫才給",
     "link_kind": "page：link 是這隻狗自己的頁面；shelter：找不到牠自己的頁面，用 ref 與 contact 向收容所查詢",
+    "adopted_on": "（adopted.json）確認被認養的日期", "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
 }
 STAGE = {"幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
 
@@ -465,6 +508,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                     "個人刊登平台與募款平台（ジモティー、Rescue Me、台灣認養地圖、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
                     "link_kind 為 shelter 時，找不到這隻狗自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
+                    "被認養的狗不在 t1、t2；之前在名單上、之後原網站明確標示被認養的，另外放在 adopted.json（用 id 對照）；只是從原網站消失的不放",
                 ],
                 "levels": {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片", "3": "組織（沒有單隻狗的資料）"},
                 "fields": FIELD_NOTES,
@@ -507,6 +551,12 @@ def write_game(tier1, tier2, tier3, src_report, spot):
         json.dump(sample, fh, ensure_ascii=False, separators=(",", ":"))
     manifest["files"]["sample"] = {"count": len(sample), "files": ["sample.json"],
                                    "note": "每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家都有"}
+    # dogs that were on the list and were then clearly adopted, kept for ADOPTED_KEEP_DAYS days (for follow-up)
+    adopted = sorted((slim_g(r) for r in tier1 if r.get("adopted_on")), key=lambda r: (r["adopted_on"], r["id"]), reverse=True)
+    with open(os.path.join(gdir, "adopted.json"), "w", encoding="utf-8") as fh:
+        json.dump(adopted, fh, ensure_ascii=False, separators=(",", ":"))
+    manifest["files"]["adopted"] = {"count": len(adopted), "files": ["adopted.json"],
+                                    "note": f"之前在名單上、之後原網站明確標示被認養的狗，保留 {ADOPTED_KEEP_DAYS} 天"}
     orgs = [slim_g(r) for r in tier3 if valid(r)]
     with open(os.path.join(gdir, "t3.json"), "w", encoding="utf-8") as fh:
         json.dump(orgs, fh, ensure_ascii=False, separators=(",", ":"))
