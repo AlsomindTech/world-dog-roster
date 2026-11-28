@@ -1,0 +1,7 @@
+OK   Taiwan MOA: first page 602 dogs, 553 with photo, site total - (23s) e.g. 新北市板橋區公立動物之家
+OK   Montgomery County: first page 43 dogs, 43 with photo, site total 43 (1s) e.g. *SKYLAR
+OK   Rescue Me (California): first page 250 dogs, 250 with photo, site total - (0s) e.g. ABBY
+OK   Jimoty Japan: first page 50 dogs, 48 with photo, site total 30275 (1s) e.g. 室内でゆったり一緒に過ごせる穏やかな性格
+FAIL Soi Dog: HTTPError: 503 Server Error: Service Unavailable for url: https://www.soidog.org/adopt-a-dog
+OK   Battersea: first page 24 dogs, 24 with photo, site total 101 (2s) e.g. Yoda
+OK   TailHarbor Europe: first page 24 dogs, 24 with photo, site total 83950 (all countries) (67s) e.g. Crocket
