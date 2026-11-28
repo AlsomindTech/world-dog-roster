@@ -27,7 +27,8 @@ DOCS = os.path.join(SITE, "data")
 STATE = os.path.join(SITE, "state")
 CHUNK = 2000
 KEEP_EVENT_DAYS = 60
-SOURCES = ["taiwan_moa", "montgomery", "rescueme", "tailharbor", "jmty", "soidog", "battersea"]
+STATE_VERSION = 2  # raise when record ids change; the next run then starts fresh (no change events)
+SOURCES = ["taiwan_moa", "montgomery", "rescueme", "jmty", "soidog", "battersea", "tailharbor"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -58,6 +59,14 @@ def load_seen():
 def main():
     prev = load_prev()
     seen = load_seen()
+    try:
+        prev_version = json.load(open(os.path.join(DOCS, "summary.json"), encoding="utf-8")).get("state_version", 1)
+    except Exception:
+        prev_version = None
+    fresh = prev_version != STATE_VERSION
+    if fresh:
+        print(f"state version {prev_version} -> {STATE_VERSION}: starting fresh, no change events this run", flush=True)
+        prev = {}
     f = Fetcher(delay=1.0)
     current, src_report, complete_scopes = {}, [], {}
     names = ONLY or SOURCES
@@ -119,7 +128,7 @@ def main():
             continue
         if old and old.get("status") != new.get("status") and new.get("status") in ("adopted", "reserved"):
             events.append({"date": TODAY, "type": new["status"], **slim(new)})
-    new_ids = [k for k in current if k not in prev]
+    new_ids = [] if fresh else [k for k in current if k not in prev]
 
     for k, r in current.items():
         if k in seen:
@@ -197,6 +206,7 @@ def main():
         "countries": countries,
         "sources": src_report,
         "requests": f.count,
+        "state_version": STATE_VERSION,
     }
     with open(os.path.join(DOCS, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, indent=1)
