@@ -14,7 +14,7 @@
 | 農業部 動物認領養公開資料 | 台灣全部公立收容所 | 政府開放資料 |
 | Montgomery County Adoptable Pets | 美國馬里蘭州 | 政府開放資料 |
 | Rescue Me! | 美國各州（另有加拿大、英國等） | 公開列表頁 |
-| TailHarbor | 歐洲約 40 國 | 網站公開的圖片索引檔 |
+| TailHarbor | 歐洲約 40 國 | 各國「待認養的狗」列表頁 |
 | ジモティー 犬の里親募集 | 日本全國 | 公開列表頁 |
 | Soi Dog Foundation | 泰國 | 公開列表頁 |
 | Battersea Dogs & Cats Home | 英國 | 公開列表頁 |
