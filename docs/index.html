@@ -402,7 +402,10 @@ function inline(text){
                                                                : `<a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`;
     const k = p.trim(); if (!k) return esc(p);
     const v = S.dict[k];
-    return esc(v === undefined ? p : (/^\s/.test(p) ? ' ' : '') + v + (/\s$/.test(p) ? ' ' : ''));
+    if (v === undefined) return esc(p);
+    // a translated label right before a link needs a space in languages written with spaces ("Website: https://…")
+    const gap = /\s$/.test(p) || (/[:A-Za-z0-9)]$/.test(v) && !/^(zh|ja)/.test(S.lang)) ? ' ' : '';
+    return esc((/^\s/.test(p) ? ' ' : '') + v + gap);
   }).join('');
 }
 function blocksHTML(blocks){
