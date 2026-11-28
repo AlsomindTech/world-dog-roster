@@ -9,7 +9,7 @@ SEX = {"N": "公（已結紮）", "S": "母（已結紮）", "M": "公", "F": "�
 
 def _age(a):
     a = (a or "").upper().replace("YEARS", "歲").replace("YEAR", "歲").replace("MONTHS", "個月").replace("MONTH", "個月")
-    return " ".join(a.split()) or "未標示"
+    return "".join(a.split()) or "未標示"
 
 
 def fetch(f):
