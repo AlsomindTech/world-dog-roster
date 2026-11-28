@@ -61,6 +61,20 @@ jobs:
           echo "sources this run: ${ONLY_SOURCES:-all}"
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
+      - name: Keep the translation models between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/argos-models
+          key: argos-models-v1
+
+      - name: Translate new text (free open-source models, no AI service)
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          SITE_DIR: site
+          TRANSLATE_SECONDS: "2100"
+        run: python scraper/translate.py
+
       - name: Add the page
         run: |
           cp docs/index.html site/index.html
