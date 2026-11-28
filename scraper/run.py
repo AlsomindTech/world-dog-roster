@@ -330,11 +330,13 @@ def spot_check(f, current, src_report, read_now):
         if not rep.get("ok") or rep["id"] not in read_now:
             continue
         recs = [r for r in current.values() if r.get("src") == rep["id"] and r.get("checked") == TODAY
-                and r.get("tier") != 3 and r.get("link") and r.get("link_kind") != "shelter"]
+                and r.get("tier") != 3 and (r.get("link") or r.get("photo"))]
         sample = rnd.sample(recs, min(SPOT_N, len(recs)))
         pages = page_n = photos = photo_n = 0
         for r in sample:
             try:
+                if r.get("link_kind") == "shelter" or not r.get("link"):
+                    raise PermissionError("no page for this dog")  # nothing to open; not counted
                 g = f.get(r["link"], timeout=40, retries=1)
                 page_n += 1
                 if g.status_code == 200:
