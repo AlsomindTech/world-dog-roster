@@ -28,6 +28,8 @@ COUNTRY_SLUG = {
 }
 SEX = {"MALE": "公", "FEMALE": "母"}
 SIZE = {"SMALL": "小型", "MEDIUM": "中型", "LARGE": "大型", "EXTRA_LARGE": "特大型", "XLARGE": "特大型"}
+SIZE_CODE = {"SMALL": "S", "MEDIUM": "M", "LARGE": "L", "EXTRA_LARGE": "XL", "XLARGE": "XL"}
+AGE_GROUP = {"BABY": "幼犬", "PUPPY": "幼犬", "YOUNG": "青年犬", "ADULT": "成犬", "SENIOR": "老犬"}
 PUSH_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
 
 
@@ -59,15 +61,16 @@ def to_record(a, page_cc):
     breed = "混種" if (primary or "").lower().startswith("mixed breed") else (primary or "")
     y, mo = a.get("ageYears"), a.get("ageMonths")
     age = (f"{y}歲" if y else "") + (f"{mo}個月" if mo else "")
-    if not age and a.get("ageGroup") == "PUPPY":
-        age = "幼犬"
+    if not age:
+        age = AGE_GROUP.get(a.get("ageGroup") or "", "")  # the site's age group when it gives no age
     status = {"AVAILABLE": "available", "RESERVED": "reserved"}.get(a.get("status"), "listed")
     if a.get("adoptionConfirmed"):
         status = "adopted"
     return {
         "id": f"th-{a.get('id')}", "cc": "GB" if country == "UK" else country,
         "name": clean(a.get("name")) or "未命名", "breed": breed, "sex": SEX.get(a.get("gender"), "未標示"),
-        "age": age, "place": clean(shelter.get("city")), "org": clean(shelter.get("name")), "status": status,
+        "age": age, "color": clean(a.get("color")), "size": SIZE_CODE.get(a.get("size") or "", ""),
+        "place": clean(shelter.get("city")), "org": clean(shelter.get("name")), "status": status,
         "photo": stored, "thumb": (photo.get("thumbnailUrl") or "").strip(),
         "link": f"https://tailharbor.eu/animals/{a.get('slug')}", "note": SIZE.get(a.get("size") or "", ""),
         "since": (a.get("firstSeenAt") or "")[:10], "scope": page_cc,

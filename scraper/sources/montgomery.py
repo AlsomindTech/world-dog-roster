@@ -7,6 +7,16 @@ API = "https://data.montgomerycountymd.gov/resource/e54u-qx42.json?$limit=5000"
 SEX = {"N": "公（已結紮）", "S": "母（已結紮）", "M": "公", "F": "母"}
 
 
+def _size(v):
+    v = (v or "").upper()
+    if v.startswith("X"):
+        return "XL"
+    for code, words in (("S", ("SMALL", "SML", "TOY")), ("M", ("MED",)), ("L", ("LARGE", "LRG"))):
+        if v.startswith(words):
+            return code
+    return ""
+
+
 def _age(a):
     a = (a or "").upper().replace("YEARS", "歲").replace("YEAR", "歲").replace("MONTHS", "個月").replace("MONTH", "個月")
     return "".join(a.split()) or "未標示"
@@ -34,6 +44,8 @@ def fetch(f):
             "cc": "US",
             "name": (x.get("petname") or aid).lstrip("*").title(),
             "breed": (x.get("breed") or "").title(),
+            "color": (x.get("color") or "").title(),  # as the source writes it
+            "size": _size(x.get("petsize")),
             "sex": SEX.get((x.get("sex") or "").upper(), x.get("sex") or "未標示"),
             "age": _age(x.get("petage")),
             "place": "馬里蘭州 Derwood",
