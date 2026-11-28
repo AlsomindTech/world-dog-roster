@@ -1,23 +1,22 @@
 # 全世界狗狗認養與幫助名冊（每天自動更新）
 
-這個專案每天自動到各國的認養網站與政府開放資料讀取「有照片的待認養狗狗」，
-和前一天比對，找出新上架、被認養、離開名單的狗，然後更新網頁名冊。
+這個專案每天自動到各國的認養網站與政府開放資料，讀取等待認養或需要幫助的狗，和前一天比對後更新網頁名冊。
+
+網頁：https://alsomindtech.github.io/world-dog-roster/
 
 網頁分兩區，同一隻狗只會出現在其中一區：
 - 認養區：開放認養的狗
-- 幫助區：受傷、生病、傷殘、需要醫療費或長期助養的狗（不含認養資訊）。同一隻狗如果也開放認養，只放認養區
-- 原網站標示已預訂、已被認養，或隔天在原網站找不到的狗，會從名單移除，只記錄在 `data/events/`（不顯示在網頁上）
+- 幫助區：受傷、生病、傷殘、需要醫療費或長期助養的狗。同一隻狗如果也開放認養，只放認養區
 
-網頁有 8 種語言（繁體中文、English、日本語、Deutsch、Français、Polski、Español、Italiano），
-依瀏覽器語言自動選擇，並切到對應國家。狗名、收容所名稱、城市保留原文；
-品種、介紹等文字每天用免費開源翻譯模型（Argos Translate，在 GitHub 的機器上執行，不使用 AI 服務）翻譯，
-翻過的文字存在 `data/i18n/cache.json`，之後只翻新出現的文字（`scraper/translate.py`）。
+原網站標示已預訂、已被認養，或隔天在原網站找不到的狗，會從名單移除。
 
-聯絡：ariescar0326@gmail.com　贊助：https://ko-fi.com/ariescar
+每隻狗都附上原網站的連結。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。
 
-- 網頁：GitHub Pages（設定好後網址為 https://alsomindtech.github.io/world-dog-roster/）
-- 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行
-- 每天的資料存在 `state` 分支，網頁從那份資料產生
+網頁有 8 種語言：繁體中文、English、日本語、Deutsch、Français、Polski、Español、Italiano。狗名、收容所名稱、城市保留原文，其他文字用免費的開源翻譯模型翻譯。
+
+聯絡：support@alsomindtech.com（網頁上的「聯絡我們」表單也會寄到這個信箱）
+
+贊助：https://ko-fi.com/ariescar
 
 ## 資料來源
 
@@ -38,15 +37,21 @@
 | Soi Dog Foundation | 泰國 | 認養區 | 公開列表頁 |
 | Battersea Dogs & Cats Home | 英國 | 認養區 | 公開列表頁 |
 
-查過但沒有放進來的網站（2026-11）：有些需要先通過防機器人檢查（中華民國保護動物協會、Animals Taiwan、
-Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有更新（台灣收容動物關懷協會 2023 年後、
-台南市流浪動物愛護協會 2022 年後、台灣動物不再流浪協會 2022 年後、PTT Pet_Get 一個月只有幾篇），
-有些網站不允許程式讀取（韓國動物保護管理系統、紐西蘭 SPCA、Givealittle）。
+查過但沒有放進來的網站：有些需要先通過防機器人檢查（中華民國保護動物協會、Animals Taiwan、Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有更新（台灣收容動物關懷協會、台南市流浪動物愛護協會、台灣動物不再流浪協會、PTT Pet_Get），有些網站不允許程式讀取（韓國動物保護管理系統、紐西蘭 SPCA、Givealittle）。
 
 讀取規則：
-- 只讀各網站 robots.txt 允許的頁面，每個網站兩次讀取之間至少間隔 1 秒
-- 某個來源當天讀取失敗，或筆數比前一天少一半以上，就沿用前一天的資料，不把狗算成「離開名單」
-- 照片與資料屬於原網站，網頁上每隻狗都有連到原始頁面
+- 只讀各網站允許程式讀取的頁面，每個網站兩次讀取之間至少間隔 1 秒
+- 某個來源當天讀取失敗，或筆數比前一天少一半以上，就沿用前一天的資料
+- 個人刊登與募款平台只收刊登 180 天內的狗
+- 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入
+
+## 執行方式
+
+- 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行
+- 每天的資料存在 `state` 分支，網頁從那份資料產生
+- 網頁上的「資料來源」頁面（`#sources`）每天跟著更新：上半部是這份說明的前兩段，下半部是當天實際讀到的來源與數量
+- 翻譯：品種名稱用人工對照表（`scraper/translate.py` 的 `BREEDS`），其他文字用 quickmt 開源翻譯模型（CC BY 4.0，在 GitHub 的機器上執行，不使用 AI 服務）。翻過的文字存在 `data/i18n/cache4.json`，之後只翻新出現的文字
+- 離開名單的狗記錄在 `data/events/`，不顯示在網頁上
 
 ## 給遊戲或其他程式使用的資料
 
@@ -63,7 +68,7 @@ Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有�
 3. 個人刊登與募款平台只放刊登 180 天內的；台灣流浪動物救援協會只放 365 天內的個案（欄位 `since`）
 4. 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不放
 5. 組織：網站今天打得開，而且頁面上看得到一年內的日期
-6. `link_kind` 是 `shelter` 時，原網站沒有單隻狗的頁面，用 `ref`（收容編號）和 `contact` 向收容所查詢
+6. `link_kind` 是 `page` 時，`link` 是這隻狗自己的頁面；是 `shelter` 時，找不到這隻狗自己的頁面，用 `ref`（收容編號）和 `contact` 向收容所查詢
 
 主要欄位：`id`、`tier`（1/2/3）、`list`（adopt 認養／help 幫助）、`cc`（國家）、`name`、`photo`、`link`、`org`、`place`、`sex`、`age`、`breed`、`status`、`since`（刊登或入所日）、`first`（第一次看到）、`checked`（最後確認日）、`src`（來源）
 
@@ -71,8 +76,9 @@ Mary's Doggies、台灣之心、Life of Hope Foundation），有些很久沒有�
 
 - `scraper/run.py`：每天執行的主程式
 - `scraper/sources/*.py`：每個來源一個檔案
+- `scraper/translate.py`：翻譯
 - `scraper/probe.py`：快速檢查每個來源第一頁
 - `scraper/discover.py` 與 `scraper/discover_list.txt`：檢查候選網站（修改清單後自動執行，結果放在 `discover-results` 分支）
-- `docs/index.html`：名冊網頁
+- `docs/index.html`：名冊網頁（含資料來源頁面）
 - `scraper/orgs.txt`：第 3 級組織名單（一行一個，可自行增加）
 - `run_now.txt`：寫上來源名稱存檔，就會立刻只重抓這些來源
