@@ -12,6 +12,7 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/game/                   files for other programs: only records confirmed valid (see manifest.json)
   state/first_seen.tsv         id -> first and last day seen
 """
+import collections
 import datetime as dt
 import glob
 import importlib
@@ -115,7 +116,9 @@ def main():
             rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True, "list": kind, "help_count": n_help,
                    "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(t1),
                    "tier2": sum(1 for r in ok_recs if r["tier"] == 2), "tier3": sum(1 for r in ok_recs if r["tier"] == 3),
-                   "too_old": too_old, "max_age_days": max_age, "seconds": round(time.time() - t0)}
+                   "too_old": too_old, "max_age_days": max_age, "seconds": round(time.time() - t0),
+                   "read": TODAY,  # last day this source was read successfully (shown on the sources page)
+                   "countries": [c for c, _ in collections.Counter(r.get("cc") or "XX" for r in ok_recs).most_common()]}
             scopes = getattr(mod, "COMPLETE_SCOPES", None)
             if scopes:
                 complete_scopes[name] = set(scopes)
@@ -403,7 +406,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
                     "個人刊登平台與募款平台（ジモティー、Rescue Me、台灣認養地圖、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
-                    "link_kind 為 shelter 時，原網站沒有單隻狗的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
+                    "link_kind 為 shelter 時，找不到這隻狗自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
                 ],
                 "levels": {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片", "3": "組織（沒有單隻狗的資料）"},
                 "excluded_sources_today": sorted(bad_src), "files": {}}

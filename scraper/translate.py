@@ -30,6 +30,12 @@ CODE = {"zh-TW": "zh", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl
 
 # Short fixed values and the program's own phrases: written by hand, not machine translated.
 FIXED = {
+    # short labels on the sources page (from README.md)
+    "聯絡：": ["聯絡：", "Contact:", "お問い合わせ：", "Kontakt:", "Contact :", "Kontakt:", "Contacto:", "Contatto:"],
+    "贊助：": ["贊助：", "Support:", "応援：", "Unterstützen:", "Soutenir :", "Wsparcie:", "Apoyo:", "Sostegno:"],
+    "網頁：": ["網頁：", "Website:", "ウェブサイト：", "Website:", "Site web :", "Strona:", "Sitio web:", "Sito web:"],
+    "讀取規則：": ["讀取規則：", "How the websites are read:", "読み込みのルール：", "So werden die Websites gelesen:",
+               "Règles de lecture des sites :", "Zasady odczytu stron:", "Cómo se leen los sitios:", "Come vengono letti i siti:"],
     "公": ["公", "Male", "オス", "Rüde", "Mâle", "Samiec", "Macho", "Maschio"],
     "母": ["母", "Female", "メス", "Hündin", "Femelle", "Samica", "Hembra", "Femmina"],
     "公（已結紮）": ["公（已結紮）", "Male (neutered)", "オス（去勢済み）", "Rüde (kastriert)", "Mâle (castré)",
@@ -246,7 +252,59 @@ def collect():
                     part = part.strip()
                     if part and not re.fullmatch(r"[\d\s.,:/()\-–+%$€£¥]+", part):
                         texts.add(part[:300])
+    texts |= readme_texts()
     return texts, breeds
+
+
+# The sources page shows parts of README.md (the project description on GitHub). These rules must stay the
+# same as readmeBlocks()/readmeParts()/inline() in docs/index.html, so the page finds the translations.
+README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "README.md")
+LINK = re.compile(r"(https?://[^\s（）()，。]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+
+
+def readme_blocks(lines):
+    out, para = [], ""
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("|"):
+            if para:
+                out.append(("p", para))
+            para = ""
+            continue
+        m, li = re.match(r"^#\s+(.*)$", line), re.match(r"^(?:-|\d+\.)\s+(.*)$", line)
+        if m or li:
+            if para:
+                out.append(("p", para))
+            para = ""
+            out.append(("h" if m else "li", (m or li).group(1).strip()))
+            continue
+        para += line
+    if para:
+        out.append(("p", para))
+    return out
+
+
+def readme_texts():
+    """Texts of the README parts shown on the sources page: the opening part and the 資料來源 section."""
+    try:
+        lines = open(README, encoding="utf-8").read().replace("\r", "").split("\n")
+    except OSError:
+        return set()
+    parts, cur = {"intro": [], "sources": []}, "intro"
+    for line in lines:
+        if line.startswith("## "):
+            cur = "sources" if line[3:].strip() == "資料來源" else None
+            continue
+        if cur:
+            parts[cur].append(line)
+    out = set()
+    for block_lines in parts.values():
+        for _, text in readme_blocks(block_lines):
+            for i, piece in enumerate(LINK.split(text)):
+                piece = piece.strip()
+                if i % 2 == 0 and re.search(r"[^\W\d_]", piece):
+                    out.add(piece)
+    return out
 
 
 SENT = re.compile(r"(?<=[.!?。！？…])\s+|(?<=[。！？])")
