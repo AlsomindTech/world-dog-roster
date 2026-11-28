@@ -12,8 +12,9 @@ import os
 import re
 import sys
 import time
-import urllib.request
 import zipfile
+
+import requests
 
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or "site")
 DATA = os.path.join(SITE, "data")
@@ -21,6 +22,8 @@ OUT = os.path.join(DATA, "i18n")
 MODELS = os.path.expanduser(os.environ.get("MODEL_DIR") or "~/.cache/argos-models")
 TIME_LIMIT = int(os.environ.get("TRANSLATE_SECONDS") or 1800)
 INDEX = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/index.json"
+# the model host refuses requests that do not say who they are, so send the project's name like the scraper does
+UA = {"User-Agent": "world-dog-roster/1.0 (+https://github.com/AlsomindTech/world-dog-roster; translation models)"}
 
 LANGS = ["zh-TW", "en", "ja", "de", "fr", "pl", "es", "it"]  # page languages
 CODE = {"zh-TW": "zt", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it"}
@@ -118,8 +121,9 @@ class Engine:
 
     def _index(self):
         if self.index is None:
-            with urllib.request.urlopen(INDEX, timeout=60) as r:
-                self.index = json.load(r)
+            r = requests.get(INDEX, headers=UA, timeout=60)
+            r.raise_for_status()
+            self.index = r.json()
         return self.index
 
     def load(self, src, dst):
@@ -133,8 +137,14 @@ class Engine:
             pkg = next(p for p in self._index() if p.get("from_code") == src and p.get("to_code") == dst)
             os.makedirs(MODELS, exist_ok=True)
             zpath = home + ".zip"
-            print(f"downloading model {key}", flush=True)
-            urllib.request.urlretrieve(pkg["links"][0], zpath)
+            url = next(u for u in pkg["links"] if u.startswith("http"))
+            print(f"downloading model {key} from {url}", flush=True)
+            with requests.get(url, headers=UA, timeout=300, stream=True) as r:
+                if r.status_code != 200:
+                    raise RuntimeError(f"model download {url} answered {r.status_code}")
+                with open(zpath, "wb") as fh:
+                    for block in r.iter_content(1 << 20):
+                        fh.write(block)
             with zipfile.ZipFile(zpath) as z:
                 z.extractall(home)
             os.remove(zpath)

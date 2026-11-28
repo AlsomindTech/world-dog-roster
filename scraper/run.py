@@ -372,7 +372,8 @@ def spot_check(f, current, src_report, read_now):
 
 
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
-               "sex", "age", "breed", "status", "need", "note", "since", "first", "checked", "src")
+               "sex", "neutered", "age", "breed", "color", "size", "status", "need", "note", "since", "first", "checked",
+               "src")
 
 
 def write_game(tier1, tier2, tier3, src_report, spot):
