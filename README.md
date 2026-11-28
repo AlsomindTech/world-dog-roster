@@ -6,6 +6,14 @@
 網頁分兩區，同一隻狗只會出現在其中一區：
 - 認養區：開放認養的狗
 - 幫助區：受傷、生病、傷殘、需要醫療費或長期助養的狗（不含認養資訊）。同一隻狗如果也開放認養，只放認養區
+- 原網站標示已預訂、已被認養，或隔天在原網站找不到的狗，會從名單移除，只記錄在 `data/events/`（不顯示在網頁上）
+
+網頁有 8 種語言（繁體中文、English、日本語、Deutsch、Français、Polski、Español、Italiano），
+依瀏覽器語言自動選擇，並切到對應國家。狗名、收容所名稱、城市保留原文；
+品種、介紹等文字每天用免費開源翻譯模型（Argos Translate，在 GitHub 的機器上執行，不使用 AI 服務）翻譯，
+翻過的文字存在 `data/i18n/cache.json`，之後只翻新出現的文字（`scraper/translate.py`）。
+
+聯絡：ariescar0326@gmail.com　贊助：https://ko-fi.com/ariescar
 
 - 網頁：GitHub Pages（設定好後網址為 https://alsomindtech.github.io/world-dog-roster/）
 - 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行

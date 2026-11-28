@@ -1,3 +1,5 @@
 requests==2.32.3
 beautifulsoup4==4.12.3
 lxml==5.3.0
+ctranslate2==4.9.1
+sentencepiece==0.2.3
