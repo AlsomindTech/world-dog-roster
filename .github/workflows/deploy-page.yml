@@ -1,0 +1,38 @@
+name: deploy-page
+
+# Re-publish the page right away when only the page file changes, using the latest saved data.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-page
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the latest data from the state branch
+        run: |
+          mkdir -p site
+          git fetch --depth=1 origin state
+          git archive --format=tar FETCH_HEAD | tar -x -C site
+          cp docs/index.html site/index.html
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

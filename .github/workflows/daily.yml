@@ -11,12 +11,13 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["scraper/**", "docs/**", "requirements.txt", ".github/workflows/daily.yml"]
+    paths: ["scraper/**", "requirements.txt"]
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: daily-update
@@ -80,3 +81,10 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Keep the daily schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow enable daily.yml || true
