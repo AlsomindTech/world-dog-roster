@@ -48,6 +48,9 @@ FIXED = {
     "小型": ["小型", "Small", "小型", "Klein", "Petit", "Mały", "Pequeño", "Piccolo"],
     "中型": ["中型", "Medium", "中型", "Mittel", "Moyen", "Średni", "Mediano", "Medio"],
     "大型": ["大型", "Large", "大型", "Groß", "Grand", "Duży", "Grande", "Grande"],
+    "特大型": ["特大型", "Extra large", "超大型", "Sehr groß", "Très grand", "Bardzo duży", "Muy grande", "Molto grande"],
+    "青年犬": ["青年犬", "Young", "若犬", "Junghund", "Jeune", "Młody", "Joven", "Giovane"],
+    "老犬": ["老犬", "Senior", "シニア犬", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
     "已結紮": ["已結紮", "Neutered", "不妊・去勢済み", "Kastriert", "Stérilisé", "Sterylizowany", "Esterilizado",
             "Sterilizzato"],
     "混種": ["混種", "Mixed breed", "ミックス", "Mischling", "Croisé", "Mieszaniec", "Mestizo", "Meticcio"],
@@ -216,6 +219,23 @@ def breed_names(text):
         if base and base[1] != "Mixed breed":
             return [MIX_FMT[i].format(base[i]) for i in range(8)]
     return None
+
+
+def breed_info(text):
+    """(standard English breed name or "", mix: True / False / None when unknown), from the table above."""
+    t = (text or "").strip()
+    if not t or t == "未標示":
+        return "", None
+    row = BREED_KEY.get(_key(t))
+    if row:
+        return ("", True) if row[1] == "Mixed breed" else (row[1], False)
+    m = MIX.match(t)
+    if m:
+        base = BREED_KEY.get(_key(m.group(1)))
+        return (base[1] if base and base[1] != "Mixed breed" else ""), True
+    if re.search(r"mix|cross|混|ミックス|雑種|mischling|croisé|meticcio|mestizo|mieszaniec", t, re.I):
+        return "", True
+    return "", None
 
 
 AGE = re.compile(r"^(?:約)?(?:(\d+)歲)?(?:(\d+)個月)?$")

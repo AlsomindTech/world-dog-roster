@@ -19,6 +19,7 @@ import importlib
 import json
 import os
 import random
+import re
 import sys
 import time
 import traceback
@@ -26,6 +27,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
+from scraper.translate import breed_info  # noqa: E402  (breed table)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -375,8 +377,63 @@ def spot_check(f, current, src_report, read_now):
 
 
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
-               "sex", "neutered", "age", "breed", "color", "size", "status", "need", "note", "since", "first", "checked",
-               "src")
+               "sex", "sex_code", "neutered", "age", "age_months", "stage", "breed", "breed_std", "mix", "color", "size",
+               "status", "need", "note", "since", "first", "checked", "src")
+SCHEMA = 2  # raise when a field of the data files for other programs changes meaning or is removed
+FIELD_NOTES = {
+    "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
+    "neutered": "true 已結紮 / false 未結紮；原網站沒寫就不給",
+    "age": "原網站寫的年紀（統一成 2歲3個月、成犬、幼犬 這類寫法）",
+    "age_months": "知道歲數時的月數（約幾歲就照幾歲算）",
+    "stage": "puppy 未滿 1 歲 / adult 1 到 7 歲 / senior 7 歲以上（全國動物收容管理系統的年齡分級）；原網站只寫幼犬、成犬、老犬時照它",
+    "breed": "原網站寫的品種", "breed_std": "品種的標準英文名（對照表找得到才給）",
+    "mix": "true 混種 / false 標示為單一品種；看不出來就不給",
+    "color": "原網站寫的毛色原文", "size": "S / M / L / XL，原網站有寫才給",
+    "link_kind": "page：link 是這隻狗自己的頁面；shelter：找不到牠自己的頁面，用 ref 與 contact 向收容所查詢",
+}
+STAGE = {"幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
+
+
+def age_months(text):
+    """Months from an age written like 2歲3個月, 約3歲, 5個月, 1 年 2 週, 3 週 4 日; None when unknown."""
+    t = re.sub(r"\s+", "", text or "")
+    m = re.fullmatch(r"約?(?:(\d+)歲)?(?:(\d+)個月)?", t)
+    if m and (m.group(1) or m.group(2)):
+        return int(m.group(1) or 0) * 12 + int(m.group(2) or 0)
+    m = re.fullmatch(r"(?:(\d+)年)?(?:(\d+)週)?(?:(\d+)日)?", t)
+    if m and any(m.groups()):
+        days = int(m.group(1) or 0) * 365 + int(m.group(2) or 0) * 7 + int(m.group(3) or 0)
+        return int(days / 30.44)
+    return None
+
+
+def derived(r):
+    """Fields worked out from what the source wrote, so programs reading the files do not have to guess."""
+    out = {}
+    sex = r.get("sex") or ""
+    if sex.startswith("公"):
+        out["sex_code"] = "M"
+    elif sex.startswith("母"):
+        out["sex_code"] = "F"
+    if r.get("neutered") is None and "已結紮" in sex:
+        out["neutered"] = True
+    months = age_months(r.get("age"))
+    if months is not None:
+        out["age_months"] = months
+    stage = STAGE.get((r.get("age") or "").strip())
+    if not stage and months is not None:
+        stage = "puppy" if months < 12 else ("adult" if months < 84 else "senior")
+    if stage:
+        out["stage"] = stage
+    std, mix = breed_info(r.get("breed"))
+    if std:
+        out["breed_std"] = std
+    if mix is not None:
+        out["mix"] = mix
+    return out
+
+
+SAMPLE_N = 1000
 
 
 def write_game(tier1, tier2, tier3, src_report, spot):
@@ -398,9 +455,10 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                 and r.get("src") not in bad_src)
 
     def slim_g(r):
+        r = {**r, **derived(r)}
         return {k: r[k] for k in GAME_FIELDS if r.get(k) not in (None, "")}
 
-    manifest = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
+    manifest = {"schema": SCHEMA, "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
                 "rules": [
                     "每一筆都是程式在今天或昨天，於原網站目前的名單上實際看到的",
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
@@ -409,7 +467,9 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                     "link_kind 為 shelter 時，找不到這隻狗自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
                 ],
                 "levels": {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片", "3": "組織（沒有單隻狗的資料）"},
+                "fields": FIELD_NOTES,
                 "excluded_sources_today": sorted(bad_src), "files": {}}
+    sample_pool = {}
     for tier, recs in (("1", tier1), ("2", tier2)):
         by_cc = {}
         for r in recs:
@@ -419,6 +479,8 @@ def write_game(tier1, tier2, tier3, src_report, spot):
         os.makedirs(os.path.join(gdir, f"t{tier}"), exist_ok=True)
         for cc, rows in sorted(by_cc.items()):
             rows.sort(key=lambda r: r["id"])
+            if tier == "1":
+                sample_pool[cc] = [x for x in rows if x.get("list") != "help"]
             for i in range(0, len(rows), 5000):
                 fn = f"t{tier}/{cc}-{i // 5000}.json"
                 with open(os.path.join(gdir, fn), "w", encoding="utf-8") as fh:
@@ -427,6 +489,24 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                 files[cc]["count"] += len(rows[i:i + 5000])
                 files[cc]["files"].append(fn)
         manifest["files"][f"level{tier}"] = {"count": sum(v["count"] for v in files.values()), "by_country": files}
+    # a small fixed sample of the day: up to 1,000 level-1 adoptable dogs, every country included
+    total = sum(len(v) for v in sample_pool.values()) or 1
+    rnd = random.Random("sample-" + TODAY)
+    floor = {cc: min(5, len(rows)) for cc, rows in sample_pool.items()}  # every country keeps up to 5
+    quota = {cc: max(floor[cc], SAMPLE_N * len(rows) // total) for cc, rows in sample_pool.items()}
+    while sum(quota.values()) > SAMPLE_N:  # take the excess from the biggest countries
+        cc = max((c for c in quota if quota[c] > floor[c]), key=lambda c: quota[c], default=None)
+        if cc is None:
+            break
+        quota[cc] -= 1
+    sample = []
+    for cc, rows in sorted(sample_pool.items()):
+        sample += rnd.sample(rows, min(quota[cc], len(rows)))
+    sample.sort(key=lambda r: r["id"])
+    with open(os.path.join(gdir, "sample.json"), "w", encoding="utf-8") as fh:
+        json.dump(sample, fh, ensure_ascii=False, separators=(",", ":"))
+    manifest["files"]["sample"] = {"count": len(sample), "files": ["sample.json"],
+                                   "note": "每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家都有"}
     orgs = [slim_g(r) for r in tier3 if valid(r)]
     with open(os.path.join(gdir, "t3.json"), "w", encoding="utf-8") as fh:
         json.dump(orgs, fh, ensure_ascii=False, separators=(",", ":"))
