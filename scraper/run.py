@@ -166,6 +166,14 @@ def main():
     current = {k: v for k, v in current.items() if v["tier"] == 1}
     prev = {k: v for k, v in prev.items() if v.get("tier", 1) == 1}
 
+    # ---- reserved or adopted dogs are not listed; they are kept only in the change record (events) ----
+    NOT_LISTED = ("reserved", "adopted", "maybe")
+    went = {}  # id -> status, for dogs the source now marks as reserved or adopted
+    for k in [k for k, v in current.items() if v.get("status") in NOT_LISTED]:
+        went[k] = current[k]["status"]
+        del current[k]
+    prev = {k: v for k, v in prev.items() if v.get("status") not in NOT_LISTED}
+
     # ---- help list: kept apart; a dog listed for adoption is never also in the help list ----
     help_recs = {k: v for k, v in current.items() if v.get("list") == "help"}
     current = {k: v for k, v in current.items() if v.get("list") != "help"}
@@ -194,8 +202,9 @@ def main():
     for k, old in prev.items():
         src = old.get("src")
         judged = src in ok_sources or (src in ok_names and old.get("scope") in complete_scopes.get(src, set()))
-        if judged and k not in current and k not in aged_out:
-            ev = "adopted" if old.get("status") == "adopted" else "left"
+        if (judged or k in went) and k not in current and k not in aged_out:
+            ev = went.get(k) or ("adopted" if old.get("status") == "adopted" else "left")
+            ev = "adopted" if ev == "maybe" else ev
             events.append({"date": TODAY, "type": ev, **slim(old)})
     for k, new in current.items():
         old = prev.get(k)
@@ -381,7 +390,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
             bad_src.add(rep["id"])
 
     def valid(r):
-        return (r.get("checked", "") >= yesterday and r.get("status") not in ("adopted", "maybe")
+        return (r.get("checked", "") >= yesterday and r.get("status") not in ("adopted", "maybe", "reserved")
                 and r.get("src") not in bad_src)
 
     def slim_g(r):
@@ -390,7 +399,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
     manifest = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
                 "rules": [
                     "每一筆都是程式在今天或昨天，於原網站目前的名單上實際看到的",
-                    "原網站標示已被認養、已結案、已過世、已送出的不列入",
+                    "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
                     "個人刊登平台與募款平台（ジモティー、Rescue Me、台灣認養地圖、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
                     "link_kind 為 shelter 時，原網站沒有單隻狗的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
