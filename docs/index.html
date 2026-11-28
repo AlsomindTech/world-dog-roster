@@ -156,7 +156,7 @@ footer{color:var(--muted);font-size:13px}
     <div class="bars" id="bars"></div>
     <h2 style="margin-top:32px">資料來源（每天自動抓取）</h2>
     <div class="scroll"><table class="stack"><thead><tr><th>來源</th><th>放在</th><th>今天狀況</th><th>筆數</th><th>花費秒數</th></tr></thead><tbody id="srcBody"></tbody></table></div>
-    <p style="color:var(--muted);font-size:14px">程式每天執行一次，只讀取網站規則允許自動讀取的頁面，每個網站之間至少間隔 1 秒。某個來源當天讀取失敗時，保留前一天的資料，不算成離開名單。</p>
+    <p style="color:var(--muted);font-size:14px">程式每天執行一次，只讀取網站規則允許自動讀取的頁面，每個網站之間至少間隔 1 秒。某個來源當天讀取失敗時，保留前一天的資料，不算成離開名單。個人刊登與募款平台只收刊登 180 天內的資料。每個來源每天隨機打開 8 隻狗的原始頁面與照片抽查。</p>
   </div></div>
 </section>
 
@@ -227,7 +227,7 @@ function header(){
   }).join('');
   $('srcBody').innerHTML = s.sources.map(x => `<tr><td data-l="來源"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></td>
     <td data-l="放在">${esc(LISTNAME[x.list || 'adopt'] || '認養區')}${x.help_count && x.list === 'both' ? `（幫助區 ${fmt(x.help_count)}）` : ''}</td>
-    <td data-l="今天狀況">${x.ok ? '<span class="ok">成功</span>' : '<span class="bad">失敗，沿用前一天資料</span><br><small>' + esc(x.error || '') + '</small>'}</td>
+    <td data-l="今天狀況">${x.ok ? '<span class="ok">成功</span>' : '<span class="bad">失敗，沿用前一天資料</span><br><small>' + esc(x.error || '') + '</small>'}${checkText(x)}</td>
     <td data-l="筆數" class="num">${fmt(x.count)}</td><td data-l="秒數" class="num">${fmt(x.seconds || 0)}</td></tr>`).join('');
 }
 
@@ -329,6 +329,15 @@ async function renderHelp(){
   if (S.hPage > pages) S.hPage = pages;
   $('hList').innerHTML = '<div class="grid">' + list.slice((S.hPage - 1) * PER, S.hPage * PER).map(helpCard).join('') + '</div>';
   pager($('hPager'), S.hPage, pages, p => { S.hPage = p; renderHelp(); $('hList').scrollIntoView({block:'start'}); });
+}
+
+function checkText(x){
+  const bits = [];
+  if (x.spot_check) bits.push(`抽查原頁 ${x.spot_check.pages}、照片 ${x.spot_check.photos}${x.spot_check.passed ? '' : '，未通過，今天不提供給遊戲'}`);
+  if (x.too_old) bits.push(`刊登超過 ${x.max_age_days} 天不列入 ${fmt(x.too_old)} 筆`);
+  if (x.tier2) bits.push(`沒有照片 ${fmt(x.tier2)} 筆`);
+  if (x.tier3) bits.push(`組織 ${fmt(x.tier3)} 筆`);
+  return bits.length ? '<br><small>' + esc(bits.join('｜')) + '</small>' : '';
 }
 
 function selectCountry(cc){
