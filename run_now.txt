@@ -1,3 +1,2 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-taiwan_moa,montgomery,meetpets,spca_tw,cawia,doghome,thara,artt,soidog,battersea,cuddly,orgs,rescueme
-# run 3
+taiwan_moa,montgomery,spca_tw
