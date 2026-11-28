@@ -1,399 +1,337 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>全球狗狗認養與幫助名冊</title>
+<link rel="icon" href="data:,">
+<title>world dog roster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plain shelter-office roster, facts only
-   IDEA: the card clipped to each kennel door: photo, name, status stamp
-   PICTURE: the wall of dog photos is the page
-   COLOUR and TYPE: white paper, black ink, status colours only; Noto Sans TC
-   LAYOUT: title and daily figures, tabs, filters, card wall with pages */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#111214);--ink:light-dark(#141414,#efefef);--muted:light-dark(#5b5b5b,#a7a7a7);
---line:light-dark(#e4e4e4,#2a2c30);--soft:light-dark(#f4f4f2,#1a1c20);--card:light-dark(#ffffff,#16181b);
---av:light-dark(#1450e6,#7aa5ff);--hp:light-dark(#0f7a3d,#5fd38d);--res:light-dark(#a35f00,#ffb45a);--ad:light-dark(#c8102e,#ff6f86);--unc:light-dark(#666,#9c9c9c);--focus:#ff5a1f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Style follows cleonap.com: white page, serif headings, deep teal pill buttons, gold small labels, rounded photo cards */
+:root{--ink:#18212b;--muted:#6b7480;--teal:#1e4d5c;--teal-d:#173c48;--gold:#a8925a;--cream:#fbf1e6;--line:#e8e4dc;--soft:#f5f3ef;--focus:#c9772b;
+--serif:"Noto Serif TC","Songti TC",PMingLiU,serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:900;margin:0 0 10px;text-wrap:balance}
-h2{font-size:22px;line-height:1.25;margin:0 0 12px}
-.meta{color:var(--muted);margin:0 0 18px}
-.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.fig{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
-.fig b{display:block;font-size:clamp(24px,3.2vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
-.fig span{font-size:14px;color:var(--muted)}
-.fig.av b{color:var(--av)}.fig.ad b{color:var(--ad)}.fig.res b{color:var(--res)}.fig.hp b{color:var(--hp)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
-.tabs button{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
-.controls{background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
-@media(min-width:900px){.controls{position:sticky;top:0;z-index:5}}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input[type=search],select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-input[type=search]{flex:1 1 220px}
-.chip,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn[disabled]{opacity:.4;cursor:default}
+html{color-scheme:light}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{font:900 22px/1 var(--serif);letter-spacing:.01em;text-decoration:none;margin-right:auto}
+.lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.lang svg{width:18px;height:18px}
+select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 34px 6px 14px;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7480' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 18px;border-radius:999px;font:700 15px/1 var(--sans);text-decoration:none;white-space:nowrap;border:1px solid var(--teal);cursor:pointer}
+.btn.solid{background:var(--teal);color:#fff}.btn.solid:hover{background:var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--teal)}.btn.ghost:hover{background:var(--soft)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.count{color:var(--muted);font-size:14px;margin-left:auto}
-.warn{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:light-dark(#fff3e8,#2a1d12);border:1px solid light-dark(#ffc999,#5a3a1c);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:4/3;background:var(--soft)}
+.hero{padding-top:56px;padding-bottom:28px}
+h1{font:900 clamp(32px,5.4vw,56px)/1.15 var(--serif);margin:0 0 18px;text-wrap:balance;max-width:16em}
+.total{margin:0;color:var(--muted);font-size:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.total b{font:900 clamp(34px,5vw,48px)/1 var(--serif);color:var(--teal);font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;padding-bottom:22px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{font:700 15px/1 var(--sans);border:0;background:none;color:var(--muted);min-height:38px;padding:8px 20px;border-radius:999px;cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,33,43,.12)}
+.controls .count{margin-left:auto;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
+.card{display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:8/7;border-radius:14px;overflow:hidden;background:var(--soft)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted);font-size:14px}
-.badge{position:absolute;left:8px;top:8px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:6px;color:#fff;z-index:1}
-.s-hp{background:var(--hp)}.s-av{background:var(--av)}.s-res{background:var(--res)}.s-ad{background:var(--ad)}.s-unc{background:var(--unc)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .badge{color:#111}}
-:root[data-theme=dark] .badge{color:#111}
-.body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
-.body h3{font-size:16px;line-height:1.3;margin:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.body p{margin:0;font-size:14px;color:var(--muted)}
-.body .place{color:var(--ink)}
-.body a{margin-top:auto;padding-top:6px;color:var(--av);font-size:14px;font-weight:500;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
-.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:20px;flex-wrap:wrap}
-.pager span{font-variant-numeric:tabular-nums;color:var(--muted)}
-.bars{display:grid;gap:6px;margin-top:18px}
-.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px}
-.bar button{all:unset;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:28px;display:flex;align-items:center}
-.track{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}
-.track i{display:block;height:100%}
-.i-av{background:var(--av)}.i-res{background:var(--res)}.i-ad{background:var(--ad)}.i-unc{background:var(--unc)}
-.bar .n{text-align:right;font-variant-numeric:tabular-nums}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--soft)}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ok{color:var(--av);font-weight:700}.bad{color:var(--ad);font-weight:700}
-.empty,.loading{padding:36px 0;text-align:center;color:var(--muted)}
-footer{color:var(--muted);font-size:13px}
-.scroll{overflow-x:auto}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:13px}
+.card .label{margin:14px 0 2px;color:var(--gold);font-size:13px;font-weight:700;line-height:1.4}
+.card .label:empty{display:none}
+.card h3{font:900 20px/1.3 var(--serif);margin:12px 0 6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.card .label + h3{margin-top:2px}
+.card p{margin:0 0 3px;color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.card p.note{color:var(--ink)}
+.card a.src{margin-top:8px;color:var(--teal);font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.card a.src:hover{text-decoration:underline}
+.more{display:flex;justify-content:center;padding:36px 0 8px}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+footer{margin-top:64px;border-top:1px solid var(--line);padding-block:32px 40px;color:var(--muted);font-size:14px}
+footer h2{font:900 18px/1.3 var(--serif);color:var(--ink);margin:0 0 10px}
+.fgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px 48px}
+footer ul{list-style:none;margin:0;padding:0;columns:2;column-gap:24px}
+footer li{margin:0 0 6px;break-inside:avoid}
+footer a{color:var(--ink)}
+footer .note{background:var(--cream);border-radius:14px;padding:16px 18px;color:var(--ink);margin:0 0 14px}
+footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px}
+footer .copy{margin-top:22px}
 [hidden]{display:none!important}
-@media(max-width:1000px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){
- .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .body{padding:9px}.body h3{font-size:15px}
- .bar{grid-template-columns:6.5em minmax(0,1fr) 4em}
- .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
- .stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.5em}
- .stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted)}
-}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fgrid{grid-template-columns:1fr}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card h3{font-size:17px}
+  .hero{padding-top:36px}.logo{font-size:19px}.btn{padding:8px 14px}footer ul{columns:1}
+  .controls .count{width:100%;margin-left:0}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <h1>全球狗狗認養與幫助名冊</h1>
-  <p class="meta" id="meta">載入資料中…</p>
-  <div class="figs" id="figs"></div>
+<header class="top"><div class="wrap bar">
+  <a class="logo" href="./">world dog roster</a>
+  <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+    <select id="lang" aria-label="Language"></select></label>
+  <a class="btn ghost" id="contact" href="mailto:ariescar0326@gmail.com"></a>
+  <a class="btn solid" id="sponsor" href="https://ko-fi.com/ariescar" target="_blank" rel="noopener"></a>
 </div></header>
 
-<nav class="tabs" role="tablist">
-  <button role="tab" id="t-list" aria-selected="true">認養區</button>
-  <button role="tab" id="t-help" aria-selected="false">幫助區</button>
-  <button role="tab" id="t-events" aria-selected="false">最近被認養／離開名單</button>
-  <button role="tab" id="t-src" aria-selected="false">各國筆數與資料來源</button>
-</nav>
-
-<section id="p-list">
-  <div class="band controls"><div class="wrap">
-    <div class="row">
-      <select id="cc" aria-label="國家"></select>
-      <input id="q" type="search" placeholder="搜尋名字、品種、城市、收容所" aria-label="搜尋">
-      <select id="sort" aria-label="排序">
-        <option value="default">預設排序</option>
-        <option value="new">最新上架</option>
-        <option value="days">收容最久</option>
-        <option value="name">名字</option>
-      </select>
-    </div>
-    <div class="row" id="chips" style="margin-top:10px"></div>
-    <p class="warn" id="imgWarn" hidden></p>
-  </div></div>
-  <main class="band"><div class="wrap"><div id="list"></div><div class="pager" id="pager"></div></div></main>
+<section class="wrap hero">
+  <h1 id="h1"></h1>
+  <p class="total"><b id="total">—</b><span id="totalLabel"></span></p>
 </section>
 
-<section id="p-help" hidden>
-  <div class="band controls"><div class="wrap">
-    <div class="row">
-      <select id="hCc" aria-label="國家"></select>
-      <input id="hQ" type="search" placeholder="搜尋名字、狀況、城市、單位" aria-label="搜尋幫助區">
-      <span class="count" id="hCount"></span>
-    </div>
-    <p style="margin:10px 0 0;color:var(--muted);font-size:14px">幫助區只列受傷、生病、傷殘、需要醫療費或長期助養的狗，不含認養資訊；開放認養的狗只放在認養區，兩區不重複。捐款前請先查核單位的立案或慈善登記，款項只匯到單位名下帳戶，並要求看診斷、收據與後續照片。</p>
-  </div></div>
-  <div class="band"><div class="wrap"><div id="hList"></div><div class="pager" id="hPager"></div></div></div>
-</section>
-
-<section id="p-events" hidden>
-  <div class="band controls"><div class="wrap"><div class="row">
-    <select id="evDate" aria-label="日期"></select>
-    <select id="evType" aria-label="類型">
-      <option value="all">全部變動</option>
-      <option value="adopted">已被認養</option>
-      <option value="left">離開名單</option>
-      <option value="reserved">已預訂</option>
-    </select>
-    <select id="evCc" aria-label="國家"></select>
-    <span class="count" id="evCount"></span>
+<div class="wrap controls">
+  <div class="seg" role="tablist">
+    <button role="tab" id="t-adopt" aria-selected="true"></button>
+    <button role="tab" id="t-help" aria-selected="false"></button>
   </div>
-  <p style="margin:10px 0 0;color:var(--muted);font-size:14px">「離開名單」是前一天還在、今天不在原網站名單上的狗，可能是被認養，也可能是被原主人領回或其他原因。「已被認養」是原網站直接標示的。</p>
-  </div></div>
-  <div class="band"><div class="wrap"><div id="evList"></div><div class="pager" id="evPager"></div></div></div>
-</section>
+  <select id="cc" aria-label="Country"></select>
+  <span class="count" id="count"></span>
+</div>
 
-<section id="p-src" hidden>
-  <div class="band"><div class="wrap">
-    <h2>各國筆數</h2>
-    <div class="bars" id="bars"></div>
-    <h2 style="margin-top:32px">資料來源（每天自動抓取）</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>來源</th><th>放在</th><th>今天狀況</th><th>筆數</th><th>花費秒數</th></tr></thead><tbody id="srcBody"></tbody></table></div>
-    <p style="color:var(--muted);font-size:14px">程式每天執行一次，只讀取網站規則允許自動讀取的頁面，每個網站之間至少間隔 1 秒。某個來源當天讀取失敗時，保留前一天的資料，不算成離開名單。個人刊登與募款平台只收刊登 180 天內的資料。每個來源每天隨機打開 8 隻狗的原始頁面與照片抽查。</p>
-  </div></div>
-</section>
+<main class="wrap"><div id="list"></div><div class="more"><button class="btn ghost" id="more" hidden></button></div></main>
 
-<footer class="band"><div class="wrap">照片與資料屬於各原始網站，認養或捐款請直接聯絡原網站或單位。名冊只列出有照片的狗。</div></footer>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div>
+      <h2 id="fAbout"></h2>
+      <p class="note" id="fNote"></p>
+      <p class="links">
+        <a href="mailto:ariescar0326@gmail.com">ariescar0326@gmail.com</a>
+        <a href="https://ko-fi.com/ariescar" target="_blank" rel="noopener">Ko-fi</a>
+        <a id="fCode" href="https://github.com/AlsomindTech/world-dog-roster" target="_blank" rel="noopener"></a>
+        <a id="fData" href="data/game/manifest.json" target="_blank" rel="noopener"></a>
+      </p>
+      <p id="fUpdated"></p>
+    </div>
+    <div>
+      <h2 id="fSources"></h2>
+      <ul id="sources"></ul>
+    </div>
+  </div>
+  <p class="copy">© 2026 AlsomindTech</p>
+</div></footer>
 
 <script>
 {
-const ST = {available:['可認養','av'], listed:['刊登中','av'], reserved:['已預訂','res'], partial:['部分已送出','res'],
-  adopted:['已被認養','ad'], maybe:['可能已被認養','ad'], unconfirmed:['待確認','unc'], help:['需要幫助','hp']};
-const LISTNAME = {adopt:'認養區', help:'幫助區', both:'認養區與幫助區'};
-const EV = {adopted:['已被認養','ad'], left:['離開名單','unc'], reserved:['已預訂','res']};
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $ = id => document.getElementById(id);
+const LANGS = [['zh-TW','繁體中文'],['en','English'],['ja','日本語'],['de','Deutsch'],['fr','Français'],['pl','Polski'],['es','Español'],['it','Italiano']];
+const HOME = {'zh-TW':'TW', en:'US', ja:'JP', de:'DE', fr:'FR', pl:'PL', es:'ES', it:'IT'};
+const T = {
+ 'zh-TW': {h1:'全球等待認養與需要幫助的狗', total:'隻狗在名單上', contact:'聯絡我們', sponsor:'贊助我', adopt:'認養區', help:'幫助區',
+   all:'全部國家', more:'顯示更多', loading:'載入中…', empty:'這個國家目前沒有資料。', src:'看原始頁面', waiting:'已等待 {n} 天', needHelp:'需要幫助',
+   goal:'目標', raised:'已募', ref:'收容編號', count:'{n} 隻', other:'其他國家', photo:'照片無法載入',
+   about:'關於這份名單', note:'名單每天自動從右側網站整理，只列出原網站目前仍刊登的狗。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。',
+   code:'開放原始碼', data:'給開發者的資料檔', sources:'資料來源', updated:'最後更新：{d}'},
+ en: {h1:'Dogs worldwide waiting for a home or for help', total:'dogs on the list', contact:'Contact us', sponsor:'Support me', adopt:'Adopt', help:'Help',
+   all:'All countries', more:'Show more', loading:'Loading…', empty:'No dogs listed for this country right now.', src:'View original listing', waiting:'Waiting {n} days', needHelp:'Needs help',
+   goal:'Goal', raised:'raised', ref:'Shelter ID', count:'{n} dogs', other:'Other countries', photo:'Photo unavailable',
+   about:'About this list', note:'The list is rebuilt every day from the websites listed here and only shows dogs that are still posted there. Photos and text belong to the original websites; please check with the original organisation before adopting or donating.',
+   code:'Open source', data:'Data files for developers', sources:'Sources', updated:'Last updated: {d}'},
+ ja: {h1:'世界で里親や支援を待つ犬たち', total:'頭が掲載中', contact:'お問い合わせ', sponsor:'応援する', adopt:'里親募集', help:'支援募集',
+   all:'すべての国', more:'もっと見る', loading:'読み込み中…', empty:'この国には現在掲載がありません。', src:'元のページを見る', waiting:'{n} 日待っています', needHelp:'支援が必要',
+   goal:'目標', raised:'集まった額', ref:'収容番号', count:'{n} 頭', other:'その他の国', photo:'写真を表示できません',
+   about:'このリストについて', note:'このリストは掲載元のサイトから毎日自動で作成し、現在も掲載中の犬だけを表示しています。写真と内容の権利は掲載元にあります。里親や寄付の前に、掲載元の団体へ直接ご確認ください。',
+   code:'オープンソース', data:'開発者向けデータ', sources:'データの出典', updated:'最終更新：{d}'},
+ de: {h1:'Hunde weltweit, die ein Zuhause oder Hilfe suchen', total:'Hunde auf der Liste', contact:'Kontakt', sponsor:'Unterstützen', adopt:'Adoption', help:'Hilfe',
+   all:'Alle Länder', more:'Mehr anzeigen', loading:'Wird geladen…', empty:'Für dieses Land gibt es gerade keine Einträge.', src:'Original-Anzeige ansehen', waiting:'Wartet seit {n} Tagen', needHelp:'Braucht Hilfe',
+   goal:'Ziel', raised:'gesammelt', ref:'Tierheim-Nr.', count:'{n} Hunde', other:'Andere Länder', photo:'Foto nicht verfügbar',
+   about:'Über diese Liste', note:'Die Liste wird täglich aus den hier genannten Websites erstellt und zeigt nur Hunde, die dort noch eingetragen sind. Fotos und Texte gehören den Original-Websites; bitte klären Sie Adoption oder Spenden direkt mit der Organisation.',
+   code:'Open Source', data:'Datendateien für Entwickler', sources:'Quellen', updated:'Zuletzt aktualisiert: {d}'},
+ fr: {h1:'Des chiens du monde entier attendent un foyer ou de l’aide', total:'chiens sur la liste', contact:'Nous contacter', sponsor:'Me soutenir', adopt:'Adopter', help:'Aider',
+   all:'Tous les pays', more:'Afficher plus', loading:'Chargement…', empty:'Aucun chien pour ce pays en ce moment.', src:'Voir l’annonce d’origine', waiting:'En attente depuis {n} jours', needHelp:'Besoin d’aide',
+   goal:'Objectif', raised:'collectés', ref:'N° du refuge', count:'{n} chiens', other:'Autres pays', photo:'Photo indisponible',
+   about:'À propos de cette liste', note:'La liste est reconstruite chaque jour à partir des sites indiqués ici et ne montre que les chiens encore publiés. Photos et textes appartiennent aux sites d’origine ; vérifiez auprès de l’organisation avant d’adopter ou de donner.',
+   code:'Code source ouvert', data:'Fichiers de données pour développeurs', sources:'Sources', updated:'Dernière mise à jour : {d}'},
+ pl: {h1:'Psy z całego świata czekające na dom lub pomoc', total:'psów na liście', contact:'Kontakt', sponsor:'Wesprzyj mnie', adopt:'Adopcja', help:'Pomoc',
+   all:'Wszystkie kraje', more:'Pokaż więcej', loading:'Wczytywanie…', empty:'Brak psów z tego kraju.', src:'Zobacz oryginalne ogłoszenie', waiting:'Czeka od {n} dni', needHelp:'Potrzebuje pomocy',
+   goal:'Cel', raised:'zebrano', ref:'Nr w schronisku', count:'{n} psów', other:'Inne kraje', photo:'Zdjęcie niedostępne',
+   about:'O tej liście', note:'Lista jest codziennie tworzona z podanych tu stron i pokazuje tylko psy, które nadal są tam ogłoszone. Zdjęcia i teksty należą do stron źródłowych; przed adopcją lub darowizną skontaktuj się bezpośrednio z organizacją.',
+   code:'Otwarty kod', data:'Pliki danych dla programistów', sources:'Źródła', updated:'Ostatnia aktualizacja: {d}'},
+ es: {h1:'Perros de todo el mundo que esperan un hogar o ayuda', total:'perros en la lista', contact:'Contacto', sponsor:'Apóyame', adopt:'Adoptar', help:'Ayudar',
+   all:'Todos los países', more:'Mostrar más', loading:'Cargando…', empty:'No hay perros de este país ahora.', src:'Ver anuncio original', waiting:'Esperando {n} días', needHelp:'Necesita ayuda',
+   goal:'Meta', raised:'recaudados', ref:'N.º del refugio', count:'{n} perros', other:'Otros países', photo:'Foto no disponible',
+   about:'Sobre esta lista', note:'La lista se rehace cada día con los sitios indicados aquí y solo muestra perros que siguen publicados. Las fotos y los textos pertenecen a los sitios originales; antes de adoptar o donar, confírmalo con la organización.',
+   code:'Código abierto', data:'Archivos de datos para desarrolladores', sources:'Fuentes', updated:'Última actualización: {d}'},
+ it: {h1:'Cani in tutto il mondo in cerca di casa o di aiuto', total:'cani in elenco', contact:'Contattaci', sponsor:'Sostienimi', adopt:'Adozione', help:'Aiuto',
+   all:'Tutti i paesi', more:'Mostra altri', loading:'Caricamento…', empty:'Nessun cane per questo paese al momento.', src:'Vedi annuncio originale', waiting:'In attesa da {n} giorni', needHelp:'Ha bisogno di aiuto',
+   goal:'Obiettivo', raised:'raccolti', ref:'N. del rifugio', count:'{n} cani', other:'Altri paesi', photo:'Foto non disponibile',
+   about:'Informazioni su questo elenco', note:'L’elenco viene ricostruito ogni giorno dai siti indicati qui e mostra solo i cani ancora pubblicati. Foto e testi appartengono ai siti originali; prima di adottare o donare, verifica direttamente con l’organizzazione.',
+   code:'Codice aperto', data:'File di dati per sviluppatori', sources:'Fonti', updated:'Ultimo aggiornamento: {d}'},
+};
+const AGE_FMT = {
+  'zh-TW': (y,m) => (y ? y + '歲' : '') + (m ? m + '個月' : ''),
+  en: (y,m) => [y ? y + (y > 1 ? ' yrs' : ' yr') : '', m ? m + ' mo' : ''].filter(Boolean).join(' '),
+  ja: (y,m) => (y ? y + '歳' : '') + (m ? m + 'か月' : ''),
+  de: (y,m) => [y ? y + (y > 1 ? ' Jahre' : ' Jahr') : '', m ? m + (m > 1 ? ' Monate' : ' Monat') : ''].filter(Boolean).join(' '),
+  fr: (y,m) => [y ? y + (y > 1 ? ' ans' : ' an') : '', m ? m + ' mois' : ''].filter(Boolean).join(' '),
+  pl: (y,m) => [y ? y + ' l.' : '', m ? m + ' mies.' : ''].filter(Boolean).join(' '),
+  es: (y,m) => [y ? y + (y > 1 ? ' años' : ' año') : '', m ? m + (m > 1 ? ' meses' : ' mes') : ''].filter(Boolean).join(' '),
+  it: (y,m) => [y ? y + (y > 1 ? ' anni' : ' anno') : '', m ? m + (m > 1 ? ' mesi' : ' mese') : ''].filter(Boolean).join(' '),
+};
 const PER = 60;
-const S = {sum:null, cache:{}, cc:null, q:'', groups:new Set(), sort:'default', page:1, evIndex:null, evDay:null, evData:{}, evType:'all', evCc:'all', evPage:1,
-  help:null, hCc:'all', hQ:'', hPage:1};
-let failed = 0;
-const grp = d => (ST[d.status] || ST.available)[1];
-const fmt = n => Number(n).toLocaleString('zh-TW');
-const today = new Date();
-const daysSince = s => { if (!s) return null; const t = Date.parse(s); return isNaN(t) ? null : Math.max(0, Math.round((today - t) / 864e5)); };
-
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0};
+const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
+const fmt = n => Number(n).toLocaleString(S.lang);
+let regionNames = null;
+const country = cc => { if (cc === 'XX') return t('other'); try { return regionNames.of(cc) || cc; } catch (e) { return cc; } };
 async function getJSON(u){ const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+
+function tr(s){
+  if (!s) return '';
+  return String(s).split('｜').map(p => { p = p.trim(); const v = S.dict[p]; return v === undefined ? p : v; }).filter(Boolean).join(' · ');
+}
+function age(s){
+  if (!s) return '';
+  const m = String(s).trim().match(/^(?:約)?(?:(\d+)歲)?(?:(\d+)個月)?$/);
+  if (!m || (!m[1] && !m[2])) return tr(s);
+  return (AGE_FMT[S.lang] || AGE_FMT.en)(+m[1] || 0, +m[2] || 0);
+}
+const daysSince = s => { const d = Date.parse(s); return isNaN(d) ? null : Math.max(0, Math.round((Date.now() - d) / 864e5)); };
+function money(need){
+  if (!need || typeof need !== 'object') return '';
+  const f = n => new Intl.NumberFormat(S.lang, {style:'currency', currency:need.cur || 'USD', maximumFractionDigits:0}).format(n);
+  return `${t('goal')} ${f(need.goal)} · ${f(need.raised)} ${t('raised')}`;
+}
+
+function card(d){
+  const img = d.photo ? `<img src="${esc(d.thumb || d.photo)}" ${d.thumb ? `data-full="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+                      : `<div class="none">${esc(t('photo'))}</div>`;
+  let label = '';
+  if (S.tab === 'help') label = t('needHelp');
+  else { const n = daysSince(d.since); if (n != null && n > 0 && d.src !== 'jmty' && d.src !== 'rescueme') label = t('waiting', fmt(n)); }
+  const basic = [tr(d.breed), tr(d.sex), age(d.age)].filter(Boolean).join(' · ');
+  const where = [d.place, country(d.cc)].filter(Boolean).join(' · ');
+  const note = tr(d.note);
+  const ref = d.link_kind === 'shelter' && d.ref ? `${t('ref')} ${d.ref}` : '';
+  return `<article class="card"><div class="ph">${img}</div>
+    <p class="label">${esc(label)}</p>
+    <h3 title="${esc(d.name)}">${esc(d.name)}</h3>
+    ${basic ? `<p>${esc(basic)}</p>` : ''}
+    ${where ? `<p>${esc(where)}</p>` : ''}
+    ${d.org && d.org !== d.name ? `<p>${esc(d.org)}</p>` : ''}
+    ${S.tab === 'help' && note ? `<p class="note">${esc(note)}</p>` : ''}
+    ${S.tab === 'help' ? (money(d.need) ? `<p>${esc(money(d.need))}</p>` : '') : (note ? `<p>${esc(note)}</p>` : '')}
+    ${ref ? `<p>${esc(ref)}</p>` : ''}
+    <a class="src" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(t('src'))} →</a></article>`;
+}
 
 async function loadCountry(cc){
   if (S.cache[cc]) return S.cache[cc];
   const c = S.sum.countries.find(x => x.cc === cc);
-  const arr = []; arr.done = false; arr.total = c ? c.count : 0; S.cache[cc] = arr;
-  for (const fn of (c ? c.files : [])) {
-    const part = await getJSON('data/c/' + fn);
-    for (const d of part) arr.push(d);
-    if (S.cc === cc || S.cc === 'ALL') renderList();
-  }
-  arr.done = true;
-  if (S.cc === cc || S.cc === 'ALL') renderList();
-  return arr;
+  const rows = [];
+  for (const fn of (c ? c.files : [])) rows.push(...await getJSON('data/c/' + fn));
+  return (S.cache[cc] = rows.filter(d => !['reserved','adopted','maybe'].includes(d.status)));
 }
+async function loadHelp(){ if (!S.help) S.help = await getJSON('data/help.json'); return S.help; }
 
-function currentDogs(){
-  if (S.cc === 'ALL') return S.sum.countries.flatMap(c => S.cache[c.cc] || []);
-  return S.cache[S.cc] || [];
-}
-function allLoaded(){
-  if (S.cc === 'ALL') return S.sum.countries.every(c => S.cache[c.cc] && S.cache[c.cc].done);
-  return !!(S.cache[S.cc] && S.cache[S.cc].done);
-}
-
-function header(){
-  const s = S.sum;
-  const upd = new Date(s.updated).toLocaleString('zh-TW', {hour12:false});
-  $('meta').textContent = `每天自動更新｜最後更新 ${upd}｜認養區 ${fmt(s.total)} 隻、幫助區 ${fmt(s.help_total||0)} 隻｜${s.countries.length} 個國家或地區`;
-  const by = st => s.countries.reduce((a,c) => a + (c.status[st] || 0), 0);
-  const et = s.events_today || {};
-  const tiles = [['認養區總數','',s.total],['今天新上架','av',s.new_today],['今天離開名單','',(et.left||0)],['今天標示已被認養','ad',(et.adopted||0)],['名單上標示已被認養','ad',by('adopted')],['幫助區','hp',s.help_total||0]];
-  $('figs').innerHTML = tiles.map(([l,c,v]) => `<div class="fig ${c}"><b>${fmt(v)}</b><span>${esc(l)}</span></div>`).join('');
-  $('cc').innerHTML = `<option value="ALL">全部國家（${fmt(s.total)}，載入較久）</option>` +
-    s.countries.map(c => `<option value="${esc(c.cc)}">${esc(c.name)}（${fmt(c.count)}）</option>`).join('');
-  $('evCc').innerHTML = `<option value="all">全部國家</option>` + s.countries.map(c => `<option value="${esc(c.cc)}">${esc(c.name)}</option>`).join('');
-  const chips = [['av','可認養／刊登中'],['res','已預訂'],['ad','已被認養'],['unc','待確認']];
-  $('chips').innerHTML = `<button class="chip" data-g="all" aria-pressed="true">全部狀態</button>` +
-    chips.map(([g,t]) => `<button class="chip" data-g="${g}" aria-pressed="false">${t}</button>`).join('') + `<span class="count" id="count"></span>`;
-  const max = Math.max(...s.countries.map(c => c.count));
-  $('bars').innerHTML = s.countries.map(c => {
-    const g = {av:0,res:0,ad:0,unc:0};
-    for (const [k,v] of Object.entries(c.status)) g[(ST[k]||ST.available)[1]] += v;
-    const segs = Object.entries(g).filter(([,v]) => v).map(([k,v]) => `<i class="i-${k}" style="width:${(v/max*100).toFixed(3)}%"></i>`).join('');
-    return `<div class="bar"><button data-cc="${esc(c.cc)}">${esc(c.name)}</button><div class="track">${segs}</div><span class="n">${fmt(c.count)}</span></div>`;
-  }).join('');
-  $('srcBody').innerHTML = s.sources.map(x => `<tr><td data-l="來源"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a></td>
-    <td data-l="放在">${esc(LISTNAME[x.list || 'adopt'] || '認養區')}${x.help_count && x.list === 'both' ? `（幫助區 ${fmt(x.help_count)}）` : ''}</td>
-    <td data-l="今天狀況">${x.ok ? '<span class="ok">成功</span>' : '<span class="bad">失敗，沿用前一天資料</span><br><small>' + esc(x.error || '') + '</small>'}${checkText(x)}</td>
-    <td data-l="筆數" class="num">${fmt(x.count)}</td><td data-l="秒數" class="num">${fmt(x.seconds || 0)}</td></tr>`).join('');
-}
-
-function filtered(){
-  const q = S.q.trim().toLowerCase();
-  let list = currentDogs().filter(d => (S.groups.size === 0 || S.groups.has(grp(d))) &&
-    (!q || `${d.name} ${d.breed} ${d.place} ${d.org} ${d.note}`.toLowerCase().includes(q)));
-  if (S.sort === 'new') list = list.slice().sort((a,b) => (b.first||'').localeCompare(a.first||''));
-  else if (S.sort === 'days') list = list.slice().sort((a,b) => (daysSince(b.since) ?? -1) - (daysSince(a.since) ?? -1));
-  else if (S.sort === 'name') list = list.slice().sort((a,b) => String(a.name).localeCompare(String(b.name), 'zh-Hant'));
-  return list;
-}
-
-const img = d => d.thumb
-  ? `<img src="${esc(d.thumb)}" data-full="${esc(d.photo)}" alt="${esc(d.name)} 的照片" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
-  : `<img src="${esc(d.photo)}" alt="${esc(d.name)} 的照片" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-function cardHTML(d, badge){
-  const days = daysSince(d.since);
-  const sub = [d.breed, d.sex, d.age].filter(x => x && x !== '未標示').join('｜');
-  const extra = [days != null ? `開放認養 ${days} 天` : '', d.note].filter(Boolean).join('｜');
-  const country = (S.sum.countries.find(c => c.cc === d.cc) || {}).name || d.cc;
-  return `<article class="card"><div class="ph">${img(d)}<span class="badge s-${badge[1]}">${esc(badge[0])}</span></div>
-    <div class="body"><h3 title="${esc(d.name)}">${esc(d.name)}</h3>
-    ${sub ? `<p>${esc(sub)}</p>` : ''}
-    <p class="place">${esc(country)}${d.place ? '・' + esc(d.place) : ''}</p>
-    <p>${esc(d.org)}</p>
-    ${extra ? `<p>${esc(extra)}</p>` : ''}
-    <a href="${esc(d.link)}" target="_blank" rel="noopener">看原始頁面 ↗</a></div></article>`;
-}
-
-function pager(el, page, pages, onGo){
-  if (pages <= 1) { el.innerHTML = ''; return; }
-  el.innerHTML = `<button class="btn" data-p="1" ${page<=1?'disabled':''}>第一頁</button><button class="btn" data-p="${page-1}" ${page<=1?'disabled':''}>上一頁</button>
-    <span>第 ${fmt(page)} / ${fmt(pages)} 頁</span><button class="btn" data-p="${page+1}" ${page>=pages?'disabled':''}>下一頁</button><button class="btn" data-p="${pages}" ${page>=pages?'disabled':''}>最後一頁</button>`;
-  el.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; onGo(+b.dataset.p); };
-}
-
-function renderList(){
-  const list = filtered();
-  const pages = Math.max(1, Math.ceil(list.length / PER));
-  if (S.page > pages) S.page = pages;
-  const loaded = allLoaded();
-  const total = S.cc === 'ALL' ? S.sum.total : ((S.sum.countries.find(c => c.cc === S.cc) || {}).count || 0);
-  const cnt = $('count');
-  if (cnt) cnt.textContent = loaded ? `符合 ${fmt(list.length)} 隻` : `載入中 ${fmt(currentDogs().length)} / ${fmt(total)}，符合 ${fmt(list.length)} 隻`;
-  if (!list.length) { $('list').innerHTML = loaded ? '<p class="empty">沒有符合條件的狗。</p>' : '<p class="loading">載入中…</p>'; $('pager').innerHTML=''; return; }
-  const slice = list.slice((S.page - 1) * PER, S.page * PER);
-  $('list').innerHTML = '<div class="grid">' + slice.map(d => cardHTML(d, ST[d.status] || ST.available)).join('') + '</div>';
-  pager($('pager'), S.page, pages, p => { S.page = p; renderList(); $('list').scrollIntoView({block:'start'}); });
-}
-
-async function renderEvents(){
-  if (!S.evIndex) {
-    $('evList').innerHTML = '<p class="loading">載入中…</p>';
-    try { S.evIndex = await getJSON('data/events/index.json'); } catch (e) { S.evIndex = []; }
-    $('evDate').innerHTML = S.evIndex.map(d => `<option value="${esc(d.date)}">${esc(d.date)}（${fmt(d.total)} 筆）</option>`).join('');
-    S.evDay = S.evIndex.length ? S.evIndex[0].date : null;
-  }
-  if (!S.evDay) { $('evList').innerHTML = '<p class="empty">還沒有變動紀錄。程式每天比對一次，第二天開始會出現。</p>'; $('evPager').innerHTML=''; $('evCount').textContent=''; return; }
-  if (!S.evData[S.evDay]) { $('evList').innerHTML = '<p class="loading">載入中…</p>'; S.evData[S.evDay] = await getJSON('data/events/' + S.evDay + '.json'); }
-  const list = S.evData[S.evDay].filter(e => (S.evType === 'all' || e.type === S.evType) && (S.evCc === 'all' || e.cc === S.evCc));
-  $('evCount').textContent = `${S.evDay} 符合 ${fmt(list.length)} 筆`;
-  if (!list.length) { $('evList').innerHTML = '<p class="empty">這一天沒有符合條件的變動。</p>'; $('evPager').innerHTML=''; return; }
-  const pages = Math.max(1, Math.ceil(list.length / PER));
-  if (S.evPage > pages) S.evPage = pages;
-  $('evList').innerHTML = '<div class="grid">' + list.slice((S.evPage - 1) * PER, S.evPage * PER).map(e => cardHTML(e, EV[e.type] || EV.left)).join('') + '</div>';
-  pager($('evPager'), S.evPage, pages, p => { S.evPage = p; renderEvents(); $('evList').scrollIntoView({block:'start'}); });
-}
-
-function helpCard(d){
-  const country = d.cc === 'XX' ? '' : ((S.sum.countries.find(c => c.cc === d.cc) || {}).name || HELPCC[d.cc] || d.cc);
-  const where = [country, d.place].filter(Boolean).join('・');
-  return `<article class="card"><div class="ph">${img(d)}<span class="badge s-hp">需要幫助</span></div>
-    <div class="body"><h3 title="${esc(d.name)}">${esc(d.name)}</h3>
-    ${d.note ? `<p>${esc(d.note)}</p>` : ''}
-    ${d.need ? `<p>${esc(d.need)}</p>` : ''}
-    ${where ? `<p class="place">${esc(where)}</p>` : ''}
-    <p>${esc(d.org)}</p>
-    ${d.since ? `<p>刊登 ${esc(d.since)}</p>` : ''}
-    <a href="${esc(d.link)}" target="_blank" rel="noopener">看原始頁面 ↗</a></div></article>`;
-}
-const HELPCC = {US:'美國', TW:'台灣', XX:'其他或未標示國家'};
-
-async function renderHelp(){
-  if (!S.help) {
-    $('hList').innerHTML = '<p class="loading">載入中…</p>';
-    try { S.help = await getJSON('data/help.json'); } catch (e) { S.help = []; }
+function countries(){
+  if (S.tab === 'help') {
     const by = {};
-    for (const d of S.help) by[d.cc] = (by[d.cc] || 0) + 1;
-    const name = cc => (S.sum.countries.find(c => c.cc === cc) || {}).name || HELPCC[cc] || cc;
-    $('hCc').innerHTML = `<option value="all">全部國家（${fmt(S.help.length)}）</option>` +
-      Object.entries(by).sort((a,b) => b[1] - a[1]).map(([cc,n]) => `<option value="${esc(cc)}">${esc(name(cc))}（${fmt(n)}）</option>`).join('');
+    for (const d of S.help || []) by[d.cc || 'XX'] = (by[d.cc || 'XX'] || 0) + 1;
+    return Object.entries(by).sort((a,b) => b[1] - a[1]);
   }
-  const q = S.hQ.trim().toLowerCase();
-  const list = S.help.filter(d => (S.hCc === 'all' || d.cc === S.hCc) && (!q || `${d.name} ${d.note} ${d.place} ${d.org}`.toLowerCase().includes(q)));
-  $('hCount').textContent = `符合 ${fmt(list.length)} 隻`;
-  if (!list.length) { $('hList').innerHTML = '<p class="empty">沒有符合條件的狗。</p>'; $('hPager').innerHTML = ''; return; }
-  const pages = Math.max(1, Math.ceil(list.length / PER));
-  if (S.hPage > pages) S.hPage = pages;
-  $('hList').innerHTML = '<div class="grid">' + list.slice((S.hPage - 1) * PER, S.hPage * PER).map(helpCard).join('') + '</div>';
-  pager($('hPager'), S.hPage, pages, p => { S.hPage = p; renderHelp(); $('hList').scrollIntoView({block:'start'}); });
+  return S.sum.countries.map(c => [c.cc, c.count]);
+}
+function fillCountries(){
+  const list = countries();
+  if (!list.some(([cc]) => cc === S.cc)) {
+    const want = preferredCountry();
+    S.cc = list.some(([cc]) => cc === want) ? want : (list[0] || ['ALL'])[0];
+  }
+  $('cc').innerHTML = (S.tab === 'help' ? `<option value="ALL">${esc(t('all'))}</option>` : '') +
+    list.map(([cc,n]) => `<option value="${esc(cc)}">${esc(country(cc))}${/^(zh|ja)/.test(S.lang) ? '（' + fmt(n) + '）' : ' (' + fmt(n) + ')'}</option>`).join('');
+  $('cc').value = S.cc;
+}
+function preferredCountry(){
+  // a visitor whose browser says e.g. en-GB or es-MX starts on that country, if it has dogs
+  const base = S.lang === 'zh-TW' ? 'zh' : S.lang;
+  const avail = new Set(countries().map(x => x[0]));
+  for (const l of navigator.languages || [navigator.language || '']) {
+    const [b, r] = l.split('-');
+    if ((b || '').toLowerCase() === base && r && avail.has(r.toUpperCase())) return r.toUpperCase();
+  }
+  return HOME[S.lang] || 'US';
 }
 
-function checkText(x){
-  const bits = [];
-  if (x.spot_check) bits.push(`抽查原頁 ${x.spot_check.pages}、照片 ${x.spot_check.photos}${x.spot_check.passed ? '' : '，未通過，今天不提供給遊戲'}`);
-  if (x.too_old) bits.push(`刊登超過 ${x.max_age_days} 天不列入 ${fmt(x.too_old)} 筆`);
-  if (x.tier2) bits.push(`沒有照片 ${fmt(x.tier2)} 筆`);
-  if (x.tier3) bits.push(`組織 ${fmt(x.tier3)} 筆`);
-  return bits.length ? '<br><small>' + esc(bits.join('｜')) + '</small>' : '';
+async function render(){
+  const tok = ++S.tok;
+  $('list').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
+  $('more').hidden = true;
+  let rows;
+  try {
+    if (S.tab === 'help') { await loadHelp(); fillCountries(); rows = S.cc === 'ALL' ? S.help : S.help.filter(d => (d.cc || 'XX') === S.cc); }
+    else { fillCountries(); rows = await loadCountry(S.cc); }
+  } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  if (tok !== S.tok) return;
+  $('count').textContent = t('count', fmt(rows.length));
+  if (!rows.length) { $('list').innerHTML = `<p class="empty">${esc(t('empty'))}</p>`; return; }
+  $('list').innerHTML = '<div class="grid">' + rows.slice(0, S.shown).map(card).join('') + '</div>';
+  $('more').hidden = rows.length <= S.shown;
 }
 
-function selectCountry(cc){
-  S.cc = cc; S.page = 1; $('cc').value = cc; renderList();
-  if (cc === 'ALL') { (async () => { for (const c of S.sum.countries) await loadCountry(c.cc); })(); }
-  else loadCountry(cc);
+function texts(){
+  document.documentElement.lang = S.lang === 'zh-TW' ? 'zh-Hant' : S.lang;
+  $('h1').textContent = t('h1'); $('totalLabel').textContent = t('total');
+  $('contact').textContent = t('contact'); $('sponsor').textContent = t('sponsor');
+  $('t-adopt').textContent = t('adopt'); $('t-help').textContent = t('help'); $('more').textContent = t('more');
+  $('fAbout').textContent = t('about'); $('fNote').textContent = t('note'); $('fCode').textContent = t('code');
+  $('fData').textContent = t('data'); $('fSources').textContent = t('sources');
+  if (S.sum) {
+    $('total').textContent = fmt((S.sum.total || 0) + (S.sum.help_total || 0));
+    $('fUpdated').textContent = t('updated', new Date(S.sum.updated).toLocaleString(S.lang, {dateStyle:'medium', timeStyle:'short'}));
+    $('sources').innerHTML = S.sum.sources.filter(x => x.ok && x.url && x.id !== 'orgs').map(x =>
+      `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name.replace(/（.*?）/g, ''))}</a></li>`).join('');
+  }
 }
 
-function tab(id){
-  for (const t of ['list','help','events','src']) { $('t-' + t).setAttribute('aria-selected', String(t === id)); $('p-' + t).hidden = t !== id; }
-  if (id === 'events') renderEvents();
-  if (id === 'help') renderHelp();
+async function setLang(lang, keepCountry){
+  S.lang = lang; $('lang').value = lang;
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  try { regionNames = new Intl.DisplayNames([lang], {type:'region'}); } catch (e) { regionNames = null; }
+  try { S.dict = await getJSON(`data/i18n/${lang}.json`); } catch (e) { S.dict = {}; }
+  if (!keepCountry) S.cc = null;
+  texts();
+  S.shown = PER;
+  await render();
+}
+function startLang(){
+  const q = new URLSearchParams(location.search).get('lang');
+  let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const codes = LANGS.map(l => l[0]);
+  if (q && codes.includes(q)) return q;
+  if (saved && codes.includes(saved)) return saved;
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    if (/^zh/i.test(l)) return 'zh-TW';
+    const b = l.split('-')[0].toLowerCase();
+    if (codes.includes(b)) return b;
+  }
+  return 'en';
 }
 
 document.addEventListener('error', e => {
   const el = e.target; if (!(el instanceof HTMLImageElement)) return;
-  if (el.dataset.full) { const full = el.dataset.full; delete el.dataset.full; el.src = full; return; }
-  failed++;
-  const box = document.createElement('div'); box.className = 'none'; box.textContent = '照片無法載入，請看原始頁面';
-  el.replaceWith(box);
-  const w = $('imgWarn'); w.hidden = false; w.textContent = `有 ${failed} 張照片沒有顯示，可能是原網站已移除照片，請點「看原始頁面」。`;
+  if (el.dataset.full) { const f = el.dataset.full; delete el.dataset.full; el.src = f; return; }
+  const box = document.createElement('div'); box.className = 'none'; box.textContent = t('photo'); el.replaceWith(box);
 }, true);
-
-$('t-list').onclick = () => tab('list');
-$('t-help').onclick = () => tab('help');
-$('hCc').onchange = e => { S.hCc = e.target.value; S.hPage = 1; renderHelp(); };
-$('hQ').oninput = e => { S.hQ = e.target.value; S.hPage = 1; renderHelp(); };
-$('t-events').onclick = () => tab('events');
-$('t-src').onclick = () => tab('src');
-$('cc').onchange = e => selectCountry(e.target.value);
-$('q').oninput = e => { S.q = e.target.value; S.page = 1; renderList(); };
-$('sort').onchange = e => { S.sort = e.target.value; S.page = 1; renderList(); };
-$('evType').onchange = e => { S.evType = e.target.value; S.evPage = 1; renderEvents(); };
-$('evDate').onchange = e => { S.evDay = e.target.value; S.evPage = 1; renderEvents(); };
-$('evCc').onchange = e => { S.evCc = e.target.value; S.evPage = 1; renderEvents(); };
-document.addEventListener('click', e => {
-  const c = e.target.closest('.chip');
-  if (c) {
-    const g = c.dataset.g;
-    if (g === 'all') S.groups.clear(); else S.groups.has(g) ? S.groups.delete(g) : S.groups.add(g);
-    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === 'all' ? String(S.groups.size === 0) : String(S.groups.has(x.dataset.g))));
-    S.page = 1; renderList(); return;
-  }
-  const b = e.target.closest('.bar button[data-cc]');
-  if (b) { tab('list'); selectCountry(b.dataset.cc); }
-});
+$('lang').innerHTML = LANGS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
+$('lang').onchange = e => setLang(e.target.value, false);
+$('cc').onchange = e => { S.cc = e.target.value; S.shown = PER; render(); };
+for (const tab of ['adopt','help']) $('t-' + tab).onclick = () => {
+  S.tab = tab; S.shown = PER;
+  for (const x of ['adopt','help']) $('t-' + x).setAttribute('aria-selected', String(x === tab));
+  S.cc = null; render();
+};
+$('more').onclick = () => { S.shown += PER * 2; render(); };
 
 (async () => {
-  try {
-    S.sum = await getJSON('data/summary.json');
-    header();
-    const first = (S.sum.countries.find(c => c.cc === 'TW') || S.sum.countries[0] || {}).cc;
-    if (first) selectCountry(first); else $('list').innerHTML = '<p class="empty">還沒有資料。</p>';
-  } catch (err) {
-    $('meta').textContent = '資料載入失敗：' + err.message;
-  }
+  S.lang = startLang();
+  try { S.sum = await getJSON('data/summary.json'); } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+  await setLang(S.lang, false);
 })();
 }
 </script>
