@@ -43,6 +43,9 @@ def fetch(f):
             "id": f"tw-{x.get('animal_id')}",
             "cc": "TW",
             "name": f"{colour}{variety}".strip() or "未命名",
+            "color": colour,  # as the source writes it
+            "size": {"SMALL": "S", "MEDIUM": "M", "BIG": "L"}.get(x.get("animal_bodytype"), ""),
+            "neutered": {"T": True, "F": False}.get(x.get("animal_sterilization")),
             "breed": variety,
             "sex": SEX.get(x.get("animal_sex"), "未標示"),
             "age": AGE.get(x.get("animal_age"), "未標示"),
