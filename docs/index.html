@@ -48,6 +48,7 @@ h1{font:900 clamp(32px,5.4vw,56px)/1.15 var(--serif);margin:0 0 18px;text-wrap:b
 .ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:13px}
 .card .label{margin:14px 0 2px;color:var(--gold);font-size:13px;font-weight:700;line-height:1.4}
 .card .label:empty{display:none}
+.card .label.done{color:var(--teal)}
 .card h3{font:900 20px/1.3 var(--serif);margin:12px 0 6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .card .label + h3{margin-top:2px}
 .card p{margin:0 0 3px;color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -248,21 +249,21 @@ const T2 = {
 for (const k in T2) Object.assign(T[k], T2[k]);
 // cleonap: the memorial service for dogs made by the same team (Alsomind Tech)
 const T3 = {
- 'zh-TW': {cWait:'剛剛已送出。請過一分鐘再送下一封。', cleoFoot:'cleonap：為離開的狗狗建一頁紀念', makerH:'製作者', goCleo:'前往 cleonap', cMail:'改用 Email 寄出',
+ 'zh-TW': {adoptedOn:'已被認養・{d}', cWait:'剛剛已送出。請過一分鐘再送下一封。', cleoFoot:'cleonap：為離開的狗狗建一頁紀念', makerH:'製作者', goCleo:'前往 cleonap', cMail:'改用 Email 寄出',
    maker:'這份名單由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的狗狗線上紀念服務：為離開的狗狗建一頁紀念，親友可以點一盞燈、留一句話。'},
- en: {cWait:'Your message was just sent. Please wait a minute before sending another.', cleoFoot:'cleonap: a memorial page for a dog who has passed away', makerH:'Made by', goCleo:'Visit cleonap', cMail:'Send by email instead',
+ en: {adoptedOn:'Adopted · {d}', cWait:'Your message was just sent. Please wait a minute before sending another.', cleoFoot:'cleonap: a memorial page for a dog who has passed away', makerH:'Made by', goCleo:'Visit cleonap', cMail:'Send by email instead',
    maker:'This list is made and maintained by cleonap, an online memorial service for dogs run by Alsomind Tech. Families make a page for a dog who has passed away, and friends can light a candle and leave a message.'},
- ja: {cWait:'送信したばかりです。1 分ほどしてから送ってください。', cleoFoot:'cleonap：旅立った犬の追悼ページ', makerH:'制作', goCleo:'cleonap を見る', cMail:'メールで送る',
+ ja: {adoptedOn:'里親決定・{d}', cWait:'送信したばかりです。1 分ほどしてから送ってください。', cleoFoot:'cleonap：旅立った犬の追悼ページ', makerH:'制作', goCleo:'cleonap を見る', cMail:'メールで送る',
    maker:'このリストは cleonap が制作・運営しています。cleonap は Alsomind Tech が運営する犬のためのオンライン追悼サービスです。旅立った犬のページを作り、家族や友人がろうそくを灯し、メッセージを残せます。'},
- de: {cWait:'Ihre Nachricht wurde gerade gesendet. Bitte warten Sie eine Minute.', cleoFoot:'cleonap: eine Gedenkseite für einen verstorbenen Hund', makerH:'Erstellt von', goCleo:'Zu cleonap', cMail:'Stattdessen per E-Mail senden',
+ de: {adoptedOn:'Adoptiert · {d}', cWait:'Ihre Nachricht wurde gerade gesendet. Bitte warten Sie eine Minute.', cleoFoot:'cleonap: eine Gedenkseite für einen verstorbenen Hund', makerH:'Erstellt von', goCleo:'Zu cleonap', cMail:'Stattdessen per E-Mail senden',
    maker:'Diese Liste wird von cleonap erstellt und gepflegt, einem Online-Gedenkdienst für Hunde von Alsomind Tech. Familien legen eine Seite für einen verstorbenen Hund an; Freunde können eine Kerze anzünden und eine Nachricht hinterlassen.'},
- fr: {cWait:'Votre message vient d’être envoyé. Attendez une minute avant d’en envoyer un autre.', cleoFoot:'cleonap : une page souvenir pour un chien disparu', makerH:'Réalisé par', goCleo:'Voir cleonap', cMail:'Envoyer par e-mail',
+ fr: {adoptedOn:'Adopté · {d}', cWait:'Votre message vient d’être envoyé. Attendez une minute avant d’en envoyer un autre.', cleoFoot:'cleonap : une page souvenir pour un chien disparu', makerH:'Réalisé par', goCleo:'Voir cleonap', cMail:'Envoyer par e-mail',
    maker:'Cette liste est réalisée et tenue à jour par cleonap, un service de mémorial en ligne pour chiens géré par Alsomind Tech. Les familles créent une page pour un chien disparu ; les proches peuvent allumer une bougie et laisser un message.'},
- pl: {cWait:'Wiadomość została właśnie wysłana. Odczekaj minutę przed wysłaniem kolejnej.', cleoFoot:'cleonap: strona pamięci psa, który odszedł', makerH:'Autor', goCleo:'Przejdź do cleonap', cMail:'Wyślij e-mailem',
+ pl: {adoptedOn:'Adoptowany · {d}', cWait:'Wiadomość została właśnie wysłana. Odczekaj minutę przed wysłaniem kolejnej.', cleoFoot:'cleonap: strona pamięci psa, który odszedł', makerH:'Autor', goCleo:'Przejdź do cleonap', cMail:'Wyślij e-mailem',
    maker:'Tę listę tworzy i prowadzi cleonap, internetowy serwis pamięci psów prowadzony przez Alsomind Tech. Rodziny tworzą stronę psa, który odszedł, a bliscy mogą zapalić świeczkę i zostawić wiadomość.'},
- es: {cWait:'Tu mensaje se acaba de enviar. Espera un minuto para enviar otro.', cleoFoot:'cleonap: una página en memoria de un perro que se fue', makerH:'Hecho por', goCleo:'Ir a cleonap', cMail:'Enviar por correo',
+ es: {adoptedOn:'Adoptado · {d}', cWait:'Tu mensaje se acaba de enviar. Espera un minuto para enviar otro.', cleoFoot:'cleonap: una página en memoria de un perro que se fue', makerH:'Hecho por', goCleo:'Ir a cleonap', cMail:'Enviar por correo',
    maker:'Esta lista la hace y mantiene cleonap, un servicio de memoriales en línea para perros de Alsomind Tech. Las familias crean una página para un perro que se fue y sus amigos pueden encender una vela y dejar un mensaje.'},
- it: {cWait:'Il messaggio è appena stato inviato. Attendi un minuto prima di inviarne un altro.', cleoFoot:'cleonap: una pagina in ricordo di un cane scomparso', makerH:'Realizzato da', goCleo:'Vai a cleonap', cMail:'Invia via e-mail',
+ it: {adoptedOn:'Adottato · {d}', cWait:'Il messaggio è appena stato inviato. Attendi un minuto prima di inviarne un altro.', cleoFoot:'cleonap: una pagina in ricordo di un cane scomparso', makerH:'Realizzato da', goCleo:'Vai a cleonap', cMail:'Invia via e-mail',
    maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online per cani gestito da Alsomind Tech. Le famiglie creano una pagina per un cane scomparso e gli amici possono accendere una candela e lasciare un messaggio.'},
 };
 for (const k in T3) Object.assign(T[k], T3[k]);
@@ -314,15 +315,18 @@ function money(need){
 function card(d){
   const img = d.photo ? `<img src="${esc(d.thumb || d.photo)}" ${d.thumb ? `data-full="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
                       : `<div class="none">${esc(t('photo'))}</div>`;
-  let label = '';
-  if (S.tab === 'help') label = t('needHelp');
+  let label = '', done = false;
+  if (d.status === 'adopted' && d.adopted_on) {
+    done = true;
+    label = t('adoptedOn', new Date(d.adopted_on + 'T00:00:00').toLocaleDateString(S.lang, {month:'short', day:'numeric'}));
+  } else if (S.tab === 'help') label = t('needHelp');
   else { const n = daysSince(d.since); if (n != null && n > 0 && d.src !== 'jmty' && d.src !== 'rescueme') label = t('waiting', fmt(n)); }
   const basic = [tr(d.breed), tr(d.sex), age(d.age)].filter(Boolean).join(' · ');
   const where = [d.place, country(d.cc)].filter(Boolean).join(' · ');
   const note = tr(d.note);
   const ref = d.link_kind === 'shelter' && d.ref ? `${t('ref')} ${d.ref}` : '';
   return `<article class="card"><div class="ph">${img}</div>
-    <p class="label">${esc(label)}</p>
+    <p class="label${done ? ' done' : ''}">${esc(label)}</p>
     <h3 title="${esc(d.name)}">${esc(d.name)}</h3>
     ${basic ? `<p>${esc(basic)}</p>` : ''}
     ${where ? `<p>${esc(where)}</p>` : ''}
@@ -338,7 +342,8 @@ async function loadCountry(cc){
   const c = S.sum.countries.find(x => x.cc === cc);
   const rows = [];
   for (const fn of (c ? c.files : [])) rows.push(...await getJSON('data/c/' + fn));
-  return (S.cache[cc] = rows.filter(d => !['reserved','adopted','maybe'].includes(d.status)));
+  // dogs marked adopted by the daily run (adopted_on) stay for a while with a label; other non-waiting dogs are hidden
+  return (S.cache[cc] = rows.filter(d => !['reserved','maybe'].includes(d.status) && (d.status !== 'adopted' || d.adopted_on)));
 }
 async function loadHelp(){ if (!S.help) S.help = await getJSON('data/help.json'); return S.help; }
 
