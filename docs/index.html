@@ -19,9 +19,10 @@ a{color:inherit}
 .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.brand{display:flex;flex-direction:column;gap:5px;margin-right:auto;text-decoration:none;color:inherit}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto;text-decoration:none;color:inherit;white-space:nowrap}
 .logo{font:900 22px/1 var(--serif);letter-spacing:.01em}
-.sub{font-size:12px;line-height:1;color:var(--muted);letter-spacing:.03em}
+.brand .sep{width:1px;height:20px;background:var(--line)}
+.sub{font-size:15px;line-height:1;color:var(--muted);letter-spacing:.02em}
 .lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
 .lang svg{width:18px;height:18px}
 select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 34px 6px 14px;
@@ -99,13 +100,13 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card h3{font-size:17px}
-  .hero{padding-top:36px}.page{padding-top:32px}.logo{font-size:20px}.btn{padding:8px 14px}
+  .hero{padding-top:36px}.page{padding-top:32px}.logo{font-size:20px}.brand{gap:10px}.sub{font-size:13px}.btn{padding:8px 14px}
   .controls .count{width:100%;margin-left:0}footer .copy{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sub">world dog roster</span></a>
+  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sep" aria-hidden="true"></span><span class="sub">world dog roster</span></a>
   <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
     <select id="lang" aria-label="Language"></select></label>
   <button class="btn ghost" id="contact" type="button"></button>
@@ -268,8 +269,8 @@ for (const k in T3) Object.assign(T[k], T3[k]);
 // links to cleonap say where on this site they were clicked, so cleonap's statistics can count them
 const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medium=referral&utm_campaign=dog-roster&utm_content=' + where;
 const SUPPORT = 'support@alsomindtech.com';
-// messages go through FormSubmit (free form-to-email service) to SUPPORT
-const FORM_URL = 'https://formsubmit.co/ajax/' + SUPPORT;
+// messages go through FormSubmit (free form-to-email service) to SUPPORT; the code stands for the address
+const FORM_URL = 'https://formsubmit.co/ajax/daa809942b082c224a3b0b4e548ef4c';
 // junk-message checks: FormSubmit drops messages containing these words (at most 20)
 const BLOCK_WORDS = 'casino,viagra,cialis,bitcoin,crypto,forex,betting,porn,escort,loan,seo service,backlinks,guest post,rank your website,web design offer';
 const KOFI = 'https://ko-fi.com/ariescar/?hidefeed=true&widget=true&embed=true&preview=true';
