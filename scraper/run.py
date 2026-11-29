@@ -420,7 +420,8 @@ def spot_check(f, current, src_report, read_now):
 
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
                "sex", "sex_code", "neutered", "age", "age_months", "stage", "breed", "breed_std", "mix", "color", "size",
-               "status", "need", "note", "since", "first", "checked", "src", "adopted_on", "adopted_proof")
+               "status", "need", "note", "since", "first", "checked", "src", "adopted_on", "adopted_proof",
+               "intake", "found", "story", "name_placeholder", "name_text")
 SCHEMA = 2  # raise when a field of the data files for other programs changes meaning or is removed
 FIELD_NOTES = {
     "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
@@ -432,6 +433,11 @@ FIELD_NOTES = {
     "mix": "true 混種 / false 標示為單一品種；看不出來就不給",
     "color": "原網站寫的毛色原文", "size": "S / M / L / XL，原網站有寫才給",
     "link_kind": "page：link 是這隻狗自己的頁面；shelter：找不到牠自己的頁面，用 ref 與 contact 向收容所查詢",
+    "intake": "入所日期（農業部 animal_createtime，與全國動物收容管理系統頁面上的入所日期相同）",
+    "found": "尋獲地（農業部），只留到路名或地區；門牌、人名、電話已移除",
+    "story": "原網站對這隻狗的介紹原文，多段用換行分開（農業部的資料備註與其他說明，政府資料開放授權，使用時註明資料來源）；電話已移除",
+    "name_placeholder": "true：原網站沒有名字欄位，name 是毛色＋品種拼成的",
+    "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
     "adopted_on": "（adopted.json）確認被認養的日期", "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
 }
 STAGE = {"幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
