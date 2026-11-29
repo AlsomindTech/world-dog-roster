@@ -83,12 +83,19 @@ def fetch(f):
     recs, seen, per_country, failed = [], set(), {}, []
     for cc, slug in COUNTRY_SLUG.items():
         base = f"https://tailharbor.eu/adopt/{slug}/dogs"
-        total, got, page = None, 0, 1
+        total, got, page, bad = None, 0, 1, 0
         try:
             while page <= MAX_PAGES_PER_COUNTRY:
                 r = f.get(base if page == 1 else f"{base}?page={page}", timeout=90)
                 if r.status_code == 404:
                     break
+                if r.status_code >= 500 and total:  # one bad page: note it and go on with the next page
+                    bad += 1
+                    failed.append(f"{cc}: HTTP {r.status_code} at page {page}")
+                    if bad >= 5:
+                        break
+                    page += 1
+                    continue
                 r.raise_for_status()
                 animals, t = parse_page(r.text)
                 if total is None:
@@ -107,6 +114,7 @@ def fetch(f):
         except Exception as e:
             failed.append(f"{cc}: {type(e).__name__} at page {page}")
         per_country[cc] = [got, total]
+        print(f"  tailharbor {cc}: {got} of {total} dogs" + (f", problems: {[x for x in failed if x.startswith(cc + ':')][:3]}" if bad or any(x.startswith(cc + ':') for x in failed) else ""), flush=True)
         if total is not None and got >= 0.97 * total and not any(x.startswith(cc + ":") for x in failed):
             COMPLETE_SCOPES.add(cc)
     EXTRA["per_country_got_vs_site_total"] = per_country
