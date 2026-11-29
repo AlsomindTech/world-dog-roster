@@ -38,7 +38,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | CUDDLY | 美國為主 | 幫助區（收容所為傷病狗募款） | 網站公開的資料介面 |
 | Montgomery County Adoptable Pets | 美國馬里蘭州 | 認養區 | 政府開放資料 |
 | Rescue Me! | 美國各州（另有加拿大、英國等） | 認養區 | 公開列表頁 |
-| TailHarbor | 歐洲約 40 國 | 認養區 | 各國「待認養的狗」列表頁 |
+| TailHarbor | 歐洲約 40 國 | 認養區 | 各國「待認養的狗」列表頁第一頁（每國約 24 隻；網站從 2026 年 11 月起只讓程式讀這一頁） |
 | ジモティー 犬の里親募集 | 日本全國 | 認養區 | 公開列表頁 |
 | Soi Dog Foundation | 泰國 | 認養區 | 公開列表頁 |
 | Battersea Dogs & Cats Home | 英國 | 認養區 | 公開列表頁 |

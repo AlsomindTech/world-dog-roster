@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-jmty,tailharbor
-# test 10
+tailharbor
+# test 11
