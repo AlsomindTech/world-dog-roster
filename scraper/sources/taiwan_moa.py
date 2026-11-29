@@ -34,6 +34,41 @@ CODE_IN_NUMBER = re.compile(r"([A-Z]{4}G)(?=\d)")
 GENERAL = "https://www.pet.gov.tw/AnimalApp/AnnounceMent.aspx?PageType=Adopt"
 
 
+# ---- personal data: the repository is public, so phone numbers, people's names and house numbers are removed here ----
+PHONE = re.compile(r"(?:\+?886[-\s]?|0)(?:9\d{2}[-\s]?\d{3}[-\s]?\d{3}|\d{1,2}[-\s)）]?\d{3,4}[-\s]?\d{3,4})(?:\s*(?:分機|#|ext\.?)\s*\d+)?")
+HOUSE = re.compile(r"\d+\s*(?:鄰|巷|弄|號|樓|之)|[一二三四五六七八九十百]+\s*(?:鄰|號|樓)")
+PLACE = re.compile(r"[縣區鄉鎮市村里路街道段]|(?:附近|路邊|路旁|公園|車站|學校|國小|國中|市場|夜市|停車場|交流道|捷運|社區|部落|大樓|工業區|山區|海邊|河堤)"
+                   r"|[頂坪埔坑崙厝寮橋港溪河湖廟宮寺站口邊旁]$")  # a place word, or ending like a place name
+NAME_IN_TEXT = re.compile(r"(?:我叫|牠叫|他叫|她叫|名字叫|名字是|叫做)\s*[「『\"']?([\u4e00-\u9fffA-Za-z]{1,5}?)[」』\"']?(?=[，,。！!~～、\s]|$)")
+NOT_NAMES = {"一隻", "狗狗", "大家", "毛孩", "浪浪", "妹妹", "弟弟", "男生", "女生", "公的", "母的", "小狗", "這隻"}
+
+
+def found_place(text):
+    """Where the dog was found, kept to the road or area: no house numbers, names or phone numbers."""
+    text = PHONE.sub(" ", text or "")
+    for part in re.split(r"[，,、;；/\s]+", text):
+        m = HOUSE.search(part)
+        part = (part[:m.start()] if m else part).strip(" -－:：()（）")
+        if part and PLACE.search(part):  # the first piece that names a place; other pieces may be people
+            return part
+    return ""
+
+
+def story_text(*parts):
+    """The shelter's own description, as written, without phone numbers."""
+    out = []
+    for t in parts:
+        t = PHONE.sub("（電話已移除）", re.sub(r"\s+", " ", t or "")).strip()
+        if t and t not in out and t not in ("無", "-", "N/A"):
+            out.append(t)
+    return "\n".join(out)
+
+
+def name_in(story):
+    m = NAME_IN_TEXT.search(story or "")
+    return m.group(1) if m and m.group(1) not in NOT_NAMES and not m.group(1).startswith("一") else ""
+
+
 def _b64(text):
     return quote(base64.b64encode(text.encode()).decode(), safe="")
 
@@ -76,6 +111,11 @@ def fetch(f):
         status = STATUS.get(x.get("animal_status"))
         if not status:
             continue
+        # no open date = 待認領 on pet.gov.tw (waiting for the owner, not open for adoption): not listed.
+        # Known gap: dogs shown as ※已出所 on pet.gov.tw can still be OPEN here, and pet.gov.tw does not allow
+        # crawlers (robots.txt), so they cannot be checked there.
+        if status == "available" and not (x.get("animal_opendate") or "").strip():
+            continue
         photo = (x.get("album_file") or "").strip()
         if photo.startswith("http://"):
             photo = "https://" + photo[len("http://"):]
@@ -87,6 +127,8 @@ def fetch(f):
         bits = [SIZE.get(x.get("animal_bodytype"), ""), "已結紮" if x.get("animal_sterilization") == "T" else ""]
         note = "｜".join(b for b in bits if b)
         page = dog_page(subid, (x.get("shelter_name") or "").strip(), learned)
+        story = story_text(x.get("animal_remark"), x.get("animal_caption"))
+        intake = (x.get("animal_createtime") or "").strip().replace("/", "-")[:10]
         out.append({
             "id": f"tw-{x.get('animal_id')}",
             "cc": "TW",
@@ -108,5 +150,10 @@ def fetch(f):
                                             addr) if x),
             "note": note,
             "since": "" if (x.get("animal_opendate") or "").startswith("1900") else (x.get("animal_opendate") or "")[:10],
+            "intake": intake if re.fullmatch(r"\d{4}-\d{2}-\d{2}", intake) else "",  # = 入所日期 on pet.gov.tw
+            "found": found_place(x.get("animal_foundplace")),
+            "story": story,  # open government data: attribute the Ministry of Agriculture when shown
+            "name_placeholder": True,  # the source has no name field: name is colour + breed
+            "name_text": name_in(story),
         })
     return out
