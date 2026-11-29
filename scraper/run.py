@@ -134,15 +134,19 @@ def main():
             print(f"[{name}] {len(ok_recs)} dogs in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
         except Exception as e:
             traceback.print_exc()
-            # keep the previous records of a failed source, so they do not count as 'left'
-            kept = {k: v for k, v in prev_all.items() if v.get("src") == name}
+            # keep the previous records of a failed source, so they do not count as 'left' — but only dogs seen on
+            # the source in the last 3 days; older ones are no longer known to be valid and are hidden
+            fresh_from = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=2)).isoformat()
+            kept = {k: v for k, v in prev_all.items() if v.get("src") == name
+                    and (v.get("checked") or "") >= fresh_from or (v.get("src") == name and v.get("adopted_on"))}
             for k, v in kept.items():
                 v = dict(v)
                 v["stale"] = True
                 current[k] = v
             src_report.append({"id": name, "name": getattr(mod, "NAME", name), "url": getattr(mod, "URL", ""),
                                "list": getattr(mod, "LIST", "adopt"), "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
-                               "seconds": round(time.time() - t0)})
+                               "seconds": round(time.time() - t0),
+                               "extra": json.loads(json.dumps(getattr(mod, "EXTRA", None) or {}, default=str))})
             print(f"[{name}] FAILED, kept {len(kept)} from previous run: {e}", flush=True)
 
     # sources not read in this run (ONLY_SOURCES set): keep their records as they are

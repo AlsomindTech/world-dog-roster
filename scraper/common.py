@@ -66,12 +66,13 @@ class Fetcher:
         if wait > 0:
             time.sleep(wait)
         err = None
+        timeout = kw.pop("timeout", self.timeout)
         for i in range(retries + 1):
             try:
-                r = self.s.get(url, timeout=kw.pop("timeout", self.timeout), **kw)
+                r = self.s.get(url, timeout=timeout, **kw)
                 self.last[host] = time.time()
                 self.count += 1
-                if r.status_code in (429, 502, 503, 504) and i < retries:
+                if r.status_code in (429, 500, 502, 503, 504) and i < retries:
                     time.sleep(10 * (i + 1))
                     continue
                 return r
