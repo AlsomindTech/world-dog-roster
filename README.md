@@ -73,7 +73,8 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 
 這裡只放「目前有效」的資料：
 1. 程式在今天或昨天，於原網站目前的名單上實際看到（欄位 `checked`）
-2. 原網站標示已被認養、已結案、已過世、已送出的不放
+2. 原網站標示已被認養、已結案、已過世、已送出的不放；農業部資料沒有開放日期的（全國動物收容管理系統顯示「待認領」）不放
+   - 已知限制：全國動物收容管理系統顯示「※已出所」的狗，在農業部開放資料裡仍可能是 OPEN。pet.gov.tw 的 robots.txt 不允許爬蟲讀取，所以這裡無法用它確認
 3. 個人刊登與募款平台只放刊登 180 天內的；台灣流浪動物救援協會只放 365 天內的個案（欄位 `since`）
 4. 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不放
 5. 組織：網站今天打得開，而且頁面上看得到一年內的日期
@@ -85,6 +86,11 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - `color`：毛色，原網站的寫法（農業部、TailHarbor、Montgomery County）
 - `size`：S / M / L / XL（農業部、TailHarbor、Montgomery County）
 - `neutered`：true 已結紮 / false 未結紮
+- `intake`：入所日期（農業部，與全國動物收容管理系統頁面上的入所日期相同）
+- `found`：尋獲地（農業部），只留到路名或地區；門牌、人名、電話在讀取時就移除
+- `story`：原網站對這隻狗的介紹原文，多段用換行分開（農業部的資料備註與其他說明；政府資料開放授權，使用時註明資料來源）；電話在讀取時就移除
+- `name_placeholder`：true 表示原網站沒有名字欄位，`name` 是毛色＋品種拼成的（農業部）
+- `name_text`：從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法），找不到就不給
 - `need`：幫助區的募款目標與已募金額（數字）
 
 從原網站文字算出來的欄位（算不出來就不給）：
