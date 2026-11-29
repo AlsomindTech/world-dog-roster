@@ -15,7 +15,10 @@ COMPLETE = False  # judged per country, see COMPLETE_SCOPES
 COMPLETE_SCOPES = set()
 EXTRA = {}
 PER_PAGE = 24
-MAX_PAGES_PER_COUNTRY = 1500
+# Since 2026-11 the country pages show one page only (?page=N returns the same dogs), the full search
+# (/animals?...) is closed to crawlers in robots.txt, and the site carries a scraper trap. So only the first
+# page of each country is read: about 24 dogs per country, with full details.
+MAX_PAGES_PER_COUNTRY = 1
 
 COUNTRY_SLUG = {
     "DE": "germany", "FR": "france", "PL": "poland", "ES": "spain", "GB": "united-kingdom", "UA": "ukraine",
