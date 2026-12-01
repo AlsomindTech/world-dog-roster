@@ -61,6 +61,13 @@ jobs:
           echo "sources this run: ${ONLY_SOURCES:-all}"
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
+      - name: Grow the contact and donation list of organisations
+        continue-on-error: true
+        timeout-minutes: 40
+        env:
+          SITE_DIR: site
+        run: python scraper/directory.py
+
       - name: Get the translation models saved by earlier runs
         uses: actions/cache/restore@v4
         with:
