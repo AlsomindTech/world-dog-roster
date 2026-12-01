@@ -77,6 +77,9 @@ footer .copy{margin-left:auto}
 .srcs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
 .srcs a{font-weight:700;text-decoration:none}.srcs a:hover{text-decoration:underline}
 .srcs .meta{color:var(--muted);font-size:14px}
+.dir .controls{padding:0 0 14px}
+.dir .links2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;width:100%}
+.dir .links2 a{font-weight:400}
 .page .links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:28px 0 0}
 /* pop-up windows */
 dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);box-shadow:0 12px 40px rgba(24,33,43,.25)}
@@ -141,6 +144,20 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
   <h2 id="sListH"></h2>
   <ul class="srcs" id="sList"></ul>
   <div class="readme" id="sRules"></div>
+  <section class="dir">
+    <h2 id="dirH"></h2>
+    <p class="upd" id="dirNote"></p>
+    <div class="controls">
+      <div class="seg" role="tablist">
+        <button role="tab" id="d-rescue" aria-selected="true"></button>
+        <button role="tab" id="d-welfare" aria-selected="false"></button>
+      </div>
+      <select id="dirCc" aria-label="Country"></select>
+      <span class="count" id="dirCount"></span>
+    </div>
+    <ul class="srcs" id="dirList"></ul>
+    <div class="more"><button class="btn ghost" id="dirMore" hidden></button></div>
+  </section>
   <h2 id="sMakerH"></h2>
   <div class="maker"><p id="sMaker"></p><a class="btn solid" id="sCleo" href="https://cleonap.com/" target="_blank" rel="noopener"></a></div>
   <p class="links">
@@ -267,6 +284,18 @@ const T3 = {
    maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online per cani gestito da Alsomind Tech. Le famiglie creano una pagina per un cane scomparso e gli amici possono accendere una candela e lasciare un messaggio.'},
 };
 for (const k in T3) Object.assign(T[k], T3[k]);
+const T4 = {
+ 'zh-TW': {dirH:'聯絡與捐款', dirNote:'整個組織的聯絡方式與捐款頁。名單每天增加，只列出網站一年內有更新的組織。', dRescue:'流浪狗單位', dWelfare:'動保組織', dContact:'聯絡頁', dDonate:'捐款', dSite:'網站', dFounded:'{n} 年成立', dCount:'{n} 個組織', dEmpty:'這個國家還沒有資料，名單每天增加。'},
+ en: {dirH:'Contact and donations', dirNote:'Contact details and donation pages for whole organisations. The list grows every day and shows only organisations whose website was updated in the last year.', dRescue:'Rescue groups', dWelfare:'Animal protection', dContact:'Contact', dDonate:'Donate', dSite:'Website', dFounded:'Founded {n}', dCount:'{n} organisations', dEmpty:'Nothing for this country yet. The list grows every day.'},
+ ja: {dirH:'連絡先と寄付', dirNote:'団体全体の連絡先と寄付ページです。リストは毎日増え、1 年以内にサイトが更新された団体だけを載せています。', dRescue:'保護団体・施設', dWelfare:'動物保護団体', dContact:'お問い合わせ', dDonate:'寄付', dSite:'サイト', dFounded:'{n} 年設立', dCount:'{n} 団体', dEmpty:'この国はまだありません。リストは毎日増えます。'},
+ de: {dirH:'Kontakt und Spenden', dirNote:'Kontaktdaten und Spendenseiten ganzer Organisationen. Die Liste wächst täglich und zeigt nur Organisationen, deren Website im letzten Jahr aktualisiert wurde.', dRescue:'Tierheime und Vereine', dWelfare:'Tierschutzorganisationen', dContact:'Kontakt', dDonate:'Spenden', dSite:'Website', dFounded:'Gegründet {n}', dCount:'{n} Organisationen', dEmpty:'Für dieses Land noch nichts. Die Liste wächst täglich.'},
+ fr: {dirH:'Contact et dons', dirNote:'Coordonnées et pages de dons des organisations. La liste s’agrandit chaque jour et ne montre que les organisations dont le site a été mis à jour dans l’année.', dRescue:'Refuges et associations', dWelfare:'Protection animale', dContact:'Contact', dDonate:'Faire un don', dSite:'Site', dFounded:'Fondée en {n}', dCount:'{n} organisations', dEmpty:'Rien pour ce pays pour l’instant. La liste s’agrandit chaque jour.'},
+ pl: {dirH:'Kontakt i darowizny', dirNote:'Dane kontaktowe i strony darowizn całych organizacji. Lista rośnie codziennie i pokazuje tylko organizacje, których strona była aktualizowana w ostatnim roku.', dRescue:'Schroniska i fundacje', dWelfare:'Ochrona zwierząt', dContact:'Kontakt', dDonate:'Wesprzyj', dSite:'Strona', dFounded:'Założona w {n}', dCount:'{n} organizacji', dEmpty:'Brak danych dla tego kraju. Lista rośnie codziennie.'},
+ es: {dirH:'Contacto y donaciones', dirNote:'Datos de contacto y páginas de donación de organizaciones completas. La lista crece cada día y solo muestra organizaciones con la web actualizada en el último año.', dRescue:'Refugios y protectoras', dWelfare:'Protección animal', dContact:'Contacto', dDonate:'Donar', dSite:'Web', dFounded:'Fundada en {n}', dCount:'{n} organizaciones', dEmpty:'Aún no hay datos de este país. La lista crece cada día.'},
+ it: {dirH:'Contatti e donazioni', dirNote:'Contatti e pagine per le donazioni di intere organizzazioni. L’elenco cresce ogni giorno e mostra solo organizzazioni con il sito aggiornato nell’ultimo anno.', dRescue:'Rifugi e associazioni', dWelfare:'Protezione animali', dContact:'Contatti', dDonate:'Dona', dSite:'Sito', dFounded:'Fondata nel {n}', dCount:'{n} organizzazioni', dEmpty:'Nessun dato per questo paese. L’elenco cresce ogni giorno.'}
+};
+for (const k in T4) Object.assign(T[k], T4[k]);
+
 // links to cleonap say where on this site they were clicked, so cleonap's statistics can count them
 const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medium=referral&utm_campaign=dog-roster&utm_content=' + where;
 const SUPPORT = 'support@alsomindtech.com';
@@ -288,6 +317,7 @@ const AGE_FMT = {
 const PER = 60;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = {rows:null, kind:'rescue', cc:'', shown:30};
 const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0};
 const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
 const fmt = n => Number(n).toLocaleString(S.lang);
@@ -412,7 +442,7 @@ function texts(){
     $('total').textContent = fmt((S.sum.total || 0) + (S.sum.help_total || 0));
     $('sUpdated').textContent = t('updated', new Date(S.sum.updated).toLocaleString(S.lang, {dateStyle:'medium', timeStyle:'short'}));
   }
-  if (!$('viewSources').hidden) renderSources();
+  if (!$('viewSources').hidden) { renderSources(); renderDir(); }
 }
 
 /* ---- sources page: the project description from GitHub (README.md) and the websites read today ---- */
@@ -480,10 +510,35 @@ async function renderSources(){
     return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name.replace(/（.*?）/g, ''))}</a><span class="meta">${esc(meta)}</span></li>`;
   }).join('');
 }
+/* ---- contact and donation directory (data/directory.json, built up by scraper/directory.py) ---- */
+async function renderDir(){
+  if (D.rows === null) { try { D.rows = (await fetch('data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
+  $('dirH').textContent = t('dirH'); $('dirNote').textContent = t('dirNote');
+  $('d-rescue').textContent = t('dRescue'); $('d-welfare').textContent = t('dWelfare');
+  $('d-rescue').setAttribute('aria-selected', D.kind === 'rescue'); $('d-welfare').setAttribute('aria-selected', D.kind === 'welfare');
+  const mine = D.rows.filter(d => d.kind === D.kind);
+  const counts = {}; for (const d of mine) counts[d.cc || 'XX'] = (counts[d.cc || 'XX'] || 0) + 1;
+  const ccs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $('dirCc').innerHTML = `<option value="">${esc(t('all'))} (${fmt(mine.length)})</option>` +
+    ccs.map(c => `<option value="${c}"${c === D.cc ? ' selected' : ''}>${esc(country(c))} (${fmt(counts[c])})</option>`).join('');
+  const rows = mine.filter(d => !D.cc || (d.cc || 'XX') === D.cc);
+  $('dirCount').textContent = t('dCount', fmt(rows.length));
+  $('dirList').innerHTML = rows.length ? rows.slice(0, D.shown).map(d => {
+    const links = [];
+    if (d.site) links.push(`<a href="${esc(d.site)}" target="_blank" rel="noopener">${esc(t('dSite'))}</a>`);
+    if (d.contact_page) links.push(`<a href="${esc(d.contact_page)}" target="_blank" rel="noopener">${esc(t('dContact'))}</a>`);
+    for (const e of (d.emails || []).slice(0, 2)) links.push(`<a href="mailto:${esc(e)}">${esc(e)}</a>`);
+    for (const p of (d.phones || d.phones_given || []).slice(0, 2)) links.push(`<a href="tel:${esc(p.replace(/[^\d+]/g, ''))}">${esc(p)}</a>`);
+    if (d.donate_page) links.push(`<a href="${esc(d.donate_page)}" target="_blank" rel="noopener"><b>${esc(t('dDonate'))}</b></a>`);
+    const meta = [country(d.cc || 'XX'), d.founded ? t('dFounded', d.founded) : ''].filter(Boolean).join(' · ');
+    return `<li><span><b>${esc(d.name)}</b></span><span class="meta">${esc(meta)}</span><span class="links2">${links.join('')}</span></li>`;
+  }).join('') : `<li><span class="meta">${esc(t('dEmpty'))}</span></li>`;
+  $('dirMore').hidden = rows.length <= D.shown; $('dirMore').textContent = t('more');
+}
 function route(){
   const src = location.hash === '#sources';
   $('viewList').hidden = src; $('viewSources').hidden = !src;
-  if (src) { renderSources(); window.scrollTo(0, 0); }
+  if (src) { renderSources(); renderDir(); window.scrollTo(0, 0); }
 }
 
 /* ---- pop-up windows ---- */
@@ -552,6 +607,10 @@ for (const tab of ['adopt','help']) $('t-' + tab).onclick = () => {
   S.cc = null; render();
 };
 $('more').onclick = () => { S.shown += PER * 2; render(); };
+$('d-rescue').onclick = () => { D.kind = 'rescue'; D.cc = ''; D.shown = 30; renderDir(); };
+$('d-welfare').onclick = () => { D.kind = 'welfare'; D.cc = ''; D.shown = 30; renderDir(); };
+$('dirCc').onchange = e => { D.cc = e.target.value; D.shown = 30; renderDir(); };
+$('dirMore').onclick = () => { D.shown += 60; renderDir(); };
 $('contact').onclick = () => { $('cStatus').textContent = ''; S.opened = Date.now(); openDlg($('dlgContact')); };
 $('sponsor').onclick = () => { if (!$('kofi').src) $('kofi').src = KOFI; openDlg($('dlgSponsor')); };
 $('cForm').addEventListener('submit', sendForm);
