@@ -34,17 +34,17 @@ RECHECK_DAYS = 30
 MIN_YEARS = 5
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 WIKIDATA = "https://query.wikidata.org/sparql"
+# three small queries (one big query with all three times out)
+PICK = {
+    "welfare class": "?org wdt:P31/wdt:P279* wd:Q1487973 .",
+    "other class": '?org wdt:P31 ?cls . ?cls rdfs:label ?cl . '
+                   'FILTER(?cl IN ("animal rights organization"@en, "animal shelter"@en, "animal rescue group"@en))',
+    "field of work": '?org wdt:P101 ?field . ?field rdfs:label ?fl . '
+                     'FILTER(?fl IN ("animal welfare"@en, "animal rights"@en, "animal protection"@en))',
+}
 QUERY = """
 SELECT DISTINCT ?org ?orgLabel ?orgDescription ?site ?inception ?iso ?official WHERE {
-  {
-    ?org wdt:P31/wdt:P279* wd:Q1487973 .
-  } UNION {
-    ?org wdt:P31 ?cls . ?cls rdfs:label ?cl .
-    FILTER(?cl IN ("animal rights organization"@en, "animal shelter"@en, "animal rescue group"@en))
-  } UNION {
-    ?org wdt:P101|wdt:P452 ?field . ?field rdfs:label ?fl .
-    FILTER(?fl IN ("animal welfare"@en, "animal rights"@en, "animal protection"@en, "animal rescue"@en))
-  }
+  %s
   ?org wdt:P856 ?site ;
        wdt:P571 ?inception .
   FILTER NOT EXISTS { ?org wdt:P576 ?ended }
@@ -62,9 +62,10 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
 # society, shelters); groups only for wildlife, horses, cats, farm or sea animals are left out
 DOGS = re.compile(r"dog|canine|puppy|hund|chien|perro|cane\b|cani\b|pies|psy|犬|狗|spca|humane|shelter|rescue|"
                   r"tierheim|tierschutz|refuge|spa\b|protectora|rifugio|canile|schronisko|動物之家|愛護動物|保護動物|"
-                  r"companion animal|stray|street animal|pet", re.I)
+                  r"companion animal|stray|street animal|pet|sanctuary|adopt|sin hogar|protectrice des animaux|croix bleue|"
+                  r"best friends|seconde ?chance", re.I)
 NOT_DOGS = re.compile(r"wildlife|bird|avian|reptile|primate|monkey|ape|horse|equine|donkey|pony|marine|whale|dolphin|"
-                      r"elephant|bear|bat\b|insect|bee\b|fish|farm animal|livestock|poultry|chicken|vegan|"
+                      r"elephant|bear|bat\b|insect|bee\b|fish|shrimp|farm animal|farming|livestock|poultry|chicken|vegan|"
                       r"cat\b|cats\b|feline|katze|chat\b|gato", re.I)
 
 
@@ -140,11 +141,20 @@ def from_seed(db):
 
 
 def from_wikidata(f, db):
-    r = f.s.get(WIKIDATA, params={"query": QUERY, "format": "json"}, timeout=120,
-                headers={"Accept": "application/sparql-results+json"})
-    r.raise_for_status()
+    rows, failed = [], []
+    for label, part in PICK.items():
+        try:
+            r = f.s.get(WIKIDATA, params={"query": QUERY % part, "format": "json"}, timeout=90,
+                        headers={"Accept": "application/sparql-results+json"})
+            r.raise_for_status()
+            rows += r.json()["results"]["bindings"]
+            time.sleep(2)
+        except Exception as e:
+            failed.append(f"{label}: {type(e).__name__}")
+    if failed:
+        print(f"wikidata: some queries failed: {failed}", flush=True)
     n, keep = 0, set()
-    for b in r.json()["results"]["bindings"]:
+    for b in rows:
         year = int(b["inception"]["value"][:4]) if re.match(r"\d{4}", b["inception"]["value"]) else None
         if not year or year > TODAY.year - MIN_YEARS:
             continue  # founded less than 5 years ago, or the year is unknown
@@ -159,12 +169,13 @@ def from_wikidata(f, db):
         if not about_dogs(words):
             continue
         add(db, {"id": "welfare-" + slug(site), "kind": "welfare", "name": name, "site": site,
-                 "cc": (b.get("iso") or {}).get("value", ""), "founded": year,
+                 "cc": (b.get("iso") or {}).get("value", ""), "founded": year, "about": words[:300],
                  "wikidata": b["org"]["value"].rsplit("/", 1)[-1]})
         keep.add("welfare-" + slug(site))
         n += 1
-    for k in [k for k, d in db.items() if d.get("wikidata") and k not in keep]:
-        del db[k]  # no longer matches (e.g. not about dogs)
+    if not failed:
+        for k in [k for k, d in db.items() if d.get("wikidata") and k not in keep]:
+            del db[k]  # no longer in Wikidata's answer
     return n
 
 
@@ -260,6 +271,9 @@ def main():
         print(f"wikidata: {n} organisations founded {MIN_YEARS}+ years ago with a website", flush=True)
     except Exception as e:
         print(f"wikidata failed: {type(e).__name__}: {e}", flush=True)
+    for k in [k for k, d in db.items() if d.get("wikidata")
+              and not about_dogs(" ".join([d.get("name", ""), d.get("about", ""), d.get("site", "")]))]:
+        del db[k]  # only organisations that work with dogs
     due_before = (TODAY - dt.timedelta(days=RECHECK_DAYS)).isoformat()
     for d in db.values():
         if d.get("active") is False and "一年內沒有看到更新" in (d.get("active_why") or "") and not d.get("rule2"):
