@@ -35,9 +35,17 @@ MIN_YEARS = 5
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 WIKIDATA = "https://query.wikidata.org/sparql"
 QUERY = """
-SELECT ?org ?orgLabel ?site ?inception ?iso ?official WHERE {
-  ?org wdt:P31/wdt:P279* wd:Q1487973 ;
-       wdt:P856 ?site ;
+SELECT DISTINCT ?org ?orgLabel ?orgDescription ?site ?inception ?iso ?official WHERE {
+  {
+    ?org wdt:P31/wdt:P279* wd:Q1487973 .
+  } UNION {
+    ?org wdt:P31 ?cls . ?cls rdfs:label ?cl .
+    FILTER(?cl IN ("animal rights organization"@en, "animal shelter"@en, "animal rescue group"@en))
+  } UNION {
+    ?org wdt:P101|wdt:P452 ?field . ?field rdfs:label ?fl .
+    FILTER(?fl IN ("animal welfare"@en, "animal rights"@en, "animal protection"@en, "animal rescue"@en))
+  }
+  ?org wdt:P856 ?site ;
        wdt:P571 ?inception .
   FILTER NOT EXISTS { ?org wdt:P576 ?ended }
   OPTIONAL { ?org wdt:P17 ?country . ?country wdt:P297 ?iso }
@@ -50,6 +58,20 @@ CONTACT = re.compile(r"contact|kontakt|contacto|contatto|contato|nous[- ]contact
 DONATE = re.compile(r"donat|donate|give|spende|spenden|faire[- ]un[- ]don|\bdon\b|dona|donar|donazione|wesprzyj|wpłać|"
                     r"捐款|捐助|捐贈|捐献|捐獻|贊助|赞助|寄付|募金|후원|기부", re.I)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+# only organisations that work with dogs: dogs by name, or general companion-animal groups (SPCA, humane
+# society, shelters); groups only for wildlife, horses, cats, farm or sea animals are left out
+DOGS = re.compile(r"dog|canine|puppy|hund|chien|perro|cane\b|cani\b|pies|psy|犬|狗|spca|humane|shelter|rescue|"
+                  r"tierheim|tierschutz|refuge|spa\b|protectora|rifugio|canile|schronisko|動物之家|愛護動物|保護動物|"
+                  r"companion animal|stray|street animal|pet", re.I)
+NOT_DOGS = re.compile(r"wildlife|bird|avian|reptile|primate|monkey|ape|horse|equine|donkey|pony|marine|whale|dolphin|"
+                      r"elephant|bear|bat\b|insect|bee\b|fish|farm animal|livestock|poultry|chicken|vegan|"
+                      r"cat\b|cats\b|feline|katze|chat\b|gato", re.I)
+
+
+def about_dogs(text):
+    return bool(DOGS.search(text)) and not (NOT_DOGS.search(text) and not re.search(r"dog|hund|chien|perro|犬|狗", text, re.I))
+
+
 SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery")
 SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animalservices/"}  # the source URL is a data portal
 
@@ -121,7 +143,7 @@ def from_wikidata(f, db):
     r = f.s.get(WIKIDATA, params={"query": QUERY, "format": "json"}, timeout=120,
                 headers={"Accept": "application/sparql-results+json"})
     r.raise_for_status()
-    n = 0
+    n, keep = 0, set()
     for b in r.json()["results"]["bindings"]:
         year = int(b["inception"]["value"][:4]) if re.match(r"\d{4}", b["inception"]["value"]) else None
         if not year or year > TODAY.year - MIN_YEARS:
@@ -132,10 +154,17 @@ def from_wikidata(f, db):
         name = (b.get("official") or b.get("orgLabel") or {}).get("value", "")
         if not name or re.fullmatch(r"Q\d+", name):
             continue
+        words = " ".join(x.get("value", "") for x in (b.get("orgLabel") or {}, b.get("official") or {},
+                                                        b.get("orgDescription") or {}, b["site"]))
+        if not about_dogs(words):
+            continue
         add(db, {"id": "welfare-" + slug(site), "kind": "welfare", "name": name, "site": site,
                  "cc": (b.get("iso") or {}).get("value", ""), "founded": year,
                  "wikidata": b["org"]["value"].rsplit("/", 1)[-1]})
+        keep.add("welfare-" + slug(site))
         n += 1
+    for k in [k for k, d in db.items() if d.get("wikidata") and k not in keep]:
+        del db[k]  # no longer matches (e.g. not about dogs)
     return n
 
 
@@ -204,12 +233,18 @@ def check(f, d):
         except Exception:
             pass
     year_ago = (TODAY - dt.timedelta(days=365)).isoformat()
+    if not newest or newest < year_ago:  # no recent full date: a copyright line with this or last year also counts
+        years = [int(y) for y in re.findall(r"(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d\d)", text, re.I)]
+        if years and max(years) >= TODAY.year - 1:
+            newest = max(newest or "", f"{max(years)}-01-01")
+            if newest < year_ago:
+                newest = f"{TODAY.year - 1}-12-31" if max(years) == TODAY.year - 1 else newest
     d.update(contact_page=contact, donate_page=donate, emails=emails, phones=phones or d.get("phones_given", []),
              site=r.url, last_date_seen=newest)
     if d.get("listed_today"):
         d.update(active=True, active_why="名冊上今天有這個單位的狗")
     elif newest and newest >= year_ago:
-        d.update(active=True, active_why=f"網站上看得到一年內的日期（{newest}）")
+        d.update(active=True, active_why=f"網站上看得到一年內的日期或版權年份（{newest[:4] if newest.endswith('-01-01') or newest.endswith('-12-31') else newest}）")
     else:
         d.update(active=False, active_why=f"一年內沒有看到更新（最新日期 {newest or '找不到'}）")
 
@@ -226,6 +261,9 @@ def main():
     except Exception as e:
         print(f"wikidata failed: {type(e).__name__}: {e}", flush=True)
     due_before = (TODAY - dt.timedelta(days=RECHECK_DAYS)).isoformat()
+    for d in db.values():
+        if d.get("active") is False and "一年內沒有看到更新" in (d.get("active_why") or "") and not d.get("rule2"):
+            d["checked"], d["rule2"] = "", True  # check again with the copyright-year rule
     todo = [d for d in db.values() if d.get("site") and (d.get("checked") or "") < due_before]
     todo.sort(key=lambda d: (d.get("checked") or "", d["kind"] != "rescue", d["id"]))
     done = 0
