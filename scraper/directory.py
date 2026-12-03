@@ -19,8 +19,10 @@ import email.utils
 import glob
 import json
 import os
+import queue
 import re
 import sys
+import threading
 import time
 from urllib.parse import urljoin, urlparse
 
@@ -33,8 +35,10 @@ OUT = os.path.join(SITE, "data", "directory.json")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK_PER_DAY = int(os.environ.get("DIRECTORY_CHECKS", "600"))  # all of them: "active" is decided every day
 RECHECK_DAYS = 0  # every site not yet opened today
-CHECK_VERSION = 2  # raise when the way a site is read changes: every site is then opened again the same day
-TIME_LIMIT = 32 * 60  # seconds; the step stops at 40 minutes and the file must still be written
+CHECK_VERSION = 3  # raise when the way a site is read changes: every site is then opened again the same day
+TIME_LIMIT = 25 * 60  # seconds for opening sites; the step stops at 40 minutes and the file must still be written
+GRACE = 180  # seconds to let the sites already being opened finish
+WORKERS = 8  # sites opened side by side; each organisation's own pages are still opened one after another
 MIN_YEARS = 5
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 WIKIDATA = "https://query.wikidata.org/sparql"
@@ -62,9 +66,12 @@ CONTACT = re.compile(r"contact|kontakt|contacto|contatto|contato|nous[- ]contact
 # how strongly a link says "give money"; volunteering-time, goods-only and log-in pages are not donation pages
 DONATE_STRONG = re.compile(r"donat|spende|spenden|faire[- ]un[- ]don|\bdons?\b|donar|donazione|doneer|doneren|lahjoit|"
                            r"darowizn|wpłać|darovat|donacij|bağış|пожертв|δωρε|捐款|捐助|捐贈|捐献|捐獻|寄付|募金|후원하기|"
-                           r"정기후원|일시후원|기부|gift aid|make a gift|give now|give monthly", re.I)
+                           r"정기후원|일시후원|기부|gift aid|make a gift|give now|give monthly|donaci|donera|\bdoner\b|"
+                           r"gi en (?:penge)?gave|ge en gåva|annetus|toeta|daruj|príspev|prispev|doniraj|donir|adomány|"
+                           r"донат|пожертв|фінансов|допомогти фінансово|steun ons|help ons|doneer nu", re.I)
 DONATE_WEAK = re.compile(r"support[- ]us|support our|støtt|stott|bidra|unterstütz|soutenir|sostieni|apoya|wesprzyj|"
-                         r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us|contribut", re.I)
+                         r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us|contribut|steun|podpor|támogat|підтрим|"
+                         r"soutenez|aiutaci|gåva|\bgave\b", re.I)
 DONATE_SIDE = re.compile(r"stock|legacy|bequest|planned[- ]giv|in your will|tribute|memorial|in[- ]memory|catalog|"
                          r"vehicle|car[- ]donation|crypto|matching|corporate|workplace|employer|wish ?list|amazon", re.I)
 NOT_DONATE = re.compile(r"dons?[- ]de[- ]temps|zeitspende|volunteer|bénévol|vrijwillig|ehrenamt|voluntar|"
@@ -483,6 +490,47 @@ def check(f, d):
         d.update(active=False, active_why=f"一年內沒有看到更新（最新日期 {newest or '找不到'}）")
 
 
+def check_all(todo, t0):
+    """Open the sites side by side. Each result is kept only if it finished in time; an organisation still
+    being opened when time is up keeps yesterday's facts, and is not in a donation box today."""
+    jobs, results, lock, stop = queue.Queue(), {}, threading.Lock(), threading.Event()
+    for d in todo:
+        jobs.put(d)
+
+    def worker():
+        wf = Fetcher(delay=1.0)
+        while not stop.is_set() and time.time() - t0 < TIME_LIMIT:
+            try:
+                d = jobs.get_nowait()
+            except queue.Empty:
+                return
+            tmp = json.loads(json.dumps(d))
+            try:
+                check(wf, tmp)
+            except Exception as e:  # one site must not stop the others
+                tmp.update(checked=TODAY.isoformat(), check_version=CHECK_VERSION, active=False,
+                           active_why=f"檢查網站時出錯（{type(e).__name__}）", donate_ok=False)
+            with lock:
+                if not stop.is_set():
+                    results[d["id"]] = tmp
+
+    threads = [threading.Thread(target=worker, daemon=True) for _ in range(WORKERS)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(max(0.0, t0 + TIME_LIMIT + GRACE - time.time()))
+    with lock:
+        stop.set()
+        for d in todo:
+            new = results.get(d["id"])
+            if new is not None:
+                d.clear()
+                d.update(new)
+    if len(results) < len(todo):
+        print(f"directory: time is up; {len(todo) - len(results)} sites are opened first tomorrow", flush=True)
+    return len(results)
+
+
 def main():
     t0 = time.time()
     f = Fetcher(delay=1.0)
@@ -510,13 +558,7 @@ def main():
     todo = [d for d in db.values() if d.get("site") and ((d.get("checked") or "") < due_before
                                                          or d.get("check_version") != CHECK_VERSION)]
     todo.sort(key=lambda d: (d.get("checked") or "", d["kind"] != "rescue", d["id"]))
-    done = 0
-    for d in todo[:CHECK_PER_DAY]:
-        if time.time() - t0 > TIME_LIMIT:
-            print("directory: time is up; the rest are opened first tomorrow", flush=True)
-            break
-        check(f, d)
-        done += 1
+    done = check_all(todo[:CHECK_PER_DAY], t0)
     year_ago = (TODAY - dt.timedelta(days=365)).isoformat()
     own = own_site_dates()
     for d in db.values():

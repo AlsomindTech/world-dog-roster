@@ -27,3 +27,16 @@ tailharbor.eu | email | support@tailharbor.eu | 官網聯絡頁「一般問題�
 greatergood.org | email | staff@greatergood.org | 官網隱私權頁上的聯絡信箱（2026-12-03）
 montgomerycountymd.gov | contact_page | https://www.montgomerycountymd.gov/animal-services-adoption-center/about-mcasac/contact-us | 動物服務處自己的聯絡頁（2026-12-03；網站已搬到 animal-services-adoption-center）
 montgomerycountymd.gov | email | adoptmcasac@montgomerycountymd.gov | 動物服務處聯絡頁「Adoption Department」（2026-12-03）
+spca.org.tw | donate_page | https://www.spca.org.tw/donate/money | 官網「愛心捐款」頁（2026-12-03；程式原本抓到的是年末活動文章）
+dog-happiness.be | donate_page | https://dog-happiness.be/help-ons/ | 官網「Help ons!」按鈕（2026-12-03）
+loomadevarjupaik.eu | donate_page | https://loomadevarjupaik.eu/toeta/ | 官網「Tee annetus」按鈕（2026-12-03）
+amoralsanimals.org | donate_page | https://amoralsanimals.org/donativo/ | 官網「Haz una donación」按鈕（2026-12-03）
+docbreda.nl | donate_page | https://docbreda.nl/steun-ons/ | 官網「Steun ons」頁，頁上有「Doneer nu」捐款表單（2026-12-03）
+dooa.no | donate_page | https://dooa.no/stott-oss/gi-en-gave/ | 官網「Gi en pengegave」頁（2026-12-03）
+dnnt.no | donate_page | https://dnnt.no/stott-oss/gi-en-gave/ | 官網「Gi en gave」頁（2026-12-03；程式原本抓到的是會員申請表）
+hundhjalpen.se | donate_page | https://hundhjalpen.se/st-d-oss/donera | 官網「Donera」頁（2026-12-03）
+secondechance.org | donate_page | https://www.helloasso.com/associations/association-secondechance/formulaires/2 | 這個協會在 HelloAsso 上的捐款表單「Faire un don à Seconde Chance」（2026-12-03；官網首頁沒有連結）
+gostomelshelter.com | donate_page | https://www.gostomelshelter.com/фінансова-підтримка | 官網「Допомогти фінансово」頁（2026-12-03）
+zvieraciazyl.sk | donate_page | https://zvieraciazyl.sk/podporte-nas | 官網「Podporte nás」頁（2026-12-03）
+tsk.cz | donate_page | https://www.tsk.cz/provozovny/psi-utulek-karvina-informace/ | 收容所頁面上寫著捐款帳號（2026-12-03）
+bekesiallatvedok.hu | donate_page | http://www.bekesiallatvedok.hu/ | 官網每一頁上方寫著捐款帳號（2026-12-03）
