@@ -174,7 +174,7 @@ def main():
         except Exception:
             pass
         for sid in sorted({v.get("src") for v in prev_all.values()} - read_now):
-            if sid in old_rep:
+            if sid in old_rep and sid in SOURCES:  # sources no longer used are not reported
                 src_report.append(old_rep[sid])
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
