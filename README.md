@@ -62,6 +62,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
   - 同一個網站、或同一個 Wikidata 項目，只留一筆（優先留名冊上有狗的那筆）；被併掉的寫在 `same_as`，另一個網站寫在 `also_sites`
   - 程式自己找不到、或找錯的捐款頁、Email、國家、聯絡頁，人工到組織自己的網頁查好寫在 `scraper/directory_fixes.txt`（每行寫出處和日期），每天套用；有套用的欄位列在 `fixed`。這個檔不會讓組織變成「活躍」，活躍與否只由每天打開網站的結果決定
   - `cc` 是 `XX` 表示在很多國家運作，不屬於單一國家
+  - 捐款箱：`donation_box` 是 `true` 的組織才放進捐款箱，條件是今天確認組織活躍（`active`），而且今天實際打開捐款頁（`donate_page`）成功（`donate_ok`、`donate_checked`）。捐款頁打不開、是登入頁、或捐款頁所在的網站不允許程式打開，當天就是 `false`，原因寫在 `donation_box_why`。公立收容所沒有自己的網站與捐款頁，不放進捐款箱
 - 離開名單的狗記錄在 `data/events/`，不顯示在網頁上。種類：`adopted`（之前在名單上、原網站明確寫出已被認養）、`left`（只是消失）、`reserved`（已預訂）、`hidden`（第一次讀到就已被認養）
 - 算「明確寫出已被認養」的情況：原網站資料的認養狀態（農業部）、標題寫里親決定（ジモティー，消失的貼文每天最多打開 100 篇確認）、金汪汪「找到幸福的家」頁列出同名的狗是這個月或上個月已送養
 

@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
 montgomery
-# test 20: every organisation in the directory is checked every day; hand-checked donation pages and mailboxes
+# test 21: every organisation site and donation page opened again; Montgomery shelter site moved
