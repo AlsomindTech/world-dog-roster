@@ -38,26 +38,39 @@ def parse(html_text, base, kind):
     return out
 
 
+TOTAL = re.compile(r"全部符合項目\s*[:：]\s*(\d+)")
+
+
 def _read(f, url, kind):
-    recs, seen = [], set()
-    for page in range(1, 40):
+    """All pages of one list. Returns (dogs, total the site says it has, dog cards without a photo)."""
+    recs, seen, total, no_photo = [], set(), None, 0
+    for page in range(1, 60):
         r = f.get(url if page == 1 else f"{url}&page={page}", timeout=60)
         r.raise_for_status()
+        if total is None:
+            m = TOTAL.search(r.text)
+            total = int(m.group(1)) if m else None
+        soup = BeautifulSoup(r.text, "lxml")
+        no_photo += sum(1 for c in soup.select("div.teaser-item")
+                        if c.select_one("a[href*='/dog/']") and not c.select_one("img[src*='/media/zoo/']"))
         got = [x for x in parse(r.text, r.url, kind) if x["id"] not in seen]
         if not got:
             break
         for x in got:
             seen.add(x["id"])
             recs.append(x)
-    return recs
+    return recs, total, no_photo
 
 
 def fetch(f):
-    adopt = _read(f, URL, "adopt")
-    help_ = _read(f, SPONSOR, "help")
+    adopt, adopt_total, adopt_np = _read(f, URL, "adopt")
+    help_all, help_total, help_np = _read(f, SPONSOR, "help")
     names = {x["name"] for x in adopt}
-    help_ = [x for x in help_ if x["name"] not in names]  # a dog open for adoption stays in the adoption list only
-    EXTRA.update({"adopt": len(adopt), "sponsor": len(help_)})
+    help_ = [x for x in help_all if x["name"] not in names]  # a dog open for adoption stays in the adoption list only
+    # the site's own totals, to show that every dog on its lists was read
+    EXTRA.update({"adopt": len(adopt), "adopt_site_total": adopt_total, "adopt_no_photo": adopt_np,
+                  "sponsor_read": len(help_all), "sponsor_site_total": help_total, "sponsor_no_photo": help_np,
+                  "sponsor_also_for_adoption": len(help_all) - len(help_), "sponsor": len(help_)})
     if not adopt:
         raise RuntimeError("no dogs parsed")
     return adopt + help_
