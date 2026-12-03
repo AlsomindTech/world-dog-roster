@@ -7,6 +7,7 @@ from urllib.parse import quote
 NAME = "農業部 動物認領養公開資料（全台公立收容所）"
 URL = "https://data.gov.tw/dataset/85903"
 API = "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL"
+MAX_UPDATE_AGE_DAYS = 365  # a dog whose record (data or photo) has not changed for a year is not shown
 
 SEX = {"M": "公", "F": "母"}
 AGE = {"CHILD": "幼犬", "ADULT": "成犬"}
@@ -129,6 +130,8 @@ def fetch(f):
         page = dog_page(subid, (x.get("shelter_name") or "").strip(), learned)
         story = story_text(x.get("animal_remark"), x.get("animal_caption"))
         intake = (x.get("animal_createtime") or "").strip().replace("/", "-")[:10]
+        changed = [d for d in ((x.get(k) or "").strip().replace("/", "-")[:10] for k in ("animal_update", "album_update"))
+                   if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         out.append({
             "id": f"tw-{x.get('animal_id')}",
             "cc": "TW",
@@ -150,6 +153,7 @@ def fetch(f):
                                             addr) if x),
             "note": note,
             "since": "" if (x.get("animal_opendate") or "").startswith("1900") else (x.get("animal_opendate") or "")[:10],
+            "updated": max(changed) if changed else "",  # last change of the record (animal_update / album_update)
             "intake": intake if re.fullmatch(r"\d{4}-\d{2}-\d{2}", intake) else "",  # = 入所日期 on pet.gov.tw
             "found": found_place(x.get("animal_foundplace")),
             "story": story,  # open government data: attribute the Ministry of Agriculture when shown
