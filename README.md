@@ -35,8 +35,11 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | Montgomery County Adoptable Pets | 美國馬里蘭州 | 認養區 | 政府開放資料 |
 | Rescue Me! | 美國各州（另有加拿大、英國等） | 認養區 | 公開列表頁 |
 | ジモティー 犬の里親募集 | 日本全國 | 認養區 | 公開列表頁 |
+| 群馬県動物愛護センター | 日本群馬縣 | 認養區 | 公開列表頁 |
+| アニマルレフュージ関西（ARK） | 日本大阪、東京 | 認養區 | 公開列表頁與每隻狗的頁面 |
 | Soi Dog Foundation | 泰國 | 認養區 | 公開列表頁 |
 | Battersea Dogs & Cats Home | 英國 | 認養區 | 公開列表頁 |
+| 동물권행동 카라（KARA） | 韓國首爾 | 認養區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
