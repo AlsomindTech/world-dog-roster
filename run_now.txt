@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-cawia
-# test 19: 金汪汪 read again until all dogs are seen
+montgomery
+# test 20: every organisation in the directory is checked every day; hand-checked donation pages and mailboxes
