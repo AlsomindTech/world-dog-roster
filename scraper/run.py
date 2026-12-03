@@ -36,8 +36,10 @@ STATE = os.path.join(SITE, "state")
 CHUNK = 2000
 KEEP_EVENT_DAYS = 60
 STATE_VERSION = 2  # raise when record ids change; the next run then starts fresh (no change events)
-SOURCES = ["taiwan_moa", "meetpets", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
-           "soidog", "battersea", "cuddly", "orgs", "tailharbor"]
+# Taiwan Adoption Map (meetpets) and TailHarbor are no longer read: the first site is no longer maintained, and
+# TailHarbor is an index of other sites, so its dog pages are not the dogs' own pages on the original site.
+SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
+           "soidog", "battersea", "cuddly", "orgs"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -94,12 +96,20 @@ def main():
             kind = getattr(mod, "LIST", "adopt")
             max_age = getattr(mod, "MAX_AGE_DAYS", None)  # posting boards: old posts are not counted as valid
             oldest = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=max_age)).isoformat() if max_age else ""
+            # sources that give each dog's last change date: a dog whose record has not changed for this long is
+            # no longer known to be valid
+            max_upd = getattr(mod, "MAX_UPDATE_AGE_DAYS", None)
+            oldest_upd = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=max_upd)).isoformat() if max_upd else ""
             too_old = 0
             for r in recs:
                 if r["id"] in ids:
                     continue
                 ids.add(r["id"])
                 if max_age and (len((r.get("since") or "")[:10]) < 10 or r["since"][:10] < oldest):
+                    too_old += 1
+                    aged_out.add(r["id"])
+                    continue
+                if max_upd and (len((r.get("updated") or "")[:10]) < 10 or r["updated"][:10] < oldest_upd):
                     too_old += 1
                     aged_out.add(r["id"])
                     continue
@@ -121,7 +131,7 @@ def main():
             rep = {"id": name, "name": mod.NAME, "url": mod.URL, "ok": True, "list": kind, "help_count": n_help,
                    "complete": bool(getattr(mod, "COMPLETE", True)), "count": len(t1),
                    "tier2": sum(1 for r in ok_recs if r["tier"] == 2), "tier3": sum(1 for r in ok_recs if r["tier"] == 3),
-                   "too_old": too_old, "max_age_days": max_age, "seconds": round(time.time() - t0),
+                   "too_old": too_old, "max_age_days": max_age, "max_update_age_days": max_upd, "seconds": round(time.time() - t0),
                    "read": TODAY,  # last day this source was read successfully (shown on the sources page)
                    "countries": [c for c, _ in collections.Counter(r.get("cc") or "XX" for r in ok_recs).most_common()]}
             scopes = getattr(mod, "COMPLETE_SCOPES", None)
@@ -153,7 +163,7 @@ def main():
     read_now = set(names)
     carried = 0
     for k, v in prev_all.items():
-        if v.get("src") not in read_now and k not in current:
+        if v.get("src") in SOURCES and v.get("src") not in read_now and k not in current:
             current[k] = v
             carried += 1
     if carried:
@@ -425,7 +435,7 @@ def spot_check(f, current, src_report, read_now):
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",
                "sex", "sex_code", "neutered", "age", "age_months", "stage", "breed", "breed_std", "mix", "color", "size",
                "status", "need", "note", "since", "first", "checked", "src", "adopted_on", "adopted_proof",
-               "intake", "found", "story", "name_placeholder", "name_text", "photos")
+               "intake", "found", "story", "name_placeholder", "name_text", "photos", "updated")
 SCHEMA = 2  # raise when a field of the data files for other programs changes meaning or is removed
 FIELD_NOTES = {
     "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
@@ -440,6 +450,7 @@ FIELD_NOTES = {
     "photo": "照片網址（原網站的第一張）",
     "photos": "原網站有多張照片時的網址清單，照原網站的順序，第一張等於 photo；目前的來源都只在列表給一張，所以還沒有資料",
     "traits": "個性數值：名冊不提供（留給使用的人自己填）",
+    "updated": "原網站這筆資料最後一次異動的日期（農業部 animal_update 或照片異動日，取較新的）；超過一年沒異動的狗不列入",
     "intake": "入所日期（農業部 animal_createtime，與全國動物收容管理系統頁面上的入所日期相同）",
     "found": "尋獲地（農業部），只留到路名或地區；門牌、人名、電話已移除",
     "story": "原網站對這隻狗的介紹原文，多段用換行分開（農業部的資料備註與其他說明，政府資料開放授權，使用時註明資料來源）；電話已移除",
@@ -507,7 +518,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
             bad_src.add(rep["id"])
 
     def valid(r):
-        return (r.get("checked", "") >= yesterday and r.get("status") not in ("adopted", "maybe", "reserved")
+        return (r.get("checked", "") == TODAY and r.get("status") not in ("adopted", "maybe", "reserved")
                 and r.get("src") not in bad_src)
 
     def slim_g(r):
@@ -516,7 +527,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
 
     manifest = {"schema": SCHEMA, "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
                 "rules": [
-                    "每一筆都是程式在今天或昨天，於原網站目前的名單上實際看到的",
+                    "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
                     "個人刊登平台與募款平台（ジモティー、Rescue Me、台灣認養地圖、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",

@@ -131,20 +131,9 @@ def from_roster(db):
             add(db, {"id": "rescue-" + slug(url), "kind": "rescue", "name": name, "cc": cc, "site": url})
 
 
-def roster_orgs():
-    """Names of the groups and shelters that have dogs on the roster today."""
-    names = set()
-    for path in glob.glob(os.path.join(SITE, "data", "c", "*.json")):
-        try:
-            names.update(r.get("org") or "" for r in json.load(open(path, encoding="utf-8")))
-        except (OSError, ValueError):
-            pass
-    return names
-
-
 def from_contacts(db):
-    """Rescue groups whose contact e-mail was looked up by hand (scraper/directory_contacts.txt)."""
-    on_roster = roster_orgs()
+    """Rescue groups whose contact e-mail was looked up by hand (scraper/directory_contacts.txt). They count as
+    running, and the e-mail is shown, only after their own site passes the one-year check and shows that address."""
     for line in open(os.path.join(HERE, "directory_contacts.txt"), encoding="utf-8"):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -152,10 +141,6 @@ def from_contacts(db):
         key = slug(url) if url else re.sub(r"\W+", "", name.lower())
         add(db, {"id": f"{kind}-{key}", "kind": kind, "name": name, "cc": cc, "site": url,
                  "emails_given": [mail.lower()], "email_source": where})
-        d = db[f"{kind}-{key}"]
-        d["listed_today"] = d.get("listed_today") or name in on_roster
-        if d["listed_today"]:
-            d.update(active=True, active_why="名冊上今天有這個單位的狗")
 
 
 def from_seed(db):
@@ -253,7 +238,8 @@ def check(f, d):
         d.update(active=False, active_why=f"網站打不開或需要通過防機器人檢查（{r.status_code}）")
         return
     contact, donate, emails, phones, text = find_links(r.text, r.url)
-    if contact and (not emails or not phones):
+    given = d.get("emails_given") or []
+    if contact and (not emails or not phones or any(g not in emails for g in given)):
         try:
             c = f.get(contact, timeout=45, retries=1)
             if c.status_code == 200:
@@ -277,13 +263,13 @@ def check(f, d):
             newest = max(newest or "", f"{max(years)}-01-01")
             if newest < year_ago:
                 newest = f"{TODAY.year - 1}-12-31" if max(years) == TODAY.year - 1 else newest
-    given = d.get("emails_given") or []
-    emails = (given + [x for x in emails if x not in given])[:3]  # the hand-checked address first
+    # a hand-checked address is shown only when the group's own site shows it today
+    confirmed = [g for g in given if g in emails]
+    emails = (confirmed + [x for x in emails if x not in confirmed])[:3]
+    d["emails_unconfirmed"] = [g for g in given if g not in confirmed]
     d.update(contact_page=contact, donate_page=donate, emails=emails, phones=phones or d.get("phones_given", []),
              site=r.url, last_date_seen=newest)
-    if d.get("listed_today"):
-        d.update(active=True, active_why="名冊上今天有這個單位的狗")
-    elif newest and newest >= year_ago:
+    if newest and newest >= year_ago:
         d.update(active=True, active_why=f"網站上看得到一年內的日期或版權年份（{newest[:4] if newest.endswith('-01-01') or newest.endswith('-12-31') else newest}）")
     else:
         d.update(active=False, active_why=f"一年內沒有看到更新（最新日期 {newest or '找不到'}）")
@@ -304,6 +290,9 @@ def main():
     for k in [k for k, d in db.items() if d.get("wikidata")
               and not about_dogs(" ".join([d.get("name", ""), d.get("about", ""), d.get("site", "")]))]:
         del db[k]  # only organisations that work with dogs
+    for d in db.values():  # counted as running before only because it had dogs today: hide and check its site again
+        if d.get("site") and d.get("active_why") == "名冊上今天有這個單位的狗":
+            d.update(active=False, active_why="等待重新確認網站", checked="")
     due_before = (TODAY - dt.timedelta(days=RECHECK_DAYS)).isoformat()
     for d in db.values():
         if d.get("active") is False and "一年內沒有看到更新" in (d.get("active_why") or "") and not d.get("rule2"):
@@ -315,10 +304,9 @@ def main():
         check(f, d)
         done += 1
     for d in db.values():
-        if d.get("listed_today"):  # dogs on the roster today: the group is running, even if its site did not open
-            d.update(active=True, active_why="名冊上今天有這個單位的狗")
-        if not d.get("emails") and d.get("emails_given"):
-            d["emails"] = list(d["emails_given"])
+        if not d.get("site"):  # Taiwan's public shelters: no site of their own; the government data is the proof
+            ok = bool(d.get("listed_today"))
+            d.update(active=ok, active_why="政府開放資料今天有這個收容所的狗" if ok else "今天的政府開放資料裡沒有這個收容所")
     rows = sorted(db.values(), key=lambda d: (d["kind"], d.get("cc") or "ZZ", d["name"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
