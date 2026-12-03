@@ -318,7 +318,7 @@ const PER = 60;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D = {rows:null, kind:'rescue', cc:'', shown:30};
-const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0};
+const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0, broken:new Set(), bad:null};
 const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
 const fmt = n => Number(n).toLocaleString(S.lang);
 let regionNames = null;
@@ -358,7 +358,7 @@ function card(d){
   // the photo opens the dog's own page on the original site; a dog marked adopted has no link (its page may be gone)
   const open = !done && d.link;
   const ph = open ? `<a class="ph" href="${esc(d.link)}" target="_blank" rel="noopener">${img}</a>` : `<div class="ph">${img}</div>`;
-  return `<article class="card">${ph}
+  return `<article class="card" data-id="${esc(d.id)}">${ph}
     <p class="label${done ? ' done' : ''}">${esc(label)}</p>
     <h3 title="${esc(d.name)}">${esc(d.name)}</h3>
     ${basic ? `<p>${esc(basic)}</p>` : ''}
@@ -380,7 +380,15 @@ async function loadCountry(cc){
 }
 // only dogs the daily run saw today on the original site's current list (a source that failed today is left out);
 // dogs marked adopted stay a while with a label, without a link
-function seenToday(d){ return (d.status === 'adopted' && d.adopted_on) || !S.sum || !S.sum.date || d.checked === S.sum.date; }
+// a source whose daily spot check failed (its dogs' own pages or photos did not open) is left out that day
+function badSources(){
+  if (!S.bad) S.bad = new Set(((S.sum && S.sum.sources) || []).filter(x => x.spot_check && !x.spot_check.passed).map(x => x.id));
+  return S.bad;
+}
+function seenToday(d){
+  if (badSources().has(d.src)) return false;
+  return (d.status === 'adopted' && d.adopted_on) || !S.sum || !S.sum.date || d.checked === S.sum.date;
+}
 async function loadHelp(){ if (!S.help) S.help = (await getJSON('data/help.json')).filter(seenToday); return S.help; }
 
 function countries(){
@@ -424,6 +432,8 @@ async function render(){
   if (tok !== S.tok) return;
   $('count').textContent = t('count', fmt(rows.length));
   if (!rows.length) { $('list').innerHTML = `<p class="empty">${esc(t('empty'))}</p>`; return; }
+  // dogs whose photo did not open in this browser go to the end of the list
+  if (S.broken.size) rows = [...rows.filter(d => !S.broken.has(d.id)), ...rows.filter(d => S.broken.has(d.id))];
   $('list').innerHTML = '<div class="grid">' + rows.slice(0, S.shown).map(card).join('') + '</div>';
   $('more').hidden = rows.length <= S.shown;
 }
@@ -602,7 +612,10 @@ function startLang(){
 document.addEventListener('error', e => {
   const el = e.target; if (!(el instanceof HTMLImageElement)) return;
   if (el.dataset.full) { const f = el.dataset.full; delete el.dataset.full; el.src = f; return; }
-  const box = document.createElement('div'); box.className = 'none'; box.textContent = t('photo'); el.replaceWith(box);
+  const box = document.createElement('div'); box.className = 'none'; box.textContent = t('photo');
+  const art = el.closest('article.card');
+  el.replaceWith(box);
+  if (art && art.dataset.id) { S.broken.add(art.dataset.id); if (art.parentNode) art.parentNode.appendChild(art); }
 }, true);
 $('lang').innerHTML = LANGS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
 $('lang').onchange = e => setLang(e.target.value, false);
