@@ -1,0 +1,74 @@
+# Contact e-mails of rescue groups whose dogs are on the roster, looked up by hand on the groups' own
+# pages or public registers (2026-12-03). The daily directory run keeps them and adds what it finds on each site.
+# Only organisation mailboxes are listed: none that belong to a named person.
+# kind | cc | name (as on the roster) | website | e-mail | where it was found
+rescue | US | Montgomery County Animal Services | https://www.montgomerycountymd.gov/animalservices/ | AdoptMCASAC@montgomerycountymd.gov | official contact page
+rescue | AL | Balkan Underdogs | https://www.balkanunderdogs.org.uk/ | buwebinquiries@gmail.com | dogsblog listing (older)
+rescue | AT | Pfotenhilfe | https://www.pfotenhilfe.at/ | info@pfotenhilfe.org | tips.at article
+rescue | BA | Srce Za Sapu | https://www.srcezasapu.com/ | info@srcezasapu.com | official contact page
+rescue | BE | Dog Happiness vzw | https://www.dog-happiness.be/ | adopties.doghappiness@gmail.com | adopteer.be listing
+rescue | BG | Rudozem Street Dog Rescue | https://www.streetdogrescue.com/ | streetdogrescue@gmail.com | official site footer
+rescue | CH | SPA Genève | https://sgpa.ch/ | informations@sgpa.ch | official contact page
+rescue | CH | SPA La Côte | https://www.spalacote.ch/ | info@spalacote.ch | official contacts page
+rescue | CH | SPA Le Locle | https://www.spa-lelocle.ch/ | info@spa-mn.ch | official site
+rescue | CH | Tierheim Pfötli und Tierrettung | https://www.trd.ch/ | info@trd.ch | official site
+rescue | CH | Tierheim Stolzboden | https://tierferienheim-stolzboden.ch/ | info@tierferienheim-stolzboden.ch | official contact page
+rescue | CY | Saving Souls Animal Rescue | https://savingsoulsrescue.org/ | savingsoulsanimalrescue@gmail.com | official contact page
+rescue | CZ | Psí útulek Karviná (TSK) | https://www.tsk.cz/provozovny/psi-utulek-karvina-informace/ | tsk@tsk.cz | official page
+rescue | CZ | Útulek Jihlava – Městská policie | https://jihlava.cz/utulek | utulek@jihlava-city.cz | official city page
+rescue | CZ | Útulok Kopřivnice | https://www.koprivnice.cz/index.php?id=utulek-pro-psy-koprivnice | utulek@koprivnice.cz | official city page
+rescue | SK | Cesta za domovom | https://cestazadomovom.sk/ | info@cestazadomovom.sk | official contact page
+rescue | SK | OZ Priateľ pes | https://priatelpes.sk/ | ozpriatelpes@gmail.com | official contact page
+rescue | SK | Zvierací azyl | https://zvieraciazyl.sk/ | info@zvieraciazyl.sk | official contact page (Stará Ľubovňa; assumed same group)
+rescue | DE | Arche Noah Tierschutz Westerwald e.V. | https://www.arche-noah-online.de/ | info@arche-noah-online.de | official site
+rescue | DE | Cocker und Setter in Not | https://www.cocker-und-setter-in-not.de/ | info@cosenot.de | official site
+rescue | DE | Shelter Wetterau e.V. | https://www.tierheim-wetterau-ev.de/ | tierheim-wetterau@t-online.de | official contact page (assumed = Tierheim Wetterau e.V.)
+rescue | DE | Tierschutzverein Gernsheim | https://www.tierschutzverein-gernsheim.de/ | info@tierheim-gernsheim.de | official contact page
+rescue | DK | Dyreværnet | https://dyrevaernet.dk/ | info@dyrevaernet.dk | official contact page (adoptions: internatet@dyrevaernet.dk)
+rescue | EE | Loomade Varjupaik Grey Dogs MTÜ | https://greydogs.ee/ | greydogs2000@mail.ru | official contact page (registry also lists greydogs@hot.ee)
+rescue | EE | Tartu Koduta Loomade Varjupaik | https://loomadevarjupaik.eu/ | tartu@loomadevarjupaik.eu | official contact page
+rescue | EE | Varjupaikade MTÜ | https://varjupaik.ee/ | info@varjupaik.ee | business registry + official site
+rescue | ES | Protectora Amor als Animals Maria Adam | https://amoralsanimals.org/ | amoralsanimals@gmail.com | official contact page
+rescue | FI | Embla Rescue | https://emblarescue.fi/ | info@emblarescue.fi | official contact page
+rescue | FI | Kallan eläinsuojelu ry | https://kallanesy.fi/ | kallanesy@gmail.com | official contact page (mostly cats)
+rescue | GB | Easterleigh Animal Sanctuary | https://www.easterleigh.org.uk/ | easterleighanimalcharity@gmail.com | UK Charity Commission register
+rescue | GB | Freedom of Spirit Trust for Border Collies | https://www.fostbc.org.uk/ | info@fostbc.org.uk | official contact page
+rescue | GB | Greyhound Trust North Yorkshire | https://www.greyhoundtrustnorthyorkshire.co.uk/ | northyorkshire@greyhoundtrust.org.uk | official site
+rescue | GB | RSPCA Coventry and District Branch | https://www.rspca-coventryanddistrict.org.uk/ | info@rspca-coventryanddistrict.org.uk | official contact page
+rescue | GR | ΕΝΩΣΗ ΕΘΕΛΟΝΤΩΝ ΑΔΕΣΠΟΤΩΝ ΧΑΛΚΙΔΑΣ | https://eeach.gr/ | info@eeach.gr | official site footer
+rescue | HR | Udruga Šapica | https://sapica.hr/ | sapica@sapica.hr | official contact page
+rescue | HU | Békési Állatvédők | http://www.bekesiallatvedok.hu/ | bekesiallatvedok@gmail.com | official contact page
+rescue | IE | Animal Haven Ireland | https://www.animal-haven-ireland.com/ | AdoptAHI@gmail.com | official contact page
+rescue | IE | Dogs in Distress | https://dogsindistress.org/ | dogs@dogsindistress.org | official contact page (general: dog@dogsindistress.org)
+rescue | IT | Canile Il Cascinotto | http://www.cascinotto.it/ | info@cascinotto.it | city of Collegno page + several listings
+rescue | LU | Déierenasyl Luxembourg | https://www.deierenasyl.lu/ | info@deierenasyl.lu | official contact page
+rescue | LV | Labās Mājas | https://patversme.lv/ | info@patversme.lv | official contact page
+rescue | ME | Azil grada Bara | https://azil.bar/ | info@azil.bar | official contact page
+rescue | MK | Happy Shelter Skopje | https://happy-shelter.com/ | happyshelterskopje@gmail.com | official Facebook / Linktree
+rescue | MK | Strays Without Borders | https://strayswithoutborders.org.uk/ | info@strayswithoutborders.org.uk | official Facebook + dogsblog
+rescue | MT | MSPCA — Malta SPCA | https://maltaspca.org/ | info@maltaspca.org | Malta government animal welfare page
+rescue | MT | The Island Sanctuary Malta |  | info@islandsanctuary.com.mt | Malta government adopt-a-pet page
+rescue | NL | Dierenasiel Zwolle | https://dierenasielzwolle.nl/ | info@dierenasielzwolle.nl | official site
+rescue | NL | Dierenopvangcentrum Breda | https://docbreda.nl/ | info@docbreda.nl | official contact page
+rescue | NL | Dierentehuis Zoetermeer | https://dierentehuiszoetermeer.nl/ | info@dierentehuiszoetermeer.nl | official site
+rescue | NL | Stichting Care 4 Shelter Dogs | https://www.stichtingcare4shelterdogs.nl/ | care4shelterdogs@hotmail.com | official Facebook + baasjegezocht.nl
+rescue | NO | 2 Save Me | https://2saveme.org/ | dog@2saveme.org | official site (general: saveme@2saveme.org)
+rescue | NO | 4Ever Home | https://www.4everhome.no/ | 4everhome.adopsjon@gmail.com | official site
+rescue | NO | DYREBESKYTTELSEN NORGE OSLO OG AKERSHUS | https://dooa.no/ | post@dooa.no | several directories + DOOAs Ark site
+rescue | NO | Dyrebeskyttelsen Norge Nord-Trondelag | https://dnnt.no/ | dnnt@dyrebeskyttelsen.no | official contact page
+rescue | NO | Dyrebeskyttelsen Norge Tromsø | https://dyrebeskyttelsen-tromso.no/ | dyrebeskyttelsen.tromso@gmail.com | official contact page (dogs: hundegruppa.dyrebeskyttelsen@gmail.com)
+rescue | NO | FOD | https://fod.no/ | omplassering@fod.no | official contact page (dog department; general fod@fod.no)
+rescue | NO | Solplassen Hund | https://solplassenhund.org/ | solplassenhunder@gmail.com | official contact page
+rescue | PL | OTOZ Animals — Schronisko w Starogardzie Gdańskim | https://schroniskostarogard.pl/ | schroniskostarogard@otoz.pl | official contact page
+rescue | PT | Animal Protection Society - SPA Guimarães | https://spaguimaraes.wixsite.com/spaguimaraes | geral.spaguimaraes@gmail.com | official site
+rescue | PT | Tiny Shelter Portugal | https://www.tinyshelter.org/ | info@tinyshelter.org | official contact page
+rescue | RO | Danyflor Timisoara | https://www.danyflor.ro/ | danyflorcanisa@yahoo.com | official contact page (company running Timișoara's public dog service)
+rescue | RS | Whispaws Animal Sanctuary | https://whispaws.org/ | info@whispaws.org | official contact page
+rescue | SE | Hundhjälpen | https://hundhjalpen.se/ | info@hundhjalpen.se | official site (the rescue association, not the Uppland dog school)
+rescue | SI | Zavetisce Mala Hisa | https://zavetisce-malahisa.si/ | malahisa@siol.net | official contact page
+rescue | SI | Zavetišče Horjul | https://www.zavetisce-horjul.net/ | info@zavetisce-horjul.net | official contact page
+rescue | SI | Zavetišče za živali Maribor | https://zavetisce-mb.si/ | zavetisce.mb@snaga-mb.si | official contact page
+rescue | TR | Bodrum Belediyesi Hayvan Barınağı | https://www.bodrum.bel.tr/ | veterinerlik@bodrum.bel.tr | Bodrum municipality veterinary office (runs the shelter)
+rescue | UA | Hostomel Animal Shelter | https://www.gostomelshelter.com/ | gostomelshelter@gmail.com | official contact page
+rescue | XK | StrayCoCo Foundation | https://www.straycoco.com/ | info@straycoco.com | official contact page
+rescue | BE | PetConnect | https://www.petconnect.be/ | petconnectbelgium@gmail.com | adopteer.be + official Facebook

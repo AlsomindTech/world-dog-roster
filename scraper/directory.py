@@ -92,7 +92,7 @@ def add(db, entry):
     """Add a new organisation or refresh the facts that came with it; checks already done are kept."""
     old = db.get(entry["id"])
     if old:
-        for k in ("name", "cc", "founded", "wikidata", "kind", "phones_given", "note"):
+        for k in ("name", "cc", "founded", "wikidata", "kind", "phones_given", "note", "emails_given", "email_source"):
             if entry.get(k) and not old.get(k):
                 old[k] = entry[k]
         old["listed_today"] = entry.get("listed_today", False)
@@ -129,6 +129,33 @@ def from_roster(db):
         if line.strip() and not line.lstrip().startswith("#"):
             cc, _kind, name, url, _note = [x.strip() for x in line.split("|", 4)]
             add(db, {"id": "rescue-" + slug(url), "kind": "rescue", "name": name, "cc": cc, "site": url})
+
+
+def roster_orgs():
+    """Names of the groups and shelters that have dogs on the roster today."""
+    names = set()
+    for path in glob.glob(os.path.join(SITE, "data", "c", "*.json")):
+        try:
+            names.update(r.get("org") or "" for r in json.load(open(path, encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+    return names
+
+
+def from_contacts(db):
+    """Rescue groups whose contact e-mail was looked up by hand (scraper/directory_contacts.txt)."""
+    on_roster = roster_orgs()
+    for line in open(os.path.join(HERE, "directory_contacts.txt"), encoding="utf-8"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        kind, cc, name, url, mail, where = [x.strip() for x in line.split("|", 5)]
+        key = slug(url) if url else re.sub(r"\W+", "", name.lower())
+        add(db, {"id": f"{kind}-{key}", "kind": kind, "name": name, "cc": cc, "site": url,
+                 "emails_given": [mail.lower()], "email_source": where})
+        d = db[f"{kind}-{key}"]
+        d["listed_today"] = d.get("listed_today") or name in on_roster
+        if d["listed_today"]:
+            d.update(active=True, active_why="名冊上今天有這個單位的狗")
 
 
 def from_seed(db):
@@ -250,6 +277,8 @@ def check(f, d):
             newest = max(newest or "", f"{max(years)}-01-01")
             if newest < year_ago:
                 newest = f"{TODAY.year - 1}-12-31" if max(years) == TODAY.year - 1 else newest
+    given = d.get("emails_given") or []
+    emails = (given + [x for x in emails if x not in given])[:3]  # the hand-checked address first
     d.update(contact_page=contact, donate_page=donate, emails=emails, phones=phones or d.get("phones_given", []),
              site=r.url, last_date_seen=newest)
     if d.get("listed_today"):
@@ -266,6 +295,7 @@ def main():
     db = load()
     from_roster(db)
     from_seed(db)
+    from_contacts(db)
     try:
         n = from_wikidata(f, db)
         print(f"wikidata: {n} organisations founded {MIN_YEARS}+ years ago with a website", flush=True)
@@ -284,6 +314,11 @@ def main():
     for d in todo[:CHECK_PER_DAY]:
         check(f, d)
         done += 1
+    for d in db.values():
+        if d.get("listed_today"):  # dogs on the roster today: the group is running, even if its site did not open
+            d.update(active=True, active_why="名冊上今天有這個單位的狗")
+        if not d.get("emails") and d.get("emails_given"):
+            d["emails"] = list(d["emails_given"])
     rows = sorted(db.values(), key=lambda d: (d["kind"], d.get("cc") or "ZZ", d["name"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
