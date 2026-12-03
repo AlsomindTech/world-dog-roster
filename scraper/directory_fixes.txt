@@ -46,4 +46,4 @@ austinhumanesociety.org | donate_page | https://secure2.convio.net/ahumso/site/D
 spca.bc.ca | donate_page | https://spca.bc.ca/donate/ | 官網「Donate」頁（2026-12-03；程式抓到的是其他捐款方式頁）
 ottawahumane.ca | donate_page | https://www.ottawahumane.ca/donate-fundraise/give-now/ | 官網「Give Now」頁（2026-12-03；另一個捐款平台不讓程式打開）
 spca.com | donate_page | https://www.spca.com/donnez/ | 官網選單「Faire un don」頁（2026-12-03）
-greatergood.org | donate_page | https://greatergood.org/give-good-help-where-its-most-needed | 官網的一般捐款頁「Help Where It's Most Needed」（2026-12-03；首頁按鈕連到的是節日禮物目錄）
+greatergood.org | donate_page | https://greatergood.org/donate | 官網捐款頁「Help Where It's Needed Most」（2026-12-03；首頁按鈕連到的是節日禮物目錄）
