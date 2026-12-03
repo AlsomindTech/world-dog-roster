@@ -190,7 +190,7 @@ def apply_fixes(db):
             fx = d.setdefault("fixed", {})
             fx[field] = where
             if field == "donate_page":
-                d["donate_page"] = value
+                d["donate_page"] = d["donate_fixed"] = value
             elif field == "email":
                 d["emails"] = [value.lower()] + [x for x in d.get("emails") or [] if x != value.lower()][:2]
             elif field == "contact_page":
@@ -386,6 +386,36 @@ def own_mail(e, host):
     return dom == h or dom.endswith("." + h) or h.endswith("." + dom) or bool(words(dom) & words(h))
 
 
+LOGIN = re.compile(r"log ?in|sign ?in|로그인|ログイン|登入|登录|anmelden|connexion|iniciar sesi", re.I)
+
+
+def open_donate(f, d):
+    """Open the donation page itself today: a page that does not open is not put in a donation box."""
+    page = d.get("donate_page") or ""
+    d.update(donate_ok=False, donate_checked=TODAY.isoformat())
+    if not page:
+        d["donate_why"] = "找不到捐款頁"
+        return
+    try:
+        r = f.get(page, timeout=30, retries=1)
+    except PermissionError:
+        d["donate_why"] = "捐款頁所在的網站不允許程式打開，無法確認"
+        return
+    except Exception as e:
+        d["donate_why"] = f"捐款頁打不開（{type(e).__name__}）"
+        return
+    title = re.search(r"<title[^>]*>(.*?)</title>", r.text[:20000], re.S | re.I)
+    title = title.group(1).strip() if title else ""
+    if r.status_code != 200:
+        d["donate_why"] = f"捐款頁打不開（{r.status_code}）"
+    elif WALL.search(title):
+        d["donate_why"] = "捐款頁需要通過防機器人檢查，無法確認"
+    elif LOGIN.search(title) or LOGIN.search(urlparse(r.url).path):
+        d["donate_why"] = "捐款頁是登入頁"
+    else:
+        d.update(donate_ok=True, donate_why=f"今天打得開（{title[:60]}）" if title else "今天打得開")
+
+
 def check(f, d):
     """Open the organisation's own site: still active? contact and donation pages?"""
     d["checked"], d["check_version"] = TODAY.isoformat(), CHECK_VERSION
@@ -443,8 +473,10 @@ def check(f, d):
     confirmed = [g for g in given if g in emails]
     emails = (confirmed + [x for x in emails if x not in confirmed])[:3]
     d["emails_unconfirmed"] = [g for g in given if g not in confirmed]
+    donate = d.get("donate_fixed") or donate  # a donation page checked by hand comes first
     d.update(contact_page=contact, donate_page=donate, emails=emails, phones=phones or d.get("phones_given", []),
              site=r.url, last_date_seen=newest)
+    open_donate(f, d)
     if newest and newest >= year_ago:
         d.update(active=True, active_why=f"網站上看得到一年內的日期或版權年份（{newest[:4] if newest.endswith('-01-01') or newest.endswith('-12-31') else newest}）")
     else:
@@ -496,6 +528,19 @@ def main():
             d.update(active=True, active_why=f"自己網站上今天有狗，最新一隻刊登於 {own[d['source']]}")
     apply_fixes(db)
     merge_duplicates(db)
+    today = TODAY.isoformat()
+    for d in db.values():
+        # a donation box shows only an organisation that is active today AND whose donation page opened today
+        ok = bool(d.get("active")) and bool(d.get("donate_ok")) and d.get("donate_checked") == today
+        if ok:
+            why = "今天確認組織活躍，捐款頁也打得開"
+        elif not d.get("site"):
+            why = "沒有自己的網站與捐款頁（公立收容所）"
+        elif not d.get("active"):
+            why = "今天沒有確認組織活躍"
+        else:
+            why = d.get("donate_why") or "今天沒有確認捐款頁"
+        d.update(donation_box=ok, donation_box_why=why)
     rows = sorted(db.values(), key=lambda d: (d["kind"], d.get("cc") or "ZZ", d["name"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
