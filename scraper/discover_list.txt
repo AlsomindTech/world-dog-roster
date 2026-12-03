@@ -1,8 +1,13 @@
-# round 4: run the new readers from the GitHub runner
-source meetpets
-source spca_tw
-source cawia
-source doghome
-source thara
-source artt
-source cuddly
+# round 5: Japan and Korea, groups and public centres with one page and one photo per dog
+ark_home	https://arkbark.net/en/
+ark_ja	https://arkbark.net/
+ark_dog	https://arkbark.net/en/pets/susuki/
+wannyan	https://wannyan.metro.tokyo.lg.jp/
+gunma	https://www.pref.gunma.jp/04/bo00013.html
+peacewanko	https://peace-wanko.jp/
+sapporo	https://www.city.sapporo.jp/inuneko/syuuyou_doubutsu/
+kara_list	https://ekara.org/adopt/application/en/list
+kara_home	https://www.ekara.org/
+kawa_home	https://www.animals.or.kr/
+seoul_center	https://animal.seoul.go.kr/
+kr_api_doc	https://www.data.go.kr/data/15098931/openapi.do
