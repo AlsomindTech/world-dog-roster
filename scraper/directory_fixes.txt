@@ -1,0 +1,28 @@
+# Facts looked up by hand on the organisation's own pages, for what the daily program cannot find by itself
+# (the donation link has no clear wording, the e-mail is only on another page of theirs, the country is missing).
+# They are applied every day after the program has opened the site; whether the organisation counts as active
+# is still decided by the program alone, every day.
+# Who is the website (without www.) or the entry id in directory.json.
+# who | field (donate_page / email / cc / name) | value | where it was found and when
+koreank9rescue.org | donate_page | https://www.koreank9rescue.org/donate/ | 官網捐款頁（2026-12-03 人工確認，頁面最後更新 2026-11-29）
+koreank9rescue.org | email | info@koreank9rescue.org | 官網捐款頁上的信箱（2026-12-03）
+saa.org.hk | donate_page | https://www.saa.org.hk/zh/donation.php | 官網捐款頁（2026-12-03）
+saa.org.hk | email | saa@saa.org.hk | 官網捐款頁（2026-12-03）
+saveagreekstray.org | donate_page | https://www.saveagreekstray.org/en/support-us | 官網「Support us」頁（2026-12-03；頁上說明支持方式，沒有付款按鈕）
+saveagreekstray.org | email | info@saveagreekstray.org | 官網信箱（2026-12-03）
+fromcare.org | donate_page | https://animalrights.or.kr/pages/support-guide.php | 同一個團體（동물권단체 케어）另一個官網的捐款說明頁（2026-12-03）
+fromcare.org | email | care@animalrights.or.kr | 同上官網（2026-12-03）
+tailharbor.eu | donate_page | https://tailharbor.eu/donate | 官網捐款頁，款項給平台本身（2026-12-03）
+dog.rescueme.org | donate_page | https://www.rescueme.org/help | 官網捐款與志工頁（2026-12-03）
+cuddly.com | donate_page | https://cuddly.com/club | 官網每月捐款頁，款項給合作的救援團體（2026-12-03）
+montgomerycountymd.gov | donate_page | https://www.montgomerycountymd.gov/animalservices/Donate.html | 郡政府動物服務處捐款頁（2026-12-03）
+bestfriends.org | donate_page | https://bestfriends.org/donate | 官網捐款頁（2026-12-03；程式原本抓到的是首頁加 # 的連結）
+2saveme.org | donate_page | https://2saveme.org/stott-oss/ | 官網「Støtt oss」頁（2026-12-03；官網也放了 PayPal 與 Vipps 捐款按鈕）
+2saveme.org | email | 2savemeorg@gmail.com | 官網首頁（2026-12-03）
+deierenasyl.lu | donate_page | https://www.deierenasyl.lu/fr/donate/dons-financiers/ | 官網「Dons financiers」頁（2026-12-03；原本抓到的是捐時間的頁面）
+secondechance.org | cc | FR | 法國的組織
+networkforanimals.org | cc | GB | 國際組織，總部在英國，也在美國、南非登記（官網常見問題頁）
+cuddly.com | email | support@cuddly.com | 官網聯絡頁（2026-12-03）
+tailharbor.eu | email | support@tailharbor.eu | 官網聯絡頁「一般問題與支援」（2026-12-03）
+greatergood.org | email | staff@greatergood.org | 官網隱私權頁上的聯絡信箱（2026-12-03）
+montgomerycountymd.gov | contact_page | https://www.montgomerycountymd.gov/animalservices/about/ContactUs.html | 動物服務處自己的聯絡頁（首頁第一個聯絡連結是郡政府總機頁）

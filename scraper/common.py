@@ -1,4 +1,5 @@
 """Shared HTTP helpers: one polite session, robots.txt checks, per-host delay, retries."""
+import re
 import time
 import urllib.robotparser
 from urllib.parse import urlparse
@@ -20,6 +21,7 @@ class Fetcher:
         self.last = {}
         self.robots = {}
         self.robots_status = {}
+        self.rules = {}  # base -> [(allow, pattern)] for our group, read the RFC 9309 way
         self.host_delay = {}  # host -> minimum seconds between requests, for sites that ask for more
         self.count = 0
 
@@ -35,17 +37,31 @@ class Fetcher:
                 self.robots_status[base] = status
                 if status in (401, 403):
                     rp.disallow_all = True
+                    self.rules[base] = [(False, "/")]
                 elif status >= 400:
                     rp.parse([])
                 else:
                     rp.parse(r.text.splitlines())
+                    self.rules[base] = parse_rules(r.text)
             except Exception:
                 rp.parse([])
             self.robots[base] = rp
         return self.robots[base]
 
     def allowed(self, url):
-        return self._robots(url).can_fetch(UA, url)
+        """RFC 9309: the rule with the longest matching path wins; on a tie, allow wins. (Python's own
+        robotparser takes the first rule in file order, which blocks pages a site explicitly allows.)"""
+        self._robots(url)
+        p = urlparse(url)
+        rules = self.rules.get(f"{p.scheme}://{p.netloc}", [])
+        path = (p.path or "/") + (f"?{p.query}" if p.query else "")
+        best = None  # (length, allow)
+        for allow, pat in rules:
+            if _match(pat, path):
+                key = (len(pat), allow)
+                if best is None or key > best:
+                    best = key
+        return True if best is None else best[1]
 
     def crawl_delay(self, url):
         try:
@@ -154,3 +170,40 @@ def cards(html_text, base, href_re, max_up=5):
         else:
             c["strings"] = []
     return found
+
+
+def parse_rules(text):
+    """Allow/Disallow lines of the group for this program's name, or of the * group."""
+    groups, cur, in_agents = [], None, False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        k, v = [x.strip() for x in line.split(":", 1)]
+        k = k.lower()
+        if k == "user-agent":
+            if not in_agents:
+                cur = {"agents": [], "rules": []}
+                groups.append(cur)
+            cur["agents"].append(v.lower())
+            in_agents = True
+            continue
+        in_agents = False
+        if cur is None or k not in ("allow", "disallow"):
+            continue
+        if not v:
+            continue  # an empty Disallow allows everything
+        if not v.startswith("/") and not v.startswith("*"):
+            v = "/" + v
+        cur["rules"].append((k == "allow", v))
+    mine = [g for g in groups if any(a != "*" and a in UA.lower() for a in g["agents"])]
+    pick = mine or [g for g in groups if "*" in g["agents"]]
+    return [r for g in pick for r in g["rules"]]
+
+
+def _match(pattern, path):
+    rx = re.escape(pattern).replace(r"\*", ".*")
+    if rx.endswith(r"\$"):
+        rx = rx[:-2] + "$"
+    return re.match(rx, path) is not None
+

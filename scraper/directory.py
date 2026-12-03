@@ -6,9 +6,11 @@ Two kinds:
            those in Wikidata (instance of "animal welfare organization", Q1487973, or a subclass of it,
            with an official website, a founding date and no end date), plus scraper/directory_seed.txt
 
-Every day up to CHECK_PER_DAY websites are opened (never checked first, then the oldest check). A site counts
-as active when it opens and shows a date within the last year. The contact page, donation page, e-mail
-addresses and phone numbers that the organisation publishes on its own site are saved. Nothing about people.
+Every organisation's own website is opened every day, so "active" is always today's answer. A site counts as
+active when it opens and shows a date within the last year; for a group whose dogs we read from its own site,
+a dog posted there within the last year also counts. The contact page, donation page, e-mail addresses and
+phone numbers that the organisation publishes on its own site are saved. Nothing about people.
+Corrections looked up by hand (donation page, e-mail, country) are in scraper/directory_fixes.txt.
 
 Runs after run.py on the GitHub runner. No AI service. Output: site/data/directory.json
 """
@@ -29,8 +31,9 @@ from scraper.sources.orgs import WALL, newest_date  # noqa: E402
 SITE = os.environ.get("SITE_DIR", "site")
 OUT = os.path.join(SITE, "data", "directory.json")
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHECK_PER_DAY = int(os.environ.get("DIRECTORY_CHECKS", "80"))
-RECHECK_DAYS = 30
+CHECK_PER_DAY = int(os.environ.get("DIRECTORY_CHECKS", "600"))  # all of them: "active" is decided every day
+RECHECK_DAYS = 0  # every site not yet opened today
+TIME_LIMIT = 32 * 60  # seconds; the step stops at 40 minutes and the file must still be written
 MIN_YEARS = 5
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 WIKIDATA = "https://query.wikidata.org/sparql"
@@ -55,6 +58,15 @@ SELECT DISTINCT ?org ?orgLabel ?orgDescription ?site ?inception ?iso ?official W
 """
 # words on links: contact page / donation page (many languages)
 CONTACT = re.compile(r"contact|kontakt|contacto|contatto|contato|nous[- ]contacter|聯絡|联系|聯繫|お問い合わせ|問い合わせ|연락", re.I)
+# how strongly a link says "give money"; volunteering-time, goods-only and log-in pages are not donation pages
+DONATE_STRONG = re.compile(r"donat|spende|spenden|faire[- ]un[- ]don|\bdons?\b|donar|donazione|doneer|doneren|lahjoit|"
+                           r"darowizn|wpłać|darovat|donacij|bağış|пожертв|δωρε|捐款|捐助|捐贈|捐献|捐獻|寄付|募金|후원하기|"
+                           r"정기후원|일시후원|기부|gift aid|make a gift|give now|give monthly", re.I)
+DONATE_WEAK = re.compile(r"support[- ]us|support our|støtt|stott|bidra|unterstütz|soutenir|sostieni|apoya|wesprzyj|"
+                         r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us", re.I)
+NOT_DONATE = re.compile(r"dons?[- ]de[- ]temps|zeitspende|volunteer|bénévol|vrijwillig|ehrenamt|voluntar|"
+                        r"dons?[- ]mat[ée]riels?|sachspende|login|log-in|sign[- ]in|로그인|회원가입|member|donald|london|"
+                        r"dondurma|donor[- ]wall|shop|store", re.I)
 DONATE = re.compile(r"donat|donate|give|spende|spenden|faire[- ]un[- ]don|\bdon\b|dona|donar|donazione|wesprzyj|wpłać|"
                     r"捐款|捐助|捐贈|捐献|捐獻|贊助|赞助|寄付|募金|후원|기부", re.I)
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
@@ -73,8 +85,8 @@ def about_dogs(text):
     return bool(DOGS.search(text)) and not (NOT_DOGS.search(text) and not re.search(r"dog|hund|chien|perro|犬|狗", text, re.I))
 
 
-SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery")
-SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animalservices/"}  # the source URL is a data portal
+SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly")
+SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animalservices/"}  # the dogs come from a data portal
 
 
 def slug(url):
@@ -92,7 +104,8 @@ def add(db, entry):
     """Add a new organisation or refresh the facts that came with it; checks already done are kept."""
     old = db.get(entry["id"])
     if old:
-        for k in ("name", "cc", "founded", "wikidata", "kind", "phones_given", "note", "emails_given", "email_source"):
+        for k in ("name", "cc", "founded", "wikidata", "kind", "phones_given", "note", "emails_given", "email_source",
+                  "source"):
             if entry.get(k) and not old.get(k):
                 old[k] = entry[k]
         old["listed_today"] = entry.get("listed_today", False)
@@ -113,7 +126,7 @@ def from_roster(db):
         if s["id"] in SINGLE_ORG and s.get("ok") and s.get("url"):
             site = SITE_OF.get(s["id"]) or "{0.scheme}://{0.netloc}/".format(urlparse(s["url"]))
             add(db, {"id": "rescue-" + slug(site), "kind": "rescue", "name": re.sub(r"（.*?）", "", s["name"]).strip(),
-                     "cc": (s.get("countries") or [""])[0], "site": site, "listed_today": True})
+                     "cc": (s.get("countries") or [""])[0], "site": site, "listed_today": True, "source": s["id"]})
     # Taiwan's public shelters: name, phone and address come with the government open data
     seen = set()
     for path in glob.glob(os.path.join(SITE, "data", "c", "TW-*.json")):
@@ -129,6 +142,82 @@ def from_roster(db):
         if line.strip() and not line.lstrip().startswith("#"):
             cc, _kind, name, url, _note = [x.strip() for x in line.split("|", 4)]
             add(db, {"id": "rescue-" + slug(url), "kind": "rescue", "name": name, "cc": cc, "site": url})
+
+
+def own_site_dates():
+    """For groups whose dogs we read from their own website: the newest posting date seen there today."""
+    try:
+        summary = json.load(open(os.path.join(SITE, "data", "summary.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    today = summary.get("date") or TODAY.isoformat()
+    ok = {s["id"] for s in summary.get("sources", []) if s.get("ok") and s.get("read") == today}
+    newest = {}
+    paths = glob.glob(os.path.join(SITE, "data", "c", "*.json")) + [os.path.join(SITE, "data", "help.json")]
+    for path in paths:
+        try:
+            rows = json.load(open(path, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for r in rows:
+            src, since = r.get("src"), (r.get("since") or "")
+            if src not in SINGLE_ORG or src not in ok or r.get("checked") != today or not since[:4].isdigit():
+                continue
+            day = since[:10] if len(since) >= 10 else f"{since[:4]}-01-01"  # a year only: the first day of it
+            if day <= today and day > newest.get(src, ""):
+                newest[src] = day
+    return newest
+
+
+def apply_fixes(db):
+    """Facts looked up by hand on the organisation's own pages (scraper/directory_fixes.txt)."""
+    by_host = {}
+    for d in db.values():
+        if d.get("site"):
+            by_host.setdefault(urlparse(d["site"]).netloc.lower().removeprefix("www."), []).append(d)
+    for line in open(os.path.join(HERE, "directory_fixes.txt"), encoding="utf-8"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        who, field, value, where = [x.strip() for x in line.split("|", 3)]
+        targets = [db[who]] if who in db else by_host.get(who.lower().removeprefix("www."), [])
+        for d in targets:
+            fx = d.setdefault("fixed", {})
+            fx[field] = where
+            if field == "donate_page":
+                d["donate_page"] = value
+            elif field == "email":
+                d["emails"] = [value.lower()] + [x for x in d.get("emails") or [] if x != value.lower()][:2]
+            elif field == "contact_page":
+                d["contact_page"] = d["contact_fixed"] = value
+            elif field in ("cc", "name"):
+                d[field] = value
+
+
+def merge_duplicates(db):
+    """One entry per organisation: the same website, or the same Wikidata item, is one organisation.
+    The entry whose dogs are on the roster (rescue) is kept; the other's site is listed under also_sites."""
+    def rank(d):
+        return (d["kind"] != "rescue", not d.get("source"), not d.get("active"), not d.get("donate_page"), d["id"])
+    groups = {}
+    for d in db.values():
+        if d.get("site"):
+            groups.setdefault("h:" + urlparse(d["site"]).netloc.lower().removeprefix("www."), []).append(d["id"])
+        if d.get("wikidata"):
+            groups.setdefault("w:" + d["wikidata"], []).append(d["id"])
+    for ids in groups.values():
+        ids = [i for i in dict.fromkeys(ids) if i in db]
+        if len(ids) < 2:
+            continue
+        keep, *rest = sorted((db[i] for i in ids), key=rank)
+        for d in rest:
+            for k in ("founded", "wikidata", "donate_page", "contact_page"):
+                if d.get(k) and not keep.get(k):
+                    keep[k] = d[k]
+            keep["emails"] = list(dict.fromkeys((keep.get("emails") or []) + (d.get("emails") or [])))[:3]
+            if d.get("site") and d["site"] != keep.get("site"):
+                keep["also_sites"] = sorted(set(keep.get("also_sites", [])) | {d["site"]})
+            keep["same_as"] = sorted(set(keep.get("same_as", [])) | {d["id"]})
+            del db[d["id"]]
 
 
 def from_contacts(db):
@@ -191,13 +280,51 @@ def from_wikidata(f, db):
     return n
 
 
+def cf_email(hexstr):
+    """Decode an address shown with Cloudflare's e-mail protection (data-cfemail): visitors see the plain address."""
+    try:
+        b = bytes.fromhex(hexstr)
+        return "".join(chr(c ^ b[0]) for c in b[1:]).lower()
+    except ValueError:
+        return ""
+
+
+def hidden_emails(soup, html_text):
+    """Addresses that a visitor's browser shows but that are written in a hidden form in the page:
+    Cloudflare (data-cfemail) and Joomla (joomla-hidden-mail in Joomla 4+, 'addy' script in Joomla 3)."""
+    import base64
+    import html as htmlmod
+    found = []
+    for el in soup.select("[data-cfemail]"):
+        found.append(cf_email(el.get("data-cfemail", "")))
+    for el in soup.find_all("joomla-hidden-mail"):
+        try:
+            found.append((base64.b64decode(el.get("first", "")).decode() + "@" +
+                          base64.b64decode(el.get("last", "")).decode()).lower())
+        except (ValueError, UnicodeDecodeError):
+            pass
+    for name in set(re.findall(r"var (addy[0-9a-f]+)\s*=", html_text)):
+        parts = re.findall(r"(?:var\s+)?%s\s*=\s*((?:'[^']*'|[^;'])+);" % name, html_text)
+        joined = "".join("".join(re.findall(r"'([^']*)'", p)) for p in parts)
+        found.append(htmlmod.unescape(joined).lower())
+    return [e for e in dict.fromkeys(found) if EMAIL.fullmatch(e)]
+
+
 def find_links(html_text, base):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html_text, "lxml")
     contact = donate = ""
+    best = 0
     emails, phones = [], []
     host = urlparse(base).netloc.removeprefix("www.")
+    here = base.split("#")[0].rstrip("/")
+    emails += hidden_emails(soup, html_text)
     for a in soup.find_all("a", href=True):
+        if "/cdn-cgi/l/email-protection#" in a["href"]:
+            e = cf_email(a["href"].split("#", 1)[1])
+            if EMAIL.fullmatch(e) and e not in emails:
+                emails.append(e)
+            continue
         href = a["href"].strip()
         words = " ".join([a.get_text(" ", strip=True), href, a.get("title", "") or "", a.get("aria-label", "") or ""])
         if href.lower().startswith("mailto:"):
@@ -216,13 +343,38 @@ def find_links(html_text, base):
         same = urlparse(url).netloc.removeprefix("www.").endswith(host)
         if not contact and same and CONTACT.search(words):
             contact = url
-        if not donate and DONATE.search(words) and not re.search(r"donald|london|dondurma", words, re.I):
-            donate = url
+        if url.split("#")[0].rstrip("/") == here or NOT_DONATE.search(words):
+            continue  # the same page with a #part, or a page for time, goods or logging in
+        score = 2 if DONATE_STRONG.search(words) else 1 if (DONATE_WEAK.search(words) or DONATE.search(words)) else 0
+        if score and same:
+            score += 0.5  # the organisation's own page before an outside payment form
+        if score > best:
+            donate, best = url, score
     for m in EMAIL.finditer(soup.get_text(" ")):
         e = m.group(0).lower()
-        if e not in emails and not e.endswith((".png", ".jpg", ".webp")) and len(emails) < 3:
+        if e not in emails and not e.endswith((".png", ".jpg", ".webp")):
             emails.append(e)
+    emails = [e for e in emails if own_mail(e, host)]  # not the addresses of other bodies named on the page
     return contact, donate, emails[:3], phones[:2], soup.get_text(" ")
+
+
+FREE_MAIL = re.compile(r"^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|aol|gmx|web|orange|free|"
+                       r"wanadoo|laposte|sfr|libero|alice|tiscali|virgilio|t-online|freenet|seznam|wp|o2|onet|interia|"
+                       r"naver|daum|hanmail|nate|qq|163|126|sina|proton|protonmail|yandex|mail|ms\d+\.hinet|hinet|"
+                       r"pchome|seed|kimo|bigpond|optusnet|shaw|rogers|comcast|verizon|att|sbcglobal|btinternet|"
+                       r"sky|talktalk|virginmedia|ntlworld|telenet|skynet|ziggo|kpnmail|planet|xs4all|bluewin|"
+                       r"hispeed|chello|tele2|online|abv|yahoo\.co|yahoo\.com)\.", re.I)
+GENERIC_LABEL = {"www", "org", "com", "net", "gov", "edu", "int", "ngo", "mil", "info", "biz", "asso", "mail", "web"}
+
+
+def own_mail(e, host):
+    """The organisation's own mailbox: on its own web domain, or on a common free mail service."""
+    dom = e.split("@", 1)[1].lower()
+    if FREE_MAIL.match(dom):
+        return True
+    words = lambda h: {x for x in h.lower().split(".") if len(x) > 2 and x not in GENERIC_LABEL}  # noqa: E731
+    h = host.lower().removeprefix("www.")
+    return dom == h or dom.endswith("." + h) or h.endswith("." + dom) or bool(words(dom) & words(h))
 
 
 def check(f, d):
@@ -238,10 +390,25 @@ def check(f, d):
         d.update(active=False, active_why=f"網站打不開或需要通過防機器人檢查（{r.status_code}）")
         return
     contact, donate, emails, phones, text = find_links(r.text, r.url)
+    contact = d.get("contact_fixed") or contact  # the right contact page, when the site's first link is a general one
     given = d.get("emails_given") or []
-    if contact and (not emails or not phones or any(g not in emails for g in given)):
+    host = urlparse(r.url).netloc.removeprefix("www.")
+    extra = [contact]
+    if not emails:  # e-mail is often only on the imprint, about or donation page
+        soup_links = re.findall(r'href="([^"#]+)"', r.text)
+        for h in soup_links:
+            u = urljoin(r.url, h)
+            if urlparse(u).netloc.removeprefix("www.").endswith(host) and re.search(
+                    r"impressum|imprint|about|uber-uns|ueber-uns|chi-siamo|qui-sommes|over-ons|quienes|o-nas|關於|关于", u, re.I):
+                extra.append(u)
+                break
+        if donate and urlparse(donate).netloc.removeprefix("www.").endswith(host):
+            extra.append(donate)
+    for page in [u for u in dict.fromkeys(extra) if u]:
+        if emails and phones and all(g in emails for g in given):
+            break
         try:
-            c = f.get(contact, timeout=45, retries=1)
+            c = f.get(page, timeout=30, retries=0)
             if c.status_code == 200:
                 _, donate2, e2, p2, ctext = find_links(c.text, c.url)
                 donate = donate or donate2
@@ -258,7 +425,7 @@ def check(f, d):
             pass
     year_ago = (TODAY - dt.timedelta(days=365)).isoformat()
     if not newest or newest < year_ago:  # no recent full date: a copyright line with this or last year also counts
-        years = [int(y) for y in re.findall(r"(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(20\d\d)", text, re.I)]
+        years = [int(y) for y in re.findall(r"(?:©|&copy;|copyright)[^0-9\n]{0,40}?(?:\d{4}\s*[-–]\s*)?(20\d\d)", text, re.I)]
         if years and max(years) >= TODAY.year - 1:
             newest = max(newest or "", f"{max(years)}-01-01")
             if newest < year_ago:
@@ -290,9 +457,11 @@ def main():
     for k in [k for k, d in db.items() if d.get("wikidata")
               and not about_dogs(" ".join([d.get("name", ""), d.get("about", ""), d.get("site", "")]))]:
         del db[k]  # only organisations that work with dogs
+    merge_duplicates(db)
     for d in db.values():  # counted as running before only because it had dogs today: hide and check its site again
         if d.get("site") and d.get("active_why") == "名冊上今天有這個單位的狗":
             d.update(active=False, active_why="等待重新確認網站", checked="")
+    apply_fixes(db)  # before opening the sites too, so a hand-checked contact page is the one opened
     due_before = (TODAY - dt.timedelta(days=RECHECK_DAYS)).isoformat()
     for d in db.values():
         if d.get("active") is False and "一年內沒有看到更新" in (d.get("active_why") or "") and not d.get("rule2"):
@@ -301,12 +470,22 @@ def main():
     todo.sort(key=lambda d: (d.get("checked") or "", d["kind"] != "rescue", d["id"]))
     done = 0
     for d in todo[:CHECK_PER_DAY]:
+        if time.time() - t0 > TIME_LIMIT:
+            print("directory: time is up; the rest are opened first tomorrow", flush=True)
+            break
         check(f, d)
         done += 1
+    year_ago = (TODAY - dt.timedelta(days=365)).isoformat()
+    own = own_site_dates()
     for d in db.values():
         if not d.get("site"):  # Taiwan's public shelters: no site of their own; the government data is the proof
             ok = bool(d.get("listed_today"))
             d.update(active=ok, active_why="政府開放資料今天有這個收容所的狗" if ok else "今天的政府開放資料裡沒有這個收容所")
+        elif not d.get("active") and own.get(d.get("source"), "") >= year_ago:
+            # its own website lists dogs today, the newest posted within the last year: that is an update on its site
+            d.update(active=True, active_why=f"自己網站上今天有狗，最新一隻刊登於 {own[d['source']]}")
+    apply_fixes(db)
+    merge_duplicates(db)
     rows = sorted(db.values(), key=lambda d: (d["kind"], d.get("cc") or "ZZ", d["name"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:

@@ -2,3 +2,4 @@
 # Only organisations that are still active and were founded at least 5 years ago.
 # kind | country code | name | website | year founded
 welfare | TW | 社團法人台灣防止虐待動物協會（Taiwan SPCA） | https://www.spca.org.tw/ | 2010
+welfare | XX | TailHarbor | https://tailharbor.eu/ | 
