@@ -1,13 +1,12 @@
-# round 5: Japan and Korea, groups and public centres with one page and one photo per dog
-ark_home	https://arkbark.net/en/
-ark_ja	https://arkbark.net/
-ark_dog	https://arkbark.net/en/pets/susuki/
-wannyan	https://wannyan.metro.tokyo.lg.jp/
-gunma	https://www.pref.gunma.jp/04/bo00013.html
-peacewanko	https://peace-wanko.jp/
-sapporo	https://www.city.sapporo.jp/inuneko/syuuyou_doubutsu/
-kara_list	https://ekara.org/adopt/application/en/list
-kara_home	https://www.ekara.org/
-kawa_home	https://www.animals.or.kr/
-seoul_center	https://animal.seoul.go.kr/
-kr_api_doc	https://www.data.go.kr/data/15098931/openapi.do
+# round 6: the dog lists themselves (Japan and Korea)
+ark_list_ja	https://arkbark.net/adopt/dog/
+ark_list_en	https://arkbark.net/en/adopt/dog/
+kara_dog	https://ekara.org/kams/adopt/1343
+kara_p2	https://ekara.org/kams/adopt?page=2&status=입양가능
+kawa_list	https://www.animals.or.kr/center/adopt
+kawa_list_d	https://www.animals.or.kr/center/adopt?option=d
+kawa_dog	https://www.animals.or.kr/center/adopt/71246
+gunma_dog	https://www.pref.gunma.jp/page/780424.html
+satooya	https://wanko-satooya.peace-winds.org/
+tokyo_shuyo	https://shuyojoho.metro.tokyo.lg.jp/generals
+wannyan_center	https://wannyan.metro.tokyo.lg.jp/center-kara/
