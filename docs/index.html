@@ -43,7 +43,7 @@ h1{font:900 clamp(32px,5.4vw,56px)/1.15 var(--serif);margin:0 0 18px;text-wrap:b
 .controls .count{margin-left:auto;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
 .card{display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:8/7;border-radius:14px;overflow:hidden;background:var(--soft)}
+.ph{display:block;position:relative;aspect-ratio:8/7;border-radius:14px;overflow:hidden;background:var(--soft)}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:13px}
 .card .label{margin:14px 0 2px;color:var(--gold);font-size:13px;font-weight:700;line-height:1.4}
@@ -355,7 +355,10 @@ function card(d){
   const where = [d.place, country(d.cc)].filter(Boolean).join(' · ');
   const note = tr(d.note);
   const ref = d.link_kind === 'shelter' && d.ref ? `${t('ref')} ${d.ref}` : '';
-  return `<article class="card"><div class="ph">${img}</div>
+  // the photo opens the dog's own page on the original site; a dog marked adopted has no link (its page may be gone)
+  const open = !done && d.link;
+  const ph = open ? `<a class="ph" href="${esc(d.link)}" target="_blank" rel="noopener">${img}</a>` : `<div class="ph">${img}</div>`;
+  return `<article class="card">${ph}
     <p class="label${done ? ' done' : ''}">${esc(label)}</p>
     <h3 title="${esc(d.name)}">${esc(d.name)}</h3>
     ${basic ? `<p>${esc(basic)}</p>` : ''}
@@ -364,7 +367,7 @@ function card(d){
     ${S.tab === 'help' && note ? `<p class="note">${esc(note)}</p>` : ''}
     ${S.tab === 'help' ? (money(d.need) ? `<p>${esc(money(d.need))}</p>` : '') : (note ? `<p>${esc(note)}</p>` : '')}
     ${ref ? `<p>${esc(ref)}</p>` : ''}
-    <a class="src" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(t('src'))} →</a></article>`;
+    ${open ? `<a class="src" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(t('src'))} →</a>` : ''}</article>`;
 }
 
 async function loadCountry(cc){
@@ -373,9 +376,12 @@ async function loadCountry(cc){
   const rows = [];
   for (const fn of (c ? c.files : [])) rows.push(...await getJSON('data/c/' + fn));
   // dogs marked adopted by the daily run (adopted_on) stay for a while with a label; other non-waiting dogs are hidden
-  return (S.cache[cc] = rows.filter(d => !['reserved','maybe'].includes(d.status) && (d.status !== 'adopted' || d.adopted_on)));
+  return (S.cache[cc] = rows.filter(d => !['reserved','maybe'].includes(d.status) && (d.status !== 'adopted' || d.adopted_on) && seenToday(d)));
 }
-async function loadHelp(){ if (!S.help) S.help = await getJSON('data/help.json'); return S.help; }
+// only dogs the daily run saw today on the original site's current list (a source that failed today is left out);
+// dogs marked adopted stay a while with a label, without a link
+function seenToday(d){ return (d.status === 'adopted' && d.adopted_on) || !S.sum || !S.sum.date || d.checked === S.sum.date; }
+async function loadHelp(){ if (!S.help) S.help = (await getJSON('data/help.json')).filter(seenToday); return S.help; }
 
 function countries(){
   if (S.tab === 'help') {
