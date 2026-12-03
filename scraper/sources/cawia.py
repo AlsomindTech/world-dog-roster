@@ -65,15 +65,33 @@ def _read(f, url, kind):
     return recs, total, no_photo
 
 
+def _read_all(f, url, kind):
+    """The site's list order can shift between page requests, so a dog may show on two pages and another on none.
+    Read the list again (up to 3 times in all) until every dog the site counts has been seen."""
+    recs, total, no_photo = _read(f, url, kind)
+    found = {x["id"]: x for x in recs}
+    passes = 1
+    while total and len(found) < total and passes < 3:
+        more, total2, _ = _read(f, url, kind)
+        passes += 1
+        before = len(found)
+        found.update({x["id"]: x for x in more if x["id"] not in found})
+        total = total2 or total
+        if len(found) == before:
+            break
+    return list(found.values()), total, no_photo, passes
+
+
 def fetch(f):
-    adopt, adopt_total, adopt_np = _read(f, URL, "adopt")
-    help_all, help_total, help_np = _read(f, SPONSOR, "help")
+    adopt, adopt_total, adopt_np, adopt_passes = _read_all(f, URL, "adopt")
+    help_all, help_total, help_np, help_passes = _read_all(f, SPONSOR, "help")
     names = {x["name"] for x in adopt}
     help_ = [x for x in help_all if x["name"] not in names]  # a dog open for adoption stays in the adoption list only
     # the site's own totals, to show that every dog on its lists was read
     EXTRA.update({"adopt": len(adopt), "adopt_site_total": adopt_total, "adopt_no_photo": adopt_np,
                   "sponsor_read": len(help_all), "sponsor_site_total": help_total, "sponsor_no_photo": help_np,
-                  "sponsor_also_for_adoption": len(help_all) - len(help_), "sponsor": len(help_)})
+                  "sponsor_also_for_adoption": len(help_all) - len(help_), "sponsor": len(help_),
+                  "adopt_passes": adopt_passes, "sponsor_passes": help_passes})
     if not adopt:
         raise RuntimeError("no dogs parsed")
     return adopt + help_
