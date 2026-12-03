@@ -2,7 +2,7 @@
 # pages or public registers (2026-12-03). The daily directory run keeps them and adds what it finds on each site.
 # Only organisation mailboxes are listed: none that belong to a named person.
 # kind | cc | name (as on the roster) | website | e-mail | where it was found
-rescue | US | Montgomery County Animal Services | https://www.montgomerycountymd.gov/animalservices/ | AdoptMCASAC@montgomerycountymd.gov | official contact page
+rescue | US | Montgomery County Animal Services | https://www.montgomerycountymd.gov/animal-services-adoption-center/ | AdoptMCASAC@montgomerycountymd.gov | official contact page
 rescue | AL | Balkan Underdogs | https://www.balkanunderdogs.org.uk/ | buwebinquiries@gmail.com | dogsblog listing (older)
 rescue | AT | Pfotenhilfe | https://www.pfotenhilfe.at/ | info@pfotenhilfe.org | tips.at article
 rescue | BA | Srce Za Sapu | https://www.srcezasapu.com/ | info@srcezasapu.com | official contact page

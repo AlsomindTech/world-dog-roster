@@ -196,7 +196,8 @@ def parse_rules(text):
         if not v.startswith("/") and not v.startswith("*"):
             v = "/" + v
         cur["rules"].append((k == "allow", v))
-    mine = [g for g in groups if any(a != "*" and a in UA.lower() for a in g["agents"])]
+    token = UA.split("/", 1)[0].lower()  # this program's name, "world-dog-roster"
+    mine = [g for g in groups if token in g["agents"]]
     pick = mine or [g for g in groups if "*" in g["agents"]]
     return [r for g in pick for r in g["rules"]]
 

@@ -15,7 +15,7 @@ fromcare.org | email | care@animalrights.or.kr | 同上官網（2026-12-03）
 tailharbor.eu | donate_page | https://tailharbor.eu/donate | 官網捐款頁，款項給平台本身（2026-12-03）
 dog.rescueme.org | donate_page | https://www.rescueme.org/help | 官網捐款與志工頁（2026-12-03）
 cuddly.com | donate_page | https://cuddly.com/club | 官網每月捐款頁，款項給合作的救援團體（2026-12-03）
-montgomerycountymd.gov | donate_page | https://www.montgomerycountymd.gov/animalservices/Donate.html | 郡政府動物服務處捐款頁（2026-12-03）
+montgomerycountymd.gov | donate_page | https://www.montgomerycountymd.gov/animal-services-adoption-center/get-involved-animal-services/donations | 郡政府動物服務處捐款頁（2026-12-03；舊網址 animalservices/Donate.html 會轉到這裡）
 bestfriends.org | donate_page | https://bestfriends.org/donate | 官網捐款頁（2026-12-03；程式原本抓到的是首頁加 # 的連結）
 2saveme.org | donate_page | https://2saveme.org/stott-oss/ | 官網「Støtt oss」頁（2026-12-03；官網也放了 PayPal 與 Vipps 捐款按鈕）
 2saveme.org | email | 2savemeorg@gmail.com | 官網首頁（2026-12-03）
@@ -25,4 +25,5 @@ networkforanimals.org | cc | GB | 國際組織，總部在英國，也在美國�
 cuddly.com | email | support@cuddly.com | 官網聯絡頁（2026-12-03）
 tailharbor.eu | email | support@tailharbor.eu | 官網聯絡頁「一般問題與支援」（2026-12-03）
 greatergood.org | email | staff@greatergood.org | 官網隱私權頁上的聯絡信箱（2026-12-03）
-montgomerycountymd.gov | contact_page | https://www.montgomerycountymd.gov/animalservices/about/ContactUs.html | 動物服務處自己的聯絡頁（首頁第一個聯絡連結是郡政府總機頁）
+montgomerycountymd.gov | contact_page | https://www.montgomerycountymd.gov/animal-services-adoption-center/about-mcasac/contact-us | 動物服務處自己的聯絡頁（2026-12-03；網站已搬到 animal-services-adoption-center）
+montgomerycountymd.gov | email | adoptmcasac@montgomerycountymd.gov | 動物服務處聯絡頁「Adoption Department」（2026-12-03）

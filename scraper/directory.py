@@ -33,6 +33,7 @@ OUT = os.path.join(SITE, "data", "directory.json")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK_PER_DAY = int(os.environ.get("DIRECTORY_CHECKS", "600"))  # all of them: "active" is decided every day
 RECHECK_DAYS = 0  # every site not yet opened today
+CHECK_VERSION = 2  # raise when the way a site is read changes: every site is then opened again the same day
 TIME_LIMIT = 32 * 60  # seconds; the step stops at 40 minutes and the file must still be written
 MIN_YEARS = 5
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
@@ -63,7 +64,9 @@ DONATE_STRONG = re.compile(r"donat|spende|spenden|faire[- ]un[- ]don|\bdons?\b|d
                            r"darowizn|wpłać|darovat|donacij|bağış|пожертв|δωρε|捐款|捐助|捐贈|捐献|捐獻|寄付|募金|후원하기|"
                            r"정기후원|일시후원|기부|gift aid|make a gift|give now|give monthly", re.I)
 DONATE_WEAK = re.compile(r"support[- ]us|support our|støtt|stott|bidra|unterstütz|soutenir|sostieni|apoya|wesprzyj|"
-                         r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us", re.I)
+                         r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us|contribut", re.I)
+DONATE_SIDE = re.compile(r"stock|legacy|bequest|planned[- ]giv|in your will|tribute|memorial|in[- ]memory|catalog|"
+                         r"vehicle|car[- ]donation|crypto|matching|corporate|workplace|employer|wish ?list|amazon", re.I)
 NOT_DONATE = re.compile(r"dons?[- ]de[- ]temps|zeitspende|volunteer|bénévol|vrijwillig|ehrenamt|voluntar|"
                         r"dons?[- ]mat[ée]riels?|sachspende|login|log-in|sign[- ]in|로그인|회원가입|member|donald|london|"
                         r"dondurma|donor[- ]wall|shop|store", re.I)
@@ -86,7 +89,7 @@ def about_dogs(text):
 
 
 SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly")
-SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animalservices/"}  # the dogs come from a data portal
+SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/"}  # the dogs come from a data portal
 
 
 def slug(url):
@@ -100,7 +103,7 @@ def load():
         return {}
 
 
-def add(db, entry):
+def add(db, entry, moved=False):
     """Add a new organisation or refresh the facts that came with it; checks already done are kept."""
     old = db.get(entry["id"])
     if old:
@@ -108,6 +111,8 @@ def add(db, entry):
                   "source"):
             if entry.get(k) and not old.get(k):
                 old[k] = entry[k]
+        if moved and entry.get("site") and entry["site"] != old.get("site"):  # the group moved its website
+            old.update(site=entry["site"], checked="")
         old["listed_today"] = entry.get("listed_today", False)
         return
     entry.setdefault("first", TODAY.isoformat())
@@ -126,7 +131,8 @@ def from_roster(db):
         if s["id"] in SINGLE_ORG and s.get("ok") and s.get("url"):
             site = SITE_OF.get(s["id"]) or "{0.scheme}://{0.netloc}/".format(urlparse(s["url"]))
             add(db, {"id": "rescue-" + slug(site), "kind": "rescue", "name": re.sub(r"（.*?）", "", s["name"]).strip(),
-                     "cc": (s.get("countries") or [""])[0], "site": site, "listed_today": True, "source": s["id"]})
+                     "cc": (s.get("countries") or [""])[0], "site": site, "listed_today": True, "source": s["id"]},
+                moved=True)
     # Taiwan's public shelters: name, phone and address come with the government open data
     seen = set()
     for path in glob.glob(os.path.join(SITE, "data", "c", "TW-*.json")):
@@ -348,6 +354,9 @@ def find_links(html_text, base):
         score = 2 if DONATE_STRONG.search(words) else 1 if (DONATE_WEAK.search(words) or DONATE.search(words)) else 0
         if score and same:
             score += 0.5  # the organisation's own page before an outside payment form
+        if score and DONATE_SIDE.search(words):
+            score -= 1.5  # a side way of giving (shares, wills, gift catalogue...) only if there is nothing else
+        url = url.split("#")[0]
         if score > best:
             donate, best = url, score
     for m in EMAIL.finditer(soup.get_text(" ")):
@@ -379,7 +388,7 @@ def own_mail(e, host):
 
 def check(f, d):
     """Open the organisation's own site: still active? contact and donation pages?"""
-    d["checked"] = TODAY.isoformat()
+    d["checked"], d["check_version"] = TODAY.isoformat(), CHECK_VERSION
     try:
         r = f.get(d["site"], timeout=45, retries=1)
     except Exception as e:
@@ -466,7 +475,8 @@ def main():
     for d in db.values():
         if d.get("active") is False and "一年內沒有看到更新" in (d.get("active_why") or "") and not d.get("rule2"):
             d["checked"], d["rule2"] = "", True  # check again with the copyright-year rule
-    todo = [d for d in db.values() if d.get("site") and (d.get("checked") or "") < due_before]
+    todo = [d for d in db.values() if d.get("site") and ((d.get("checked") or "") < due_before
+                                                         or d.get("check_version") != CHECK_VERSION)]
     todo.sort(key=lambda d: (d.get("checked") or "", d["kind"] != "rescue", d["id"]))
     done = 0
     for d in todo[:CHECK_PER_DAY]:
