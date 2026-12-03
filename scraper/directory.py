@@ -35,7 +35,7 @@ OUT = os.path.join(SITE, "data", "directory.json")
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK_PER_DAY = int(os.environ.get("DIRECTORY_CHECKS", "600"))  # all of them: "active" is decided every day
 RECHECK_DAYS = 0  # every site not yet opened today
-CHECK_VERSION = 3  # raise when the way a site is read changes: every site is then opened again the same day
+CHECK_VERSION = 4  # raise when the way a site is read changes: every site is then opened again the same day
 TIME_LIMIT = 25 * 60  # seconds for opening sites; the step stops at 40 minutes and the file must still be written
 GRACE = 180  # seconds to let the sites already being opened finish
 WORKERS = 8  # sites opened side by side; each organisation's own pages are still opened one after another
@@ -73,8 +73,10 @@ DONATE_WEAK = re.compile(r"support[- ]us|support our|støtt|stott|bidra|unterst�
                          r"στηρίξ|贊助|赞助|助養|助养|후원|give|help us|contribut|steun|podpor|támogat|підтрим|"
                          r"soutenez|aiutaci|gåva|\bgave\b", re.I)
 DONATE_SIDE = re.compile(r"stock|legacy|bequest|planned[- ]giv|in your will|tribute|memorial|in[- ]memory|catalog|"
-                         r"vehicle|car[- ]donation|crypto|matching|corporate|workplace|employer|wish ?list|amazon", re.I)
+                         r"vehicle|car[- ]donation|crypto|matching|corporate|workplace|employer|wish ?list|amazon|"
+                         r"\bdaf\b|donor[- ]advised", re.I)
 NOT_DONATE = re.compile(r"dons?[- ]de[- ]temps|zeitspende|volunteer|bénévol|vrijwillig|ehrenamt|voluntar|"
+                        r"查詢|紀錄|记录|receipt|easyfundraising|"
                         r"dons?[- ]mat[ée]riels?|sachspende|login|log-in|sign[- ]in|로그인|회원가입|member|donald|london|"
                         r"dondurma|donor[- ]wall|shop|store", re.I)
 DONATE = re.compile(r"donat|donate|give|spende|spenden|faire[- ]un[- ]don|\bdon\b|dona|donar|donazione|wesprzyj|wpłać|"
@@ -95,8 +97,10 @@ def about_dogs(text):
     return bool(DOGS.search(text)) and not (NOT_DOGS.search(text) and not re.search(r"dog|hund|chien|perro|犬|狗", text, re.I))
 
 
-SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly")
-SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/"}  # the dogs come from a data portal
+SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly",
+              "gunma", "ark", "kara")
+SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
+           "gunma": "https://www.pref.gunma.jp/soshiki/86/"}  # the dogs come from a data portal
 
 
 def slug(url):

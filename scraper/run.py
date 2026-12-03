@@ -39,7 +39,7 @@ STATE_VERSION = 2  # raise when record ids change; the next run then starts fres
 # Taiwan Adoption Map (meetpets) and TailHarbor are no longer read: the first site is no longer maintained, and
 # TailHarbor is an index of other sites, so its dog pages are not the dogs' own pages on the original site.
 SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
-           "soidog", "battersea", "cuddly", "orgs"]
+           "soidog", "battersea", "cuddly", "gunma", "ark", "kara", "orgs"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date

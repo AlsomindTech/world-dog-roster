@@ -40,3 +40,10 @@ gostomelshelter.com | donate_page | https://www.gostomelshelter.com/фінанс
 zvieraciazyl.sk | donate_page | https://zvieraciazyl.sk/podporte-nas | 官網「Podporte nás」頁（2026-12-03）
 tsk.cz | donate_page | https://www.tsk.cz/provozovny/psi-utulek-karvina-informace/ | 收容所頁面上寫著捐款帳號（2026-12-03）
 bekesiallatvedok.hu | donate_page | http://www.bekesiallatvedok.hu/ | 官網每一頁上方寫著捐款帳號（2026-12-03）
+thara.eoffering.org.tw | donate_page | https://thara.eoffering.org.tw/contents/project | 官網「我要捐款」頁（2026-12-03；程式抓到的是查詢捐款紀錄頁）
+dovelewis.org | donate_page | https://host.nxt.blackbaud.com/donor-form/?svcid=tcs&formId=305b1275-b3c7-4bc6-bef6-f34b8ea8a1f3&envid=p-jDSP0GC0OEOpZwVTSDAVJg&zone=usa | 官網上方「Donate」按鈕連到的捐款表單（2026-12-03）
+austinhumanesociety.org | donate_page | https://secure2.convio.net/ahumso/site/Donation2?df_id=4080&mfc_pref=T&4080.donation=form1 | 官網上方「Donate」按鈕連到的捐款表單（2026-12-03；程式抓到的是物資願望清單）
+spca.bc.ca | donate_page | https://spca.bc.ca/donate/ | 官網「Donate」頁（2026-12-03；程式抓到的是其他捐款方式頁）
+ottawahumane.ca | donate_page | https://www.ottawahumane.ca/donate-fundraise/give-now/ | 官網「Give Now」頁（2026-12-03；另一個捐款平台不讓程式打開）
+spca.com | donate_page | https://www.spca.com/donnez/ | 官網選單「Faire un don」頁（2026-12-03）
+greatergood.org | donate_page | https://greatergood.org/give-good-help-where-its-most-needed | 官網的一般捐款頁「Help Where It's Most Needed」（2026-12-03；首頁按鈕連到的是節日禮物目錄）
