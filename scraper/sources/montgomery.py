@@ -2,7 +2,7 @@
 import datetime as dt
 
 NAME = "Montgomery County, MD 政府公開資料 Adoptable Pets"
-URL = "https://www.montgomerycountymd.gov/animalservices/"  # the shelter; dogs come from the open data below
+URL = "https://www.montgomerycountymd.gov/animal-services-adoption-center/"  # the shelter; dogs come from the open data below
 DATA_URL = "https://data.montgomerycountymd.gov/d/e54u-qx42"
 API = "https://data.montgomerycountymd.gov/resource/e54u-qx42.json?$limit=5000"
 SEX = {"N": "公（已結紮）", "S": "母（已結紮）", "M": "公", "F": "母"}
