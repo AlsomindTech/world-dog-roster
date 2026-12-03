@@ -43,22 +43,25 @@ TOTAL = re.compile(r"全部符合項目\s*[:：]\s*(\d+)")
 
 def _read(f, url, kind):
     """All pages of one list. Returns (dogs, total the site says it has, dog cards without a photo)."""
-    recs, seen, total, no_photo = [], set(), None, 0
+    recs, seen, total, no_photo, pages = [], set(), None, 0, []
     for page in range(1, 60):
         r = f.get(url if page == 1 else f"{url}&page={page}", timeout=60)
         r.raise_for_status()
-        if total is None:
-            m = TOTAL.search(r.text)
-            total = int(m.group(1)) if m else None
         soup = BeautifulSoup(r.text, "lxml")
-        no_photo += sum(1 for c in soup.select("div.teaser-item")
-                        if c.select_one("a[href*='/dog/']") and not c.select_one("img[src*='/media/zoo/']"))
-        got = [x for x in parse(r.text, r.url, kind) if x["id"] not in seen]
+        if total is None:
+            m = TOTAL.search(soup.get_text(" "))
+            total = int(m.group(1)) if m else None
+        cards = [c for c in soup.select("div.teaser-item") if c.select_one("a[href*='/dog/']")]
+        no_photo += sum(1 for c in cards if not c.select_one("img[src*='/media/zoo/']"))
+        parsed = parse(r.text, r.url, kind)
+        got = [x for x in parsed if x["id"] not in seen]
+        pages.append([page, len(cards), len(parsed), len(got)])  # page, dog cards, read, new
         if not got:
             break
         for x in got:
             seen.add(x["id"])
             recs.append(x)
+    EXTRA[f"{kind}_pages"] = pages
     return recs, total, no_photo
 
 
