@@ -52,7 +52,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - 每天的資料存在 `state` 分支，網頁從那份資料產生
 - 網頁上的「資料來源」頁面（`#sources`）每天跟著更新：上半部是這份說明的前兩段，下半部是當天實際讀到的來源與數量
 - 翻譯：品種名稱用人工對照表（`scraper/translate.py` 的 `BREEDS`），其他文字用 quickmt 開源翻譯模型（CC BY 4.0，在 GitHub 的機器上執行，不使用 AI 服務）。翻過的文字存在 `data/i18n/cache4.json`，之後只翻新出現的文字
-- 聯絡與捐款名單（`scraper/directory.py`，輸出 `data/directory.json`）：流浪狗單位來自名冊上今天有狗的組織與 `scraper/orgs.txt`；動保組織來自 Wikidata（動物福利、動物權利、動物收容或救援類的組織，有官方網站、成立 5 年以上、沒有結束日期，而且名稱或說明和狗有關；只做野生動物、馬、貓、農場動物的不收）與 `scraper/directory_seed.txt`。每天打開最多 80 個網站，網站上有一年內的日期或今年、去年的版權年份才算還在運作，並記下網站上公開的聯絡頁、捐款頁、Email、電話；每個網站 30 天重新確認一次
+- 聯絡與捐款名單（`scraper/directory.py`，輸出 `data/directory.json`）：流浪狗單位來自名冊上今天有狗的組織、`scraper/orgs.txt`，以及 `scraper/directory_contacts.txt`（名冊上有狗的救援團體，Email 是從各團體自己的網頁或公開登記資料逐一查到的，每筆都寫了出處；只收組織信箱，不收個人信箱）；動保組織來自 Wikidata（動物福利、動物權利、動物收容或救援類的組織，有官方網站、成立 5 年以上、沒有結束日期，而且名稱或說明和狗有關；只做野生動物、馬、貓、農場動物的不收）與 `scraper/directory_seed.txt`。每天打開最多 80 個網站，網站上有一年內的日期或今年、去年的版權年份才算還在運作，並記下網站上公開的聯絡頁、捐款頁、Email、電話；每個網站 30 天重新確認一次
 - 離開名單的狗記錄在 `data/events/`，不顯示在網頁上。種類：`adopted`（之前在名單上、原網站明確寫出已被認養）、`left`（只是消失）、`reserved`（已預訂）、`hidden`（第一次讀到就已被認養）
 - 算「明確寫出已被認養」的情況：原網站資料的認養狀態（農業部、TailHarbor）、刊登標題寫已送出或找到家了（台灣認養地圖）、標題寫里親決定（ジモティー，消失的貼文每天最多打開 100 篇確認）、金汪汪「找到幸福的家」頁列出同名的狗是這個月或上個月已送養
 
