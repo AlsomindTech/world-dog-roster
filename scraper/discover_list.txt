@@ -1,17 +1,15 @@
-# round 10: the dog lists found on the round 9 home pages
-de_dresden_list	https://www.dresden.de/de/rathaus/aemter-und-einrichtungen/unternehmen/111/Unsere-Tiere.php
-de_bremen_list	https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/1.html?cHash=1a540fb478897f8fdfe67bf9980317db
-de_hannover_list	https://tierheim-hannover.de/tiervermittlung/hunde/
-de_leipzig_list	https://www.tierheim-leipzig.de/vermittlung.php
-de_nuernberg_list	https://tierheim-nuernberg.de/tierheim/vermittlung/
-de_essen_list	https://www.tierheim-essen.de/tiervermittlung-hunde.html
-at_austria_list	https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/
-se_hundstallet_list	https://hundstallet.se/hundar/
-no_dyrebeskyttelsen_list	https://www.dyrebeskyttelsen.no/adopsjon
-dk_dyrenes_list	https://www.dyrenesbeskyttelse.dk/adopter-et-dyr
-hu_noe_list	https://www.noeallatotthon.hu/allataink/kereses/gazdikereso/kutya
-nl_utrecht_list	https://www.dierenasielutrecht.nl/honden/
-be_adopteereendier_list	https://www.adopteereendier.be/honden
-be_sanscollier_list	https://www.sanscollier.be/chiens-a-adopter/
-es_bcn_list	https://ajuntament.barcelona.cat/benestaranimal/es/cercador-danimals-en-adopcio
-es_malaga_list	https://www.protectoramalaga.com/perros-en-adopcion/1/
+# round 11: dog filters, next pages and one dog page for the round 10 lists
+dk_dogs	https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B1140%5D=1140
+dk_dogs_p1	https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B1140%5D=1140&page=1
+bremen_t0	https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/0.html?cHash=48bc417f50ecd37e077215dcc36fea22
+bremen_t2	https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/2.html?cHash=b65432e7ce927d683bfdf4e5ddf61961
+bremen_t22	https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/22.html?cHash=f1b874076f567e3633ba4e25431769e5
+adopteer_p2	https://www.adopteereendier.be/honden?page=2
+hundstallet_img	https://hundstallet.se/wp-content/uploads/2026/10/Armani-4-1.jpg
+utrecht_dog	https://www.dierenasielutrecht.nl/honden/16241
+dresden_hunde	https://www.dresden.de/de/rathaus/aemter-und-einrichtungen/unternehmen/111/01/hunde.php
+austria_dogs	https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/?animalGroup=Hund&animalFrom=0&animalTo=25
+hannover_md	https://tierheim-hannover.de/tiervermittlung/hunde/?format=markdown
+malaga_p2	https://www.protectoramalaga.com/perros-en-adopcion/2/
+malaga_dog	https://www.protectoramalaga.com/perro-en-adopcion/toni/9108/1//
+sanscollier_dog	https://www.sanscollier.be/chien/max/
