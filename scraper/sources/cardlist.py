@@ -21,7 +21,7 @@ DOG = re.compile(r"\b(hund|hündin|rüde|chien|chienne|perro|perra|cane|cagna|pi
                  r"cachorro|cucciolo|szczeni)\w*|犬|개|강아지", re.I)
 AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|歳|才|살|세)\b"
                  r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|か月|ヶ月|개월)", re.I)
-BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e)?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
+BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e|\(e\))?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
                   r"[\s:]*(?:am|le|el|il|w|in)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
 SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depuis|w schronisku od|przyjęt\w* dnia|desde|"
                    r"in canile dal|dal|in het asiel sinds|sinds|in shelter since|since)\s*:?\s*"
@@ -29,13 +29,32 @@ SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depu
 DATE_ONLY = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$")
 BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)\s*[:：]?\s*(.*)$", re.I)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
-                  r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|adopted|reserved)\b|"
+                  r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
                   r"譲渡決定|里親決定|譲渡済|입양\s*완료", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
                        r"read more|learn more|view|profil|profile|zum tier|race|rasse|rasa|raza|razza|sexe|geschlecht|"
                        r"płeć|sexo|sesso)\b", re.I)
+
+
+PLACEHOLDER = re.compile(r"placeholder|spacer|blank\.|transparent|no[-_]?image|noimage|default[-_]?(dog|animal|image)", re.I)
+BG = re.compile(r"background(?:-image)?\s*:[^;\"']*url\(\s*['\"]?([^'\")]+)", re.I)
+NAME_PREFIX = re.compile(r"^(naam|name|nom|nombre|nome|imię|imie|名前|이름)\s*[:：]\s*", re.I)
+
+
+def photo_of(c, base):
+    """The card's picture: an <img>, or a picture set as the background of the card or a block in it."""
+    img = c.get("img") or ""
+    if img and not PLACEHOLDER.search(img):
+        return img.replace(" ", "%20")
+    node = c.get("node")
+    if node is not None:
+        for el in [node] + node.find_all(style=True) + [p for p in node.parents][:2]:
+            m = BG.search(el.get("style") or "") if hasattr(el, "get") else None
+            if m and not PLACEHOLDER.search(m.group(1)):
+                return urljoin(base, m.group(1).strip()).replace(" ", "%20")
+    return "" if PLACEHOLDER.search(img) else img
 
 
 def iso(d):
@@ -105,10 +124,13 @@ def facts(text, strings=(), date_is_since=False):
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False):
+            date_is_since=False, photo_from=None):
     """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
     name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26"."""
     out = []
+    tag = re.search(r"<base[^>]+href=[\"']([^\"']+)[\"']", html_text[:20000], re.I)
+    if tag:  # the page says which address its relative links start from
+        base = urljoin(base, tag.group(1))
     for c in cards(html_text, base, href_re).values():
         text = c.get("text") or ""
         if keep is not None and not keep(c):
@@ -119,7 +141,7 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
             continue
         if GONE.search(text):
             continue  # the shelter's own card says reserved or adopted: not offered any more
-        name = pick_name(c)
+        name = NAME_PREFIX.sub("", pick_name(c))
         ref = ""
         if name_fix is not None:
             name, ref = name_fix(name)
@@ -129,7 +151,7 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
             key = hashlib.md5(urlparse(c["link"]).path.encode()).hexdigest()[:12]
         rec = {"id": f"{idp}-{key}", "cc": cc, "name": name[:60], "breed": f.get("breed", ""),
                "sex": f["sex"], "age": f.get("age", ""), "place": place, "org": org, "status": "listed",
-               "photo": c.get("img") or "", "link": c["link"], "note": text[:100], "since": f.get("since", "")}
+               "photo": photo_of(c, base) or (photo_from(c) if photo_from else ""), "link": c["link"], "note": text[:100], "since": f.get("since", "")}
         if ref:
             rec["ref"] = ref
         out.append(rec)
@@ -137,8 +159,8 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
 
 
 def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw):
-    """Read the first list page and, if page_url is given ({n} = page number, {o} = (n-1)*step for lists that count
-    rows), the next pages until one adds nothing new."""
+    """Read the first list page and, if page_url is given ({n} = page number, {m} = n-1 for lists counted from 0,
+    {o} = (n-1)*step and {e} = n*step for lists that count rows), the next pages until one adds nothing new."""
     seen, recs, n = set(), [], 1
     url = first_url
     while url and n <= max_pages:
@@ -153,7 +175,7 @@ def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw)
             seen.add(x["link"])
             recs.append(x)
         n += 1
-        url = page_url.format(n=n, o=(n - 1) * step) if page_url else None
+        url = page_url.format(n=n, m=n - 1, o=(n - 1) * step, e=n * step) if page_url else None
     return recs, n - 1
 
 
