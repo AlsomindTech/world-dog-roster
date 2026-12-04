@@ -354,9 +354,20 @@ def main():
             json.dump(list(recs.values()), fh, ensure_ascii=False, separators=(",", ":"))
     game = write_game(list(current.values()) + help_list, list(tier2.values()), list(tier3.values()), src_report, spot)
 
+    # the last run that read every source: the page hides the list when this is too old, and the back-up schedule
+    # times of the daily job run only when it is not from today (a run of a few sources does not count)
+    now_utc = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    full = {"full_run": TODAY, "full_run_at": now_utc}
+    if ONLY:
+        try:
+            old_sum = json.load(open(os.path.join(DOCS, "summary.json"), encoding="utf-8"))
+            full = {k: old_sum[k] for k in ("full_run", "full_run_at") if k in old_sum}
+        except (OSError, ValueError):
+            full = {}
     summary = {
-        "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "updated": now_utc,
         "date": TODAY,
+        **full,
         "total": sum(1 for r in current.values() if r.get("status") != "adopted"),  # still waiting
         "adopted_shown": sum(1 for r in current.values() if r.get("status") == "adopted"),
         "help_total": len(help_list),
