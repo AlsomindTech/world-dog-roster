@@ -59,6 +59,9 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | Dierenasiel Utrecht | 荷蘭烏特勒支 | 認養區 | 公開列表頁 |
 | Hundstallet | 瑞典斯德哥爾摩 | 認養區 | 公開列表頁 |
 | Dyrenes Beskyttelse | 丹麥 | 認養區 | 公開列表頁 |
+| ちばわん | 日本千葉、東京 | 認養區 | 公開列表頁 |
+| 경기도 동물보호복지 플랫폼（京畿道政府的認養網站，只取「可申請」的狗） | 韓國京畿道 | 認養區 | 公開列表頁 |
+| Rex Kutyaotthon Alapítvány | 匈牙利布達佩斯 | 認養區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
@@ -78,7 +81,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行
 - 每天的資料存在 `state` 分支，網頁從那份資料產生
 - 網頁上的「資料來源」頁面（`#sources`）每天跟著更新：上半部是這份說明的前兩段，下半部是當天實際讀到的來源與數量
-- 翻譯：品種名稱用人工對照表（`scraper/translate.py` 的 `BREEDS`），其他文字用 quickmt 開源翻譯模型（CC BY 4.0，在 GitHub 的機器上執行，不使用 AI 服務）。原文是德、法、波、西、義、韓、葡、捷文的，先判斷語言，翻成英文，再翻成網頁的其他語言；荷蘭文目前沒有免費的翻譯模型，保留原文。翻過的文字存在 `data/i18n/cache4.json`，之後只翻新出現的文字
+- 翻譯：品種名稱用人工對照表（`scraper/translate.py` 的 `BREEDS`），其他文字用 quickmt 開源翻譯模型（CC BY 4.0，在 GitHub 的機器上執行，不使用 AI 服務）。原文是德、法、波、西、義、韓、葡、捷、瑞典、丹麥、匈牙利文的，先判斷語言，翻成英文，再翻成網頁的其他語言；荷蘭文目前沒有免費的翻譯模型，保留原文。翻過的文字存在 `data/i18n/cache4.json`，之後只翻新出現的文字
 - 聯絡與捐款名單（`scraper/directory.py`，輸出 `data/directory.json`）：流浪狗單位來自名冊上今天有狗的組織、`scraper/orgs.txt`，以及 `scraper/directory_contacts.txt`（人工查到的救援團體網站與 Email，每筆都寫了出處；只收組織信箱，不收個人信箱。要等程式打開這個團體自己的網站、確認一年內有更新、而且網站上看得到這個 Email，才會顯示）；動保組織來自 Wikidata（動物福利、動物權利、動物收容或救援類的組織，有官方網站、成立 5 年以上、沒有結束日期，而且名稱或說明和狗有關；只做野生動物、馬、貓、農場動物的不收）與 `scraper/directory_seed.txt`。每天把每一個組織的網站都打開一次，所以「是否活躍」（`active`）每天都是當天的結果：網站上有一年內的日期或今年、去年的版權年份才算還在運作；名冊上的狗是從這個組織自己網站讀來的，而且今天讀到的狗裡最新一隻是一年內刊登的，也算還在運作（寫在 `active_why`）。網站打不開、或網站拒絕這支程式，當天就算不活躍。同時記下網站上公開的聯絡頁、捐款頁、Email、電話（Email 只收這個組織自己網域的信箱，或常見免費信箱；網頁上提到的其他單位的信箱不收；網站用 Cloudflare 或 Joomla 隱藏的信箱會還原）
   - 每一筆都有 `checked`（最後打開網站的日期）；名冊上有狗的組織另有 `source`，就是 `data/summary.json` 裡來源的 `id`，兩個檔案用它對起來
   - 同一個網站、或同一個 Wikidata 項目，只留一筆（優先留名冊上有狗的那筆）；被併掉的寫在 `same_as`，另一個網站寫在 `also_sites`

@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-tierheim_bremen,tierschutz_austria,adopteereendier,sanscollier,utrecht,hundstallet,dyrenes,malaga
-# test 25: first run of eight shelters in Belgium, the Netherlands, Sweden, Denmark, Austria, Germany and Spain
+napaluchu,anaa,tierheim_bremen,utrecht,chibawan,gyeonggi,rex
+# test 26: photo fixes (Warsaw file type, Madrid gone dogs, Bremen original photos, Utrecht bracket names) and three new sources in Japan, Korea and Hungary
