@@ -2,7 +2,14 @@ name: daily-update
 
 on:
   schedule:
-    - cron: "17 20 * * *"   # every day 04:17 Taipei time
+    # GitHub can start a scheduled run hours late or not at all when it is busy (seen here: 5 and 13 hours late,
+    # and no run for 2 December 2026). So there are back-up times; a back-up run stops at once when every source
+    # was already read today (Taipei date), see the step "Run only when today's update has not been done".
+    - cron: "17 20 * * *"   # 04:17 Taipei: the daily update
+    - cron: "47 0 * * *"    # 08:47 Taipei: back-up
+    - cron: "17 5 * * *"    # 13:17 Taipei: back-up
+    - cron: "47 10 * * *"   # 18:47 Taipei: back-up
+    - cron: "17 15 * * *"   # 23:17 Taipei: back-up
   workflow_dispatch:
     inputs:
       only:
@@ -50,7 +57,21 @@ jobs:
             echo "no state branch yet (first run)"
           fi
 
+      - name: Run only when today's update has not been done
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          go=1
+          if [ "$EVENT" = "schedule" ]; then
+            today=$(TZ=Asia/Taipei date +%F)
+            last=$(python3 -c "import json; print(json.load(open('site/data/summary.json')).get('full_run', ''))" 2>/dev/null || true)
+            if [ "$last" = "$today" ]; then go=0; echo "every source was already read today ($today); nothing to do"; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
       - name: Fetch all sources and compare
+        if: steps.gate.outputs.go == '1'
         env:
           ONLY_INPUT: ${{ github.event.inputs.only }}
           EVENT: ${{ github.event_name }}
@@ -62,6 +83,7 @@ jobs:
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
       - name: Grow the contact and donation list of organisations
+        if: steps.gate.outputs.go == '1'
         continue-on-error: true
         timeout-minutes: 40
         env:
@@ -69,6 +91,7 @@ jobs:
         run: python scraper/directory.py
 
       - name: Get the translation models saved by earlier runs
+        if: steps.gate.outputs.go == '1'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/quickmt-models
@@ -76,6 +99,7 @@ jobs:
           restore-keys: quickmt-models-
 
       - name: Translate new text (free open-source models, no AI service)
+        if: steps.gate.outputs.go == '1'
         id: tr
         continue-on-error: true
         timeout-minutes: 45
@@ -89,19 +113,21 @@ jobs:
           exit $status
 
       - name: Keep newly downloaded models for the next runs
-        if: steps.tr.outputs.new == '1'
+        if: steps.gate.outputs.go == '1' && steps.tr.outputs.new == '1'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/quickmt-models
           key: quickmt-models-${{ github.run_id }}
 
       - name: Add the page
+        if: steps.gate.outputs.go == '1'
         run: |
           cp docs/index.html site/index.html
           cp README.md site/README.md  # shown on the sources page
           touch site/.nojekyll
 
       - name: Save today's data to the state branch
+        if: steps.gate.outputs.go == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -116,10 +142,12 @@ jobs:
           rm -rf .git
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.go == '1'
         with:
           path: site
 
       - id: deploy
+        if: steps.gate.outputs.go == '1'
         uses: actions/deploy-pages@v4
 
       - name: Keep the daily schedule switched on
