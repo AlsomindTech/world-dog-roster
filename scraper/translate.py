@@ -27,7 +27,7 @@ UA = {"User-Agent": "world-dog-roster/1.0 (+https://github.com/AlsomindTech/worl
 
 LANGS = ["zh-TW", "en", "ja", "de", "fr", "pl", "es", "it"]  # page languages
 CODE = {"zh-TW": "zh", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it",
-        "ko": "ko", "nl": "nl", "pt": "pt", "cs": "cs", "sv": "sv", "da": "da"}  # from "ko" on: source languages only
+        "ko": "ko", "nl": "nl", "pt": "pt", "cs": "cs", "sv": "sv", "da": "da", "hu": "hu"}  # from "ko" on: source languages only
 
 # Short fixed values and the program's own phrases: written by hand, not machine translated.
 FIXED = {
@@ -256,11 +256,12 @@ STOP = {  # common short words; the language with the most of them wins (latin l
     "cs": "a je se na v ve s z do pes fena let velmi to jeho její ale pro",
     "sv": "och är en ett inte med för hon han hund hane tik år mycket på att som har till av det den",
     "da": "og er en et ikke med for hun han hund hanhund tæve år meget på at som har til af det den",
+    "hu": "és a az egy nem van kutya kan szuka nagyon is de már még ő hogy meg nagy kicsi éves",
     "en": "the and is a an not with for he she dog years very of to in on his her but also",
 }
 STOP = {k: set(v.split()) for k, v in STOP.items()}
 MARKS = {"de": "äöüß", "fr": "çéèêëàâîïôûù", "pl": "ąćęłńśźż", "es": "ñ¿¡áíóú", "it": "àèìòù", "pt": "ãõçâêô",
-         "cs": "ěščřžýůťď", "sv": "åäö", "da": "æøå"}
+         "cs": "ěščřžýůťď", "sv": "åäö", "da": "æøå", "hu": "őű"}
 
 
 def detect(s):

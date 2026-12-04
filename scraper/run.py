@@ -22,6 +22,7 @@ import random
 import re
 import sys
 import time
+from urllib.parse import urlparse
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,7 +43,8 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "soidog", "battersea", "cuddly", "gunma", "ark", "kara", "peacewanko",
            "tierheim_muenchen", "tierheim_hamburg", "veeweyde", "spa_lyon", "bardot",
            "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "tierheim_bremen", "tierschutz_austria",
-           "adopteereendier", "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "orgs"]
+           "adopteereendier", "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "chibawan", "gyeonggi", "rex",
+           "orgs"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -408,6 +410,12 @@ def is_picture(g):
     return head.startswith(PICTURE_START) or (head[:4] == b"RIFF" and head[8:12] == b"WEBP") or head[4:8] == b"ftyp"
 
 
+def went_to_front_page(link, final):
+    """True when a dog's own address led to the site's front page: the site took the dog's page away."""
+    a, b = urlparse(link).path.rstrip("/"), urlparse(final).path.rstrip("/")
+    return a != b and (b == "" or re.fullmatch(r"/[a-z]{2}(?:[-_][A-Za-z]{2})?", b) is not None)
+
+
 def spot_check(f, current, src_report, read_now):
     """Open up to SPOT_N random dogs' own pages and photos per source read today. Returns {source: result}."""
     out = {}
@@ -426,10 +434,10 @@ def spot_check(f, current, src_report, read_now):
                     raise PermissionError("no page for this dog")  # nothing to open; not counted
                 g = f.get(r["link"], timeout=40, retries=1)
                 page_n += 1
-                if g.status_code == 200:
+                if g.status_code == 200 and not went_to_front_page(r["link"], g.url):
                     pages += 1
                 else:
-                    why.append(f"page {g.status_code}")
+                    why.append(f"page {g.status_code}" + (" front page" if g.status_code == 200 else ""))
             except PermissionError:
                 pass  # the site asks programs not to open this page; not counted
             except Exception as e:

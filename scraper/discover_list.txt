@@ -1,15 +1,16 @@
-# round 14: next pages, dog filters and one dog page of the lists found in round 13; Madrid dogs with and without a photo
-hk_hkdr_dog	https://hongkongdogrescue.com/dogs/gladys/
-hk_hkdr_p2	https://hongkongdogrescue.com/dogs/page/2/
-kr_gg_dogs	https://animal.gg.go.kr/adoption-animals?srchAnimalSe=D&srchSttus=1&srchCnter=
-kr_gg_dogs_p2	https://animal.gg.go.kr/adoption-animals?srchAnimalSe=D&srchSttus=1&srchCnter=&curPage=2
-kr_gg_dog	https://animal.gg.go.kr/adoption-animals/2894?curPage=1
-kr_kawa_p2	https://www.animals.or.kr/center/adopt?option=d&page=2
-kr_kawa_dog2	https://www.animals.or.kr/center/adopt/71799
-jp_chibawan_p2	https://chibawan.net/dogdetailscat/dog/page/2/
-jp_chibawan_p3	https://chibawan.net/dogdetailscat/dog/page/3/
-hu_rex_dog	https://rex.hu/hu/orokbefogadas/reszletek/almond/
-anaa_dog_nophoto	https://www.anaaweb.org/en/animales/44245
-anaa_dog_photo	https://www.anaaweb.org/en/animales/39985
-anaa_img_es	https://www.anaaweb.org/animals/image/44245?field=image_512
-anaa_img_1920	https://www.anaaweb.org/en/animals/image/44245?field=image_1920
+# round 15: Bremen photos (4 of 8 did not open in test 25), and one photo each of the three new sources
+bremen_img1	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/1/5/csm_9101-bild1_1eb70ed39a.png
+bremen_img2	https://www.bremer-tierschutzverein.de/fileadmin/imported_images/15062-bild1.png
+bremen_img3	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/b/0/csm_14945-bild1_4d5d50e70f.png
+bremen_img4	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/1/2/csm_13233-bild1_ddb0ca1bcd.png
+bremen_img5	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/b/1/csm_12589-bild1_e157269042.png
+bremen_img6	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/e/7/csm_12007-bild1_7ae248fccf.png
+bremen_img7	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/0/7/csm_11654-bild1_5567844cff.png
+bremen_img8	https://www.bremer-tierschutzverein.de/fileadmin/imported_images/15665-bild1.png
+bremen_img9	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/1/f/csm_15369-bild1_38ffdc4592.png
+bremen_img10	https://www.bremer-tierschutzverein.de/fileadmin/_processed_/d/e/csm_14785-bild1_0830ff8d11.png
+gg_img	https://animal.gg.go.kr/comm/getImage?srvcId=ADANIMALS&upperNo=2893&fileTy=THUMBNAIL&fileNo=1
+rex_img	https://rex.hu/assets/Uploads/Animals/9-masolata-v4__FocusFillWzYzMyw0NzIsInkiLDg1XQ.jpg
+chibawan_img	https://chibawan.net/wp-content/uploads/2026/11/lassy00006-150x150.jpg
+utrecht_hero	https://www.dierenasielutrecht.nl/upload/dieren/Hero%20%282%29.jpg
+anaa_list_now	https://www.anaaweb.org/perros-en-adopcion
