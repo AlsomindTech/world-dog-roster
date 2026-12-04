@@ -76,6 +76,7 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
                         if 1 <= int(m) <= 12 and 1 <= int(d) <= 31})
         title = re.search(r"<title[^>]*>(.*?)</title>", text, re.S | re.I)
         log(f"{'OK  ' if r.status_code == 200 else 'BAD '} {key}: {r.status_code} {len(r.content)}B {time.time() - t:.1f}s "
+            f"ct={r.headers.get('content-type', '-')[:40]} head={r.content[:4].hex()} "
             f"img={imgs} newest={dates[-3:] if dates else '-'} final={r.url[:90]} "
             f"title={(title.group(1).strip()[:60] if title else '-')!r}")
     except Exception as e:
