@@ -2,7 +2,7 @@
 photo. A source file only says where the list is, how its dog links look, and who the shelter is.
 
 Sex, age, breed and the day the dog came in are read from the card's own words in the shelter's language
-(German, French, Polish, Spanish, Italian, Dutch, Japanese, Korean, English). Cards that say cat (and not dog),
+(German, French, Polish, Spanish, Italian, Dutch, Swedish, Danish, Hungarian, Japanese, Korean, English). Cards that say cat (and not dog),
 and cards the shelter marks as reserved or adopted, are left out.
 This file is not a source itself (it has no URL); run.py only reads the names listed in SOURCES.
 """
@@ -12,15 +12,20 @@ from urllib.parse import urljoin, urlparse, unquote
 
 from scraper.common import cards, clean
 
-MALE = re.compile(r"\b(rüde|ruede|männlich|mâle|male|macho|maschio|samiec|reu|hane|han|kan)\b|オス|♂|수컷|\bpies\s*\(on\)",
+MALE = re.compile(r"\b(rüde|ruede|männlich|mâle|male|macho|maschio|samiec|reu|hane|han|kan|hím)\b|オス|♂|수컷|"
+                  r"\bpies\s*\(on\)",
                   re.I)
-FEMALE = re.compile(r"\b(hündin|huendin|weiblich|femelle|female|hembra|femmina|suczka|suka|samica|teef|tik|hona|tispe)\b|"
+FEMALE = re.compile(r"\b(hündin|huendin|weiblich|femelle|female|hembra|femmina|suczka|suka|samica|teef|tik|hona|tispe|"
+                    r"nőstény|szuka)\b|"
                     r"メス|♀|암컷", re.I)
-CAT = re.compile(r"\b(katze|kater|chat|chatte|chaton|gato|gata|gatto|gatta|kot|kotka|kocur|kat|cat|kitten)\b|猫|고양이", re.I)
+CAT = re.compile(r"\b(katze|kater|chat|chatte|chaton|gato|gata|gatto|gatta|kot|kotka|kocur|kat|cat|kitten|macska|cica)\b|"
+                 r"猫|고양이", re.I)
 DOG = re.compile(r"\b(hund|hündin|rüde|chien|chienne|perro|perra|cane|cagna|pies|suczka|hond|dog|puppy|welpe|chiot|"
-                 r"cachorro|cucciolo|szczeni)\w*|犬|개|강아지", re.I)
-AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|歳|才|살|세)\b"
-                 r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|か月|ヶ月|개월)", re.I)
+                 r"cachorro|cucciolo|szczeni|kutya|kölyök)\w*|犬|개|강아지", re.I)
+AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|éves|év|"
+                 r"歳|才|살|세)\b"
+                 r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|hónapos|hónap|か月|ヶ月|개월)",
+                 re.I)
 BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e|\(e\))?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
                   r"[\s:]*(?:am|le|el|il|w|in)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
 SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depuis|w schronisku od|przyjęt\w* dnia|desde|"
@@ -30,7 +35,7 @@ DATE_ONLY = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$")
 BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)\s*[:：]?\s*(.*)$", re.I)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
                   r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
-                  r"譲渡決定|里親決定|譲渡済|입양\s*완료", re.I)
+                  r"\b(foglalt|örökbe\s*fogadták)\b|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
@@ -39,7 +44,7 @@ SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|sc
 
 
 PLACEHOLDER = re.compile(r"placeholder|spacer|blank\.|transparent|no[-_]?image|noimage|default[-_]?(dog|animal|image)", re.I)
-BG = re.compile(r"background(?:-image)?\s*:[^;\"']*url\(\s*['\"]?([^'\")]+)", re.I)
+BG = re.compile(r"background(?:-image)?\s*:[^;]*?url\(\s*(?:'([^']+)'|\"([^\"]+)\"|([^'\")\s]+))", re.I)  # quoted: may hold ( )
 NAME_PREFIX = re.compile(r"^(naam|name|nom|nombre|nome|imię|imie|名前|이름)\s*[:：]\s*", re.I)
 
 
@@ -52,8 +57,9 @@ def photo_of(c, base):
     if node is not None:
         for el in [node] + node.find_all(style=True) + [p for p in node.parents][:2]:
             m = BG.search(el.get("style") or "") if hasattr(el, "get") else None
-            if m and not PLACEHOLDER.search(m.group(1)):
-                return urljoin(base, m.group(1).strip()).replace(" ", "%20")
+            u = next((g for g in m.groups() if g), "") if m else ""
+            if u and not PLACEHOLDER.search(u):
+                return urljoin(base, u.strip()).replace(" ", "%20").replace("(", "%28").replace(")", "%29")
     return "" if PLACEHOLDER.search(img) else img
 
 
@@ -87,7 +93,7 @@ def pick_name(c):
     return re.sub(r"[-_]+", " ", re.sub(r"\.\w+$", "", last)).strip().title()
 
 
-def facts(text, strings=(), date_is_since=False):
+def facts(text, strings=(), date_is_since=False, date_is_born=False):
     """Sex, age, birth year, breed and the day the dog came in, as written on a card or a dog's page."""
     out = {}
     strings = list(strings)
@@ -105,6 +111,11 @@ def facts(text, strings=(), date_is_since=False):
             if DATE_ONLY.match(x):
                 out["since"] = iso(x)
                 break
+    if date_is_born:
+        for x in strings:  # a card whose one date is the dog's birthday, e.g. "2020-06-06"
+            if DATE_ONLY.match(x):
+                out["born"] = iso(x)
+                break
     m_f, m_m = FEMALE.search(text), MALE.search(text)
     if m_f and (not m_m or m_f.start() < m_m.start()):
         out["sex"] = "母"
@@ -116,15 +127,15 @@ def facts(text, strings=(), date_is_since=False):
     if m:
         out["age"] = clean(m.group(0))
     b = BORN.search(text)
-    if b:
+    if b and not out.get("born"):
         out["born"] = b.group(1)
-        if not out.get("age"):
-            out["age"] = "born " + b.group(1)
+    if out.get("born") and not out.get("age"):
+        out["age"] = "born " + out["born"]
     return out
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False, photo_from=None):
+            date_is_since=False, date_is_born=False, photo_from=None):
     """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
     name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26"."""
     out = []
@@ -145,7 +156,7 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
         ref = ""
         if name_fix is not None:
             name, ref = name_fix(name)
-        f = facts(text, c.get("strings") or [], date_is_since)
+        f = facts(text, c.get("strings") or [], date_is_since, date_is_born)
         key = re.sub(r"[^0-9A-Za-z]+", "-", unquote(urlparse(c["link"]).path.strip("/")).split("/")[-1])[:60].strip("-")
         if not key or len(key) < 3:  # a page name in another script: a fixed short code made from the address
             key = hashlib.md5(urlparse(c["link"]).path.encode()).hexdigest()[:12]
