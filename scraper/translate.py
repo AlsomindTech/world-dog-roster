@@ -26,7 +26,8 @@ TIME_LIMIT = int(os.environ.get("TRANSLATE_SECONDS") or 1800)
 UA = {"User-Agent": "world-dog-roster/1.0 (+https://github.com/AlsomindTech/world-dog-roster; translation models)"}
 
 LANGS = ["zh-TW", "en", "ja", "de", "fr", "pl", "es", "it"]  # page languages
-CODE = {"zh-TW": "zh", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it"}
+CODE = {"zh-TW": "zh", "en": "en", "ja": "ja", "de": "de", "fr": "fr", "pl": "pl", "es": "es", "it": "it",
+        "ko": "ko", "nl": "nl", "pt": "pt", "cs": "cs"}  # the last four: source languages only
 
 # Short fixed values and the program's own phrases: written by hand, not machine translated.
 FIXED = {
@@ -242,12 +243,39 @@ AGE = re.compile(r"^(?:約)?(?:(\d+)歲)?(?:(\d+)個月)?$")
 BAD = re.compile(r"([^\W\d_]{1,6}?)\1{3,}")  # the same letters repeated: a broken translation
 
 
+STOP = {  # common short words; the language with the most of them wins (latin letters only)
+    "de": "der die das und ist ein eine nicht mit für sie er auf auch sehr hund hündin rüde jahre alt bei noch "
+          "sich wir uns zu von den dem des im ins zum zur aber",
+    "fr": "le la les et est un une pas avec pour il elle chien chienne ans très des du au aux sur dans son sa "
+          "ses qui que mais tout",
+    "pl": "i w nie się jest na z do że pies suczka lat jak bardzo to jego jej ma oraz już ale dla po od",
+    "es": "el la los las y es un una no con para perro perra años muy del al por se su sus pero también",
+    "it": "il lo la gli le e è un una non con per cane cagna anni molto del della dei al alla si sono ma anche",
+    "nl": "de het een en is niet met voor hond jaar van op ze hij zijn ook maar bij",
+    "pt": "o a os as e é um uma não com para cão cadela anos muito do da dos das no na se mas também",
+    "cs": "a je se na v ve s z do pes fena let velmi to jeho její ale pro",
+    "en": "the and is a an not with for he she dog years very of to in on his her but also",
+}
+STOP = {k: set(v.split()) for k, v in STOP.items()}
+MARKS = {"de": "äöüß", "fr": "çéèêëàâîïôûù", "pl": "ąćęłńśźż", "es": "ñ¿¡áíóú", "it": "àèìòù", "pt": "ãõçâêô",
+         "cs": "ěščřžýůťď"}
+
+
 def detect(s):
     if re.search(r"[぀-ヿ]", s):
         return "ja"
+    if re.search(r"[가-힣]", s):
+        return "ko"
     if re.search(r"[㐀-鿿]", s):
         return "zh-TW"
-    return "en"
+    words = re.findall(r"[^\W\d_]+", s.lower())
+    if not words:
+        return "en"
+    score = {k: sum(1 for w in words if w in v) for k, v in STOP.items()}
+    for k, marks in MARKS.items():
+        score[k] += sum(0.5 for ch in s.lower() if ch in marks)
+    best = max(score, key=score.get)
+    return best if score[best] > score["en"] else "en"
 
 
 def collect():
@@ -531,7 +559,11 @@ def main():
                 if time.time() - t0 > TIME_LIMIT:
                     raise TimeoutError
                 batch = items[i:i + 256]
-                english = batch if src == "en" else eng.translate(CODE[src], "en", batch)
+                try:
+                    english = batch if src == "en" else eng.translate(CODE[src], "en", batch)
+                except Exception as e:  # no model for this language: leave its text as written, go on with the rest
+                    print(f"  {src} -> en skipped: {type(e).__name__}: {str(e)[:200]}", flush=True)
+                    break
                 for t, e in zip(batch, english):
                     cache.setdefault(t, {})[src] = t
                     cache[t]["en"] = e

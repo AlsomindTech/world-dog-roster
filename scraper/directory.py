@@ -98,9 +98,12 @@ def about_dogs(text):
 
 
 SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly",
-              "gunma", "ark", "kara")
+              "gunma", "ark", "kara", "peacewanko", "tierheim_muenchen", "tierheim_hamburg", "veeweyde", "spa_lyon",
+              "bardot", "napaluchu", "krakow", "wroclaw", "poznan", "anaa")
 SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
-           "gunma": "https://www.pref.gunma.jp/soshiki/86/"}  # the dogs come from a data portal
+           "gunma": "https://www.pref.gunma.jp/soshiki/86/",
+           "bardot": "https://www.fondationbrigittebardot.fr/",  # the dogs are on its adoption site
+           "peacewanko": "https://wanko.peace-winds.org/"}  # the dogs are on its adoption site  # the dogs come from a data portal
 
 
 def slug(url):
