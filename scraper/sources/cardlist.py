@@ -36,6 +36,12 @@ BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
                   r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
                   r"\b(foglalt|örökbe\s*fogadták)\b|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
+# a dog that died: words that only mean that, anywhere on the card; or a short label that says only "died"
+# (a whole sentence is not used for single words, because "his owner died" is a common reason a dog comes in)
+DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel|tęczow\w*\s+most|虹の橋|永眠|"
+                  r"무지개\s*다리|\bR\.\s?I\.\s?P\b|[†✝]", re.I)
+DEAD_LABEL = re.compile(r"^\W*(verstorben|gestorben|décédée?|zmarł[ao]?|nie żyje|fallecid[oa]|decedut[oa]|overleden|död|død|"
+                        r"elhunyt|deceased|died|passed away|in memoriam|死亡|亡くなりました|사망)\W*$", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
@@ -152,6 +158,8 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
             continue
         if GONE.search(text):
             continue  # the shelter's own card says reserved or adopted: not offered any more
+        if DEAD.search(text) or any(DEAD_LABEL.match(x) for x in (c.get("strings") or []) if len(x) <= 25):
+            continue  # the shelter's own card says the dog died
         name = NAME_PREFIX.sub("", pick_name(c))
         ref = ""
         if name_fix is not None:
