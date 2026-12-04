@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-peacewanko,tierheim_muenchen,tierheim_hamburg,veeweyde,spa_lyon,bardot,napaluchu,krakow,wroclaw,poznan,anaa
-# test 24: first run of eleven shelters in German, French, Polish, Spanish and Japanese
+tierheim_bremen,tierschutz_austria,adopteereendier,sanscollier,utrecht,hundstallet,dyrenes,malaga
+# test 25: first run of eight shelters in Belgium, the Netherlands, Sweden, Denmark, Austria, Germany and Spain

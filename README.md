@@ -51,6 +51,14 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | Schronisko dla Bezdomnych Zwierząt we Wrocławiu | 波蘭弗羅茨瓦夫 | 認養區 | 公開列表頁 |
 | Schronisko dla zwierząt w Poznaniu | 波蘭波茲南 | 認養區 | 公開列表頁 |
 | ANAA | 西班牙馬德里 | 認養區 | 公開列表頁 |
+| Protectora de Animales y Plantas de Málaga | 西班牙馬拉加 | 認養區 | 公開列表頁 |
+| Bremer Tierschutzverein | 德國不來梅 | 認養區 | 公開列表頁 |
+| Tierschutz Austria | 奧地利維也納 | 認養區 | 公開列表頁 |
+| adopteereendier.be（法蘭德斯政府的收容所登錄網站，各收容所自己登錄） | 比利時法蘭德斯 | 認養區 | 公開列表頁 |
+| Sans Collier | 比利時瓦隆 | 認養區 | 公開列表頁 |
+| Dierenasiel Utrecht | 荷蘭烏特勒支 | 認養區 | 公開列表頁 |
+| Hundstallet | 瑞典斯德哥爾摩 | 認養區 | 公開列表頁 |
+| Dyrenes Beskyttelse | 丹麥 | 認養區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
