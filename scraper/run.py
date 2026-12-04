@@ -393,6 +393,19 @@ def main():
 
 
 SPOT_N = 8
+PICTURE_START = (b"\xff\xd8\xff", b"\x89PNG", b"GIF8")  # first bytes of JPEG, PNG and GIF files
+
+
+def is_picture(g):
+    """True when an opened photo address gives a picture. Some sites send pictures with a general file type
+    (application/octet-stream); a browser still shows them on a page, so the first bytes of the file decide then."""
+    ct = g.headers.get("content-type", "").lower()
+    if ct.startswith("image/"):
+        return True
+    if ct.startswith("text/"):
+        return False
+    head = next(g.iter_content(16), b"") or b""
+    return head.startswith(PICTURE_START) or (head[:4] == b"RIFF" and head[8:12] == b"WEBP") or head[4:8] == b"ftyp"
 
 
 def spot_check(f, current, src_report, read_now):
@@ -406,6 +419,7 @@ def spot_check(f, current, src_report, read_now):
                 and r.get("tier") != 3 and (r.get("link") or r.get("photo"))]
         sample = rnd.sample(recs, min(SPOT_N, len(recs)))
         pages = page_n = photos = photo_n = 0
+        why = []  # what went wrong with each page or photo that did not open, to find the cause
         for r in sample:
             try:
                 if r.get("link_kind") == "shelter" or not r.get("link"):
@@ -414,21 +428,28 @@ def spot_check(f, current, src_report, read_now):
                 page_n += 1
                 if g.status_code == 200:
                     pages += 1
+                else:
+                    why.append(f"page {g.status_code}")
             except PermissionError:
                 pass  # the site asks programs not to open this page; not counted
-            except Exception:
+            except Exception as e:
                 page_n += 1
+                why.append(f"page {type(e).__name__}")
             if r.get("photo"):
                 photo_n += 1
                 try:  # a photo is opened the way a browser shows it on a page
                     g = f.get(r["photo"], timeout=40, retries=1, stream=True, check_robots=False)
-                    if g.status_code == 200 and g.headers.get("content-type", "").startswith("image"):
+                    if g.status_code == 200 and is_picture(g):
                         photos += 1
+                    else:
+                        why.append(f"photo {g.status_code} {g.headers.get('content-type', '-')[:30]}")
                     g.close()
-                except Exception:
-                    pass
+                except Exception as e:
+                    why.append(f"photo {type(e).__name__}")
         res = {"pages": f"{pages}/{page_n}", "photos": f"{photos}/{photo_n}",
                "passed": (page_n == 0 or pages >= 0.75 * page_n) and (photo_n == 0 or photos >= 0.75 * photo_n)}
+        if why:
+            res["why"] = why[:8]
         rep["spot_check"] = res
         out[rep["id"]] = res
         print(f"[spot check] {rep['id']}: pages {res['pages']}, photos {res['photos']}", flush=True)
