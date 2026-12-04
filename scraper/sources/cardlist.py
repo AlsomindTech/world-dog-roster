@@ -1,0 +1,161 @@
+"""Shared reader for shelters whose list page shows one card per animal: a link to the animal's own page and a
+photo. A source file only says where the list is, how its dog links look, and who the shelter is.
+
+Sex, age, breed and the day the dog came in are read from the card's own words in the shelter's language
+(German, French, Polish, Spanish, Italian, Dutch, Japanese, Korean, English). Cards that say cat (and not dog),
+and cards the shelter marks as reserved or adopted, are left out.
+This file is not a source itself (it has no URL); run.py only reads the names listed in SOURCES.
+"""
+import hashlib
+import re
+from urllib.parse import urljoin, urlparse, unquote
+
+from scraper.common import cards, clean
+
+MALE = re.compile(r"\b(rüde|ruede|männlich|mâle|male|macho|maschio|samiec|reu|hane|han|kan)\b|オス|♂|수컷|\bpies\s*\(on\)",
+                  re.I)
+FEMALE = re.compile(r"\b(hündin|huendin|weiblich|femelle|female|hembra|femmina|suczka|suka|samica|teef|tik|hona|tispe)\b|"
+                    r"メス|♀|암컷", re.I)
+CAT = re.compile(r"\b(katze|kater|chat|chatte|chaton|gato|gata|gatto|gatta|kot|kotka|kocur|kat|cat|kitten)\b|猫|고양이", re.I)
+DOG = re.compile(r"\b(hund|hündin|rüde|chien|chienne|perro|perra|cane|cagna|pies|suczka|hond|dog|puppy|welpe|chiot|"
+                 r"cachorro|cucciolo|szczeni)\w*|犬|개|강아지", re.I)
+AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|歳|才|살|세)\b"
+                 r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|か月|ヶ月|개월)", re.I)
+BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e)?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
+                  r"[\s:]*(?:am|le|el|il|w|in)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
+SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depuis|w schronisku od|przyjęt\w* dnia|desde|"
+                   r"in canile dal|dal|in het asiel sinds|sinds|in shelter since|since)\s*:?\s*"
+                   r"(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})", re.I)
+DATE_ONLY = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$")
+BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)\s*[:：]?\s*(.*)$", re.I)
+GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
+                  r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|adopted|reserved)\b|"
+                  r"譲渡決定|里親決定|譲渡済|입양\s*완료", re.I)
+HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
+NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
+SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
+                       r"read more|learn more|view|profil|profile|zum tier|race|rasse|rasa|raza|razza|sexe|geschlecht|"
+                       r"płeć|sexo|sesso)\b", re.I)
+
+
+def iso(d):
+    d = d.strip()
+    m = re.match(r"(\d{1,2})[./](\d{1,2})[./](\d{4})$", d)
+    return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else d[:10]
+
+
+def pick_name(c):
+    node = c.get("node")
+    if node is not None:
+        for el in node.find_all(class_=NAME_CLASS):
+            t = clean(el.get_text(" "))
+            if t and len(t) <= 60 and not SKIP_NAME.match(t):
+                return t
+        for tag in HEAD:
+            for h in node.find_all(tag):
+                t = clean(h.get_text(" "))
+                if t and len(t) <= 60 and not SKIP_NAME.match(t) and not t.endswith(":"):
+                    return t
+    for anchor in c.get("anchors") or []:
+        for t in anchor:
+            if t and len(t) <= 60 and not SKIP_NAME.match(t):
+                return t
+    if node is not None:
+        im = node.find("img")
+        if im is not None and clean(im.get("alt")) and len(clean(im.get("alt"))) <= 60:
+            return clean(im.get("alt"))
+    last = unquote(urlparse(c["link"]).path.rstrip("/").rsplit("/", 1)[-1])
+    return re.sub(r"[-_]+", " ", re.sub(r"\.\w+$", "", last)).strip().title()
+
+
+def facts(text, strings=(), date_is_since=False):
+    """Sex, age, birth year, breed and the day the dog came in, as written on a card or a dog's page."""
+    out = {}
+    strings = list(strings)
+    for i, x in enumerate(strings):
+        m = BREED_LABEL.match(x)
+        if m and not out.get("breed"):
+            v = m.group(2).strip() or (strings[i + 1] if i + 1 < len(strings) else "")
+            if v and len(v) <= 60 and not v.endswith(":"):
+                out["breed"] = v
+    s = SINCE.search(text)
+    if s:
+        out["since"] = iso(s.group(1))
+    elif date_is_since:
+        for x in strings:  # a card that only shows one date, e.g. "17.11.2026": the day it was put on the list
+            if DATE_ONLY.match(x):
+                out["since"] = iso(x)
+                break
+    m_f, m_m = FEMALE.search(text), MALE.search(text)
+    if m_f and (not m_m or m_f.start() < m_m.start()):
+        out["sex"] = "母"
+    elif m_m:
+        out["sex"] = "公"
+    else:
+        out["sex"] = "未標示"
+    m = AGE.search(text)
+    if m:
+        out["age"] = clean(m.group(0))
+    b = BORN.search(text)
+    if b:
+        out["born"] = b.group(1)
+        if not out.get("age"):
+            out["age"] = "born " + b.group(1)
+    return out
+
+
+def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
+            date_is_since=False):
+    """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
+    name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26"."""
+    out = []
+    for c in cards(html_text, base, href_re).values():
+        text = c.get("text") or ""
+        if keep is not None and not keep(c):
+            continue
+        if CAT.search(text) and not DOG.search(text):
+            continue
+        if dogs_only_by_words and not DOG.search(text):
+            continue
+        if GONE.search(text):
+            continue  # the shelter's own card says reserved or adopted: not offered any more
+        name = pick_name(c)
+        ref = ""
+        if name_fix is not None:
+            name, ref = name_fix(name)
+        f = facts(text, c.get("strings") or [], date_is_since)
+        key = re.sub(r"[^0-9A-Za-z]+", "-", unquote(urlparse(c["link"]).path.strip("/")).split("/")[-1])[:60].strip("-")
+        if not key or len(key) < 3:  # a page name in another script: a fixed short code made from the address
+            key = hashlib.md5(urlparse(c["link"]).path.encode()).hexdigest()[:12]
+        rec = {"id": f"{idp}-{key}", "cc": cc, "name": name[:60], "breed": f.get("breed", ""),
+               "sex": f["sex"], "age": f.get("age", ""), "place": place, "org": org, "status": "listed",
+               "photo": c.get("img") or "", "link": c["link"], "note": text[:100], "since": f.get("since", "")}
+        if ref:
+            rec["ref"] = ref
+        out.append(rec)
+    return out
+
+
+def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw):
+    """Read the first list page and, if page_url is given ({n} = page number, {o} = (n-1)*step for lists that count
+    rows), the next pages until one adds nothing new."""
+    seen, recs, n = set(), [], 1
+    url = first_url
+    while url and n <= max_pages:
+        r = f.get(url, timeout=60)
+        if r.status_code == 404 and n > 1:
+            break
+        r.raise_for_status()
+        new = [x for x in records(r.text, r.url, href_re, **kw) if x["link"] not in seen]
+        if not new:
+            break
+        for x in new:
+            seen.add(x["link"])
+            recs.append(x)
+        n += 1
+        url = page_url.format(n=n, o=(n - 1) * step) if page_url else None
+    return recs, n - 1
+
+
+def absolute(base, href):
+    return urljoin(base, href)
