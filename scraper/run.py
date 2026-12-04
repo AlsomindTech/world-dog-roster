@@ -41,7 +41,8 @@ STATE_VERSION = 2  # raise when record ids change; the next run then starts fres
 SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgomery", "rescueme", "jmty",
            "soidog", "battersea", "cuddly", "gunma", "ark", "kara", "peacewanko",
            "tierheim_muenchen", "tierheim_hamburg", "veeweyde", "spa_lyon", "bardot",
-           "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "orgs"]
+           "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "tierheim_bremen", "tierschutz_austria",
+           "adopteereendier", "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "orgs"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
