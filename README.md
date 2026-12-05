@@ -62,6 +62,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | ちばわん | 日本千葉、東京 | 認養區 | 公開列表頁 |
 | 경기도 동물보호복지 플랫폼（京畿道政府的認養網站，只取「可申請」的狗） | 韓國京畿道 | 認養區 | 公開列表頁 |
 | Rex Kutyaotthon Alapítvány | 匈牙利布達佩斯 | 認養區 | 公開列表頁 |
+| Save the Dogs and Other Animals（遠距認養網站的「狗」分頁；貓、馬、驢在別的分頁，不讀） | 羅馬尼亞 Cernavodă | 需要幫助區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
