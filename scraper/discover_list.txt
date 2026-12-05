@@ -1,6 +1,3 @@
-# round 17: Save the Dogs, other pages that may list its dogs (Italian site, community site)
-std_it_home	https://www.savethedogs.eu/
-std_it_sponsor	https://www.savethedogs.eu/adozioni-a-distanza/
-std_it_adotta	https://www.savethedogs.eu/adotta/
-std_community	https://community.savethedogs.eu/?locale=en
-std_ro	https://www.savethedogs.ro/
+# round 18: Save the Dogs, its long-distance adoption site and its "how to adopt a dog" page
+std_ada	https://adozioniadistanza.savethedogs.eu/
+std_come	https://www.savethedogs.eu/come-adottare-un-cane-da-save-the-dogs
