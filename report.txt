@@ -1,0 +1,3 @@
+     robots data.moa.gov.tw: ReadTimeout
+OK   tw_api: 200 1083052B 23.0s ct=application/json; charset=utf-8 head=5b0d0a20 img=0 newest=['2026-12-12', '2026-12-17', '2026-12-23'] final=https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL&$top=1000&$ title='-'
+OK   zoetermeer: 200 146380B 4.1s ct=text/html; charset=UTF-8 head=3c21444f img=8 newest=['2025-11-30', '2026-12-02', '2026-12-05'] final=https://dierentehuiszoetermeer.nl/dierentehuiszoetermeer.nl/ title='Welkom! - Dierentehuis Zoetermeer'
