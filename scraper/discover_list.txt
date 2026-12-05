@@ -1,3 +1,2 @@
-# round 18: Save the Dogs, its long-distance adoption site and its "how to adopt a dog" page
-std_ada	https://adozioniadistanza.savethedogs.eu/
-std_come	https://www.savethedogs.eu/come-adottare-un-cane-da-save-the-dogs
+# round 19: Save the Dogs, dogs for long-distance adoption (dogs only page)
+std_cani	https://adozioniadistanza.savethedogs.eu/cani-da-adottare-a-distanza/
