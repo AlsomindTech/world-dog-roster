@@ -1,2 +1,3 @@
-# round 19: Save the Dogs, dogs for long-distance adoption (dogs only page)
-std_cani	https://adozioniadistanza.savethedogs.eu/cani-da-adottare-a-distanza/
+# round 20: Taiwan government data, first 1000 rows, to see whether OPEN dogs carry a closing date (animal_closeddate); Zoetermeer real address
+tw_api	https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL&$top=1000&$skip=0
+zoetermeer	https://dierentehuiszoetermeer.nl/

@@ -40,7 +40,6 @@ rescue | HR | Udruga Šapica | https://sapica.hr/ | sapica@sapica.hr | official 
 rescue | HU | Békési Állatvédők | http://www.bekesiallatvedok.hu/ | bekesiallatvedok@gmail.com | official contact page
 rescue | IE | Animal Haven Ireland | https://www.animal-haven-ireland.com/ | AdoptAHI@gmail.com | official contact page
 rescue | IE | Dogs in Distress | https://dogsindistress.org/ | dogs@dogsindistress.org | official contact page (general: dog@dogsindistress.org)
-rescue | IT | Canile Il Cascinotto | http://www.cascinotto.it/ | info@cascinotto.it | city of Collegno page + several listings
 rescue | LU | Déierenasyl Luxembourg | https://www.deierenasyl.lu/ | info@deierenasyl.lu | official contact page
 rescue | LV | Labās Mājas | https://patversme.lv/ | info@patversme.lv | official contact page
 rescue | ME | Azil grada Bara | https://azil.bar/ | info@azil.bar | official contact page

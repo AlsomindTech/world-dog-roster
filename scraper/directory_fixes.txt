@@ -3,7 +3,8 @@
 # They are applied every day after the program has opened the site; whether the organisation counts as active
 # is still decided by the program alone, every day.
 # Who is the website (without www.) or the entry id in directory.json.
-# who | field (donate_page / email / cc / name) | value | where it was found and when
+# who | field (donate_page / email / cc / name / remove) | value | where it was found and when
+# remove: the entry is taken out of the directory every day (value: yes; last column: why and who decided)
 koreank9rescue.org | donate_page | https://www.koreank9rescue.org/donate/ | 官網捐款頁（2026-12-03 人工確認，頁面最後更新 2026-11-29）
 koreank9rescue.org | email | info@koreank9rescue.org | 官網捐款頁上的信箱（2026-12-03）
 saa.org.hk | donate_page | https://www.saa.org.hk/zh/donation.php | 官網捐款頁（2026-12-03）
@@ -47,3 +48,5 @@ spca.bc.ca | donate_page | https://spca.bc.ca/donate/ | 官網「Donate」頁（
 ottawahumane.ca | donate_page | https://www.ottawahumane.ca/donate-fundraise/give-now/ | 官網「Give Now」頁（2026-12-03；另一個捐款平台不讓程式打開）
 spca.com | donate_page | https://www.spca.com/donnez/ | 官網選單「Faire un don」頁（2026-12-03）
 greatergood.org | donate_page | https://greatergood.org/donate | 官網捐款頁「Help Where It's Needed Most」（2026-12-03；首頁按鈕連到的是節日禮物目錄）
+cascinotto.it | remove | yes | 網址轉到雜誌網站 cascinottomagazine.it，不是收容所自己的網站（2026-12-05 擁有者決定移除）
+cascinottomagazine.it | remove | yes | 同上（2026-12-05）

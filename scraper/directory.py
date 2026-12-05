@@ -220,6 +220,10 @@ def apply_fixes(db):
             continue
         who, field, value, where = [x.strip() for x in line.split("|", 3)]
         targets = [db[who]] if who in db else by_host.get(who.lower().removeprefix("www."), [])
+        if field == "remove":  # the owner decided this is not an organisation to list
+            for d in targets:
+                db.pop(d["id"], None)
+            continue
         for d in targets:
             fx = d.setdefault("fixed", {})
             fx[field] = where
