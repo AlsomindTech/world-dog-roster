@@ -1,5 +1,6 @@
-# round 16: Save the Dogs and Other Animals (Romania), dogs looking for a sponsor
-std_list	https://www.savethedogs.eu/en/sponsor/
-std_dog1	https://donate.savethedogs.eu/sponsor/achilles
-std_dog2	https://donate.savethedogs.eu/sponsor/patty
-std_img	https://www.savethedogs.eu/wp-content/uploads/2026/10/Patty.png
+# round 17: Save the Dogs, other pages that may list its dogs (Italian site, community site)
+std_it_home	https://www.savethedogs.eu/
+std_it_sponsor	https://www.savethedogs.eu/adozioni-a-distanza/
+std_it_adotta	https://www.savethedogs.eu/adotta/
+std_community	https://community.savethedogs.eu/?locale=en
+std_ro	https://www.savethedogs.ro/

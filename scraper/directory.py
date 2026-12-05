@@ -165,6 +165,24 @@ def from_roster(db):
             add(db, {"id": "rescue-" + slug(url), "kind": "rescue", "name": name, "cc": cc, "site": url})
 
 
+def source_counts():
+    """Dogs read today from each source, split into the adoption list and the help list."""
+    try:
+        summary = json.load(open(os.path.join(SITE, "data", "summary.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    today = summary.get("date") or TODAY.isoformat()
+    out = {}
+    for s in summary.get("sources", []):
+        if not s.get("ok") or s.get("read") != today or (s.get("spot_check") or {}).get("passed") is False:
+            continue
+        n, h = int(s.get("count") or 0), int(s.get("help_count") or 0)
+        if s.get("list") == "help":
+            n, h = 0, n
+        out[s["id"]] = {"adopt": max(n - h, 0), "help": h}
+    return out
+
+
 def own_site_dates():
     """For groups whose dogs we read from their own website: the newest posting date seen there today."""
     try:
@@ -569,6 +587,7 @@ def main():
     done = check_all(todo[:CHECK_PER_DAY], t0)
     year_ago = (TODAY - dt.timedelta(days=365)).isoformat()
     own = own_site_dates()
+    counts = source_counts()
     for d in db.values():
         if not d.get("site"):  # Taiwan's public shelters: no site of their own; the government data is the proof
             ok = bool(d.get("listed_today"))
@@ -576,6 +595,10 @@ def main():
         elif not d.get("active") and own.get(d.get("source"), "") >= year_ago:
             # its own website lists dogs today, the newest posted within the last year: that is an update on its site
             d.update(active=True, active_why=f"自己網站上今天有狗，最新一隻刊登於 {own[d['source']]}")
+        elif not d.get("active") and d.get("source") in SINGLE_ORG and sum(counts.get(d["source"], {}).values()):
+            # its own website lists dogs today (the list shows no dates): the group is running (decided 2026-12-05)
+            n = sum(counts[d["source"]].values())
+            d.update(active=True, active_why=f"自己網站上今天有 {n} 隻狗")
     apply_fixes(db)
     merge_duplicates(db)
     today = TODAY.isoformat()
@@ -591,7 +614,12 @@ def main():
         else:
             why = d.get("donate_why") or "今天沒有確認捐款頁"
         d.update(donation_box=ok, donation_box_why=why)
-    rows = sorted(db.values(), key=lambda d: (d["kind"], d.get("cc") or "ZZ", d["name"]))
+        # what this organisation is on the roster today: dogs for adoption, dogs that need help, a donation box
+        c = counts.get(d.get("source"), {}) if d.get("source") in SINGLE_ORG else {}
+        adopt = c.get("adopt", 0) or (not d.get("site") and bool(d.get("listed_today")))
+        d["roles"] = [r for r, on in (("adopt", adopt), ("help", c.get("help", 0)), ("donate", ok)) if on]
+    # active organisations first; the rest stay listed, after them
+    rows = sorted(db.values(), key=lambda d: (not d.get("active"), d["kind"], d.get("cc") or "ZZ", d["name"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(rows, fh, ensure_ascii=False, separators=(",", ":"))
