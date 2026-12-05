@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>cleonap · world dog roster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Style follows cleonap.com: white page, serif headings, deep teal pill buttons, gold small labels, rounded photo cards */
+:root{--ink:#18212b;--muted:#6b7480;--teal:#1e4d5c;--teal-d:#173c48;--gold:#a8925a;--cream:#fbf1e6;--line:#e8e4dc;--soft:#f5f3ef;--focus:#c9772b;
+--serif:"Noto Serif TC","Songti TC",PMingLiU,serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:14px;margin-right:auto;text-decoration:none;color:inherit;white-space:nowrap}
+.logo{font:900 22px/1 var(--serif);letter-spacing:.01em}
+.brand .sep{width:1px;height:20px;background:var(--line)}
+.sub{font-size:15px;line-height:1;color:var(--muted);letter-spacing:.02em}
+.lang{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.lang svg{width:18px;height:18px}
+select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;min-height:40px;padding:6px 34px 6px 14px;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7480' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 18px;border-radius:999px;font:700 15px/1 var(--sans);text-decoration:none;white-space:nowrap;border:1px solid var(--teal);cursor:pointer}
+.btn.solid{background:var(--teal);color:#fff}.btn.solid:hover{background:var(--teal-d)}
+.btn.ghost{background:#fff;color:var(--teal)}.btn.ghost:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hero{padding-top:56px;padding-bottom:28px}
+h1{font:900 clamp(32px,5.4vw,56px)/1.15 var(--serif);margin:0 0 18px;text-wrap:balance;max-width:16em}
+.total{margin:0;color:var(--muted);font-size:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.total b{font:900 clamp(34px,5vw,48px)/1 var(--serif);color:var(--teal);font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;padding-bottom:22px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
+.seg button{font:700 15px/1 var(--sans);border:0;background:none;color:var(--muted);min-height:38px;padding:8px 20px;border-radius:999px;cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,33,43,.12)}
+.controls .count{margin-left:auto;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
+.card{display:flex;flex-direction:column}
+.ph{display:block;position:relative;aspect-ratio:8/7;border-radius:14px;overflow:hidden;background:var(--soft)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);font-size:13px}
+.card .label{margin:14px 0 2px;color:var(--gold);font-size:13px;font-weight:700;line-height:1.4}
+.card .label:empty{display:none}
+.card .label.done{color:var(--teal)}
+.card h3{font:900 20px/1.3 var(--serif);margin:12px 0 6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.card .label + h3{margin-top:2px}
+.card p{margin:0 0 3px;color:var(--muted);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.card p.note{color:var(--ink)}
+.card a.src{margin-top:8px;color:var(--teal);font-size:14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.card a.src:hover{text-decoration:underline}
+.more{display:flex;justify-content:center;padding:36px 0 8px}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+footer{margin-top:64px;border-top:1px solid var(--line);padding-block:24px 32px;color:var(--muted);font-size:14px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+footer a{color:var(--ink)}
+footer .copy{margin-left:auto}
+/* sources page */
+.page{padding-top:48px}
+.page h1{margin-bottom:8px}
+.page .upd{color:var(--muted);font-size:14px;margin:0 0 22px}
+.page h2{font:900 22px/1.3 var(--serif);margin:40px 0 14px}
+.page .note{background:var(--cream);border-radius:14px;padding:16px 18px;margin:0;max-width:46em}
+.readme{max-width:46em}
+.readme h3{font:900 18px/1.4 var(--serif);margin:0 0 10px}
+.readme p{margin:0 0 12px}
+.readme ul{margin:0 0 14px;padding-left:1.3em}
+.readme li{margin:0 0 6px}
+.readme a,.srcs a{color:var(--teal);overflow-wrap:anywhere}
+.srcs{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line);max-width:46em}
+.srcs li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srcs a{font-weight:700;text-decoration:none}.srcs a:hover{text-decoration:underline}
+.srcs .meta{color:var(--muted);font-size:14px}
+.dir .controls{padding:0 0 14px}
+.dir .links2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;width:100%}
+.dir .links2 a{font-weight:400}
+.page .links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:28px 0 0}
+/* pop-up windows */
+dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);box-shadow:0 12px 40px rgba(24,33,43,.25)}
+dialog::backdrop{background:rgba(24,33,43,.45)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 8px 22px}
+.dh h2{font:900 20px/1.3 var(--serif);margin:0}
+.x{border:0;background:var(--soft);border-radius:999px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.db{padding:6px 22px 22px}
+.db label{display:block;font-size:14px;font-weight:700;margin:12px 0 6px}
+.db input,.db textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.db textarea{min-height:130px;resize:vertical}
+.db .btn{margin-top:16px;width:100%}
+.db .msg{margin:12px 0 0;font-size:14px}
+.db .msg.ok{color:var(--teal)}.db .msg.bad{color:#a33}
+.db .why{display:block;margin-top:4px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.db .btn.ghost{margin-top:10px}
+.maker{background:var(--soft);border-radius:14px;padding:18px 20px;max-width:46em}
+.maker p{margin:0 0 12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#kofi{display:block;width:100%;height:min(640px,calc(100dvh - 150px));border:0;background:#fff}
+.db .alt{display:inline-block;margin-top:10px;font-size:14px;color:var(--teal)}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.card h3{font-size:17px}
+  .hero{padding-top:36px}.page{padding-top:32px}.logo{font-size:20px}.brand{gap:10px}.sub{font-size:13px}.btn{padding:8px 14px}
+  .controls .count{width:100%;margin-left:0}footer .copy{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sep" aria-hidden="true"></span><span class="sub">world dog roster</span></a>
+  <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+    <select id="lang" aria-label="Language"></select></label>
+  <button class="btn ghost" id="contact" type="button"></button>
+  <button class="btn solid" id="sponsor" type="button"></button>
+</div></header>
+
+<div id="viewList">
+<section class="wrap hero">
+  <h1 id="h1"></h1>
+  <p class="total"><b id="total">—</b><span id="totalLabel"></span></p>
+</section>
+
+<div class="wrap controls">
+  <div class="seg" role="tablist">
+    <button role="tab" id="t-adopt" aria-selected="true"></button>
+    <button role="tab" id="t-help" aria-selected="false"></button>
+  </div>
+  <select id="cc" aria-label="Country"></select>
+  <span class="count" id="count"></span>
+</div>
+
+<main class="wrap"><div id="list"></div><div class="more"><button class="btn ghost" id="more" hidden></button></div></main>
+</div>
+
+<main class="wrap page" id="viewSources" hidden>
+  <h1 id="sTitle"></h1>
+  <p class="upd" id="sUpdated"></p>
+  <p class="note" id="sNote"></p>
+  <h2 id="sIntroH"></h2>
+  <div class="readme" id="sIntro"></div>
+  <h2 id="sListH"></h2>
+  <ul class="srcs" id="sList"></ul>
+  <div class="readme" id="sRules"></div>
+  <section class="dir">
+    <h2 id="dirH"></h2>
+    <p class="upd" id="dirNote"></p>
+    <div class="controls">
+      <div class="seg" role="tablist">
+        <button role="tab" id="d-rescue" aria-selected="true"></button>
+        <button role="tab" id="d-welfare" aria-selected="false"></button>
+      </div>
+      <select id="dirCc" aria-label="Country"></select>
+      <span class="count" id="dirCount"></span>
+    </div>
+    <ul class="srcs" id="dirList"></ul>
+    <div class="more"><button class="btn ghost" id="dirMore" hidden></button></div>
+  </section>
+  <h2 id="sMakerH"></h2>
+  <div class="maker"><p id="sMaker"></p><a class="btn solid" id="sCleo" href="https://cleonap.com/" target="_blank" rel="noopener"></a></div>
+  <p class="links">
+    <a id="sCode" href="https://github.com/AlsomindTech/world-dog-roster" target="_blank" rel="noopener"></a>
+    <a id="sData" href="data/game/manifest.json" target="_blank" rel="noopener"></a>
+  </p>
+</main>
+
+<footer><div class="wrap frow">
+  <a href="mailto:support@alsomindtech.com">support@alsomindtech.com</a>
+  <a href="#sources" id="fSources"></a>
+  <a href="https://cleonap.com/" id="fCleo" target="_blank" rel="noopener"></a>
+  <span class="copy">© 2026 AlsomindTech</span>
+</div></footer>
+
+<dialog id="dlgContact" aria-labelledby="cTitle">
+  <div class="dh"><h2 id="cTitle"></h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form class="db" id="cForm">
+    <label for="cName" id="lName"></label><input id="cName" name="name" autocomplete="name" maxlength="100">
+    <label for="cEmail" id="lEmail"></label><input id="cEmail" name="email" type="email" autocomplete="email" required maxlength="200">
+    <label for="cMsg" id="lMsg"></label><textarea id="cMsg" name="message" required maxlength="5000"></textarea>
+    <div class="hp" aria-hidden="true"><input name="_honey" tabindex="-1" autocomplete="off"></div>
+    <button class="btn solid" id="cSend" type="submit"></button>
+    <p class="msg" id="cStatus" role="status"></p>
+  </form>
+</dialog>
+
+<dialog id="dlgSponsor" aria-labelledby="kTitle">
+  <div class="dh"><h2 id="kTitle"></h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db"><iframe id="kofi" title="Ko-fi"></iframe>
+    <a class="alt" id="kAlt" href="https://ko-fi.com/ariescar" target="_blank" rel="noopener"></a></div>
+</dialog>
+
+<script>
+{
+const LANGS = [['zh-TW','繁體中文'],['en','English'],['ja','日本語'],['de','Deutsch'],['fr','Français'],['pl','Polski'],['es','Español'],['it','Italiano']];
+const HOME = {'zh-TW':'TW', en:'US', ja:'JP', de:'DE', fr:'FR', pl:'PL', es:'ES', it:'IT'};
+const T = {
+ 'zh-TW': {h1:'全球等待認養與需要幫助的狗', total:'隻狗在名單上', contact:'聯絡我們', sponsor:'贊助我', adopt:'認養區', help:'幫助區',
+   all:'全部國家', more:'顯示更多', loading:'載入中…', empty:'這個國家目前沒有資料。', src:'看原始頁面', waiting:'已等待 {n} 天', needHelp:'需要幫助',
+   goal:'目標', raised:'已募', ref:'收容編號', count:'{n} 隻', other:'其他國家', photo:'照片無法載入',
+   about:'關於這份名單', note:'名單每天自動從下列網站整理，只列出原網站目前仍刊登的狗。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。',
+   code:'開放原始碼', data:'給開發者的資料檔', sources:'資料來源', updated:'最後更新：{d}', stale:'名單超過 30 小時沒有更新。為了不列出可能已被認養或已離世的狗，暫停顯示，等下次更新完成再顯示。'},
+ en: {h1:'Dogs worldwide waiting for a home or for help', total:'dogs on the list', contact:'Contact us', sponsor:'Support me', adopt:'Adopt', help:'Help',
+   all:'All countries', more:'Show more', loading:'Loading…', empty:'No dogs listed for this country right now.', src:'View original listing', waiting:'Waiting {n} days', needHelp:'Needs help',
+   goal:'Goal', raised:'raised', ref:'Shelter ID', count:'{n} dogs', other:'Other countries', photo:'Photo unavailable',
+   about:'About this list', note:'The list is rebuilt every day from the websites listed here and only shows dogs that are still posted there. Photos and text belong to the original websites; please check with the original organisation before adopting or donating.',
+   code:'Open source', data:'Data files for developers', sources:'Sources', updated:'Last updated: {d}', stale:'The list has not been updated for more than 30 hours. So that no dog is shown that may have been adopted or has died, the list is hidden until the next update.'},
+ ja: {h1:'世界で里親や支援を待つ犬たち', total:'頭が掲載中', contact:'お問い合わせ', sponsor:'応援する', adopt:'里親募集', help:'支援募集',
+   all:'すべての国', more:'もっと見る', loading:'読み込み中…', empty:'この国には現在掲載がありません。', src:'元のページを見る', waiting:'{n} 日待っています', needHelp:'支援が必要',
+   goal:'目標', raised:'集まった額', ref:'収容番号', count:'{n} 頭', other:'その他の国', photo:'写真を表示できません',
+   about:'このリストについて', note:'このリストは掲載元のサイトから毎日自動で作成し、現在も掲載中の犬だけを表示しています。写真と内容の権利は掲載元にあります。里親や寄付の前に、掲載元の団体へ直接ご確認ください。',
+   code:'オープンソース', data:'開発者向けデータ', sources:'データの出典', updated:'最終更新：{d}', stale:'名簿が30時間以上更新されていません。譲渡済みや亡くなった犬を表示しないよう、次の更新まで表示を止めています。'},
+ de: {h1:'Hunde weltweit, die ein Zuhause oder Hilfe suchen', total:'Hunde auf der Liste', contact:'Kontakt', sponsor:'Unterstützen', adopt:'Adoption', help:'Hilfe',
+   all:'Alle Länder', more:'Mehr anzeigen', loading:'Wird geladen…', empty:'Für dieses Land gibt es gerade keine Einträge.', src:'Original-Anzeige ansehen', waiting:'Wartet seit {n} Tagen', needHelp:'Braucht Hilfe',
+   goal:'Ziel', raised:'gesammelt', ref:'Tierheim-Nr.', count:'{n} Hunde', other:'Andere Länder', photo:'Foto nicht verfügbar',
+   about:'Über diese Liste', note:'Die Liste wird täglich aus den hier genannten Websites erstellt und zeigt nur Hunde, die dort noch eingetragen sind. Fotos und Texte gehören den Original-Websites; bitte klären Sie Adoption oder Spenden direkt mit der Organisation.',
+   code:'Open Source', data:'Datendateien für Entwickler', sources:'Quellen', updated:'Zuletzt aktualisiert: {d}', stale:'Die Liste wurde seit mehr als 30 Stunden nicht aktualisiert. Damit kein Hund erscheint, der vermittelt oder gestorben sein könnte, wird sie bis zur nächsten Aktualisierung ausgeblendet.'},
+ fr: {h1:'Des chiens du monde entier attendent un foyer ou de l’aide', total:'chiens sur la liste', contact:'Nous contacter', sponsor:'Me soutenir', adopt:'Adopter', help:'Aider',
+   all:'Tous les pays', more:'Afficher plus', loading:'Chargement…', empty:'Aucun chien pour ce pays en ce moment.', src:'Voir l’annonce d’origine', waiting:'En attente depuis {n} jours', needHelp:'Besoin d’aide',
+   goal:'Objectif', raised:'collectés', ref:'N° du refuge', count:'{n} chiens', other:'Autres pays', photo:'Photo indisponible',
+   about:'À propos de cette liste', note:'La liste est reconstruite chaque jour à partir des sites indiqués ici et ne montre que les chiens encore publiés. Photos et textes appartiennent aux sites d’origine ; vérifiez auprès de l’organisation avant d’adopter ou de donner.',
+   code:'Code source ouvert', data:'Fichiers de données pour développeurs', sources:'Sources', updated:'Dernière mise à jour : {d}', stale:"La liste n’a pas été mise à jour depuis plus de 30 heures. Pour ne montrer aucun chien qui pourrait avoir été adopté ou être mort, elle est masquée jusqu’à la prochaine mise à jour."},
+ pl: {h1:'Psy z całego świata czekające na dom lub pomoc', total:'psów na liście', contact:'Kontakt', sponsor:'Wesprzyj mnie', adopt:'Adopcja', help:'Pomoc',
+   all:'Wszystkie kraje', more:'Pokaż więcej', loading:'Wczytywanie…', empty:'Brak psów z tego kraju.', src:'Zobacz oryginalne ogłoszenie', waiting:'Czeka od {n} dni', needHelp:'Potrzebuje pomocy',
+   goal:'Cel', raised:'zebrano', ref:'Nr w schronisku', count:'{n} psów', other:'Inne kraje', photo:'Zdjęcie niedostępne',
+   about:'O tej liście', note:'Lista jest codziennie tworzona z podanych tu stron i pokazuje tylko psy, które nadal są tam ogłoszone. Zdjęcia i teksty należą do stron źródłowych; przed adopcją lub darowizną skontaktuj się bezpośrednio z organizacją.',
+   code:'Otwarty kod', data:'Pliki danych dla programistów', sources:'Źródła', updated:'Ostatnia aktualizacja: {d}', stale:'Lista nie była aktualizowana od ponad 30 godzin. Aby nie pokazywać psów, które mogły zostać adoptowane lub umrzeć, jest ukryta do następnej aktualizacji.'},
+ es: {h1:'Perros de todo el mundo que esperan un hogar o ayuda', total:'perros en la lista', contact:'Contacto', sponsor:'Apóyame', adopt:'Adoptar', help:'Ayudar',
+   all:'Todos los países', more:'Mostrar más', loading:'Cargando…', empty:'No hay perros de este país ahora.', src:'Ver anuncio original', waiting:'Esperando {n} días', needHelp:'Necesita ayuda',
+   goal:'Meta', raised:'recaudados', ref:'N.º del refugio', count:'{n} perros', other:'Otros países', photo:'Foto no disponible',
+   about:'Sobre esta lista', note:'La lista se rehace cada día con los sitios indicados aquí y solo muestra perros que siguen publicados. Las fotos y los textos pertenecen a los sitios originales; antes de adoptar o donar, confírmalo con la organización.',
+   code:'Código abierto', data:'Archivos de datos para desarrolladores', sources:'Fuentes', updated:'Última actualización: {d}', stale:'La lista no se ha actualizado en más de 30 horas. Para no mostrar perros que puedan haber sido adoptados o haber muerto, se oculta hasta la próxima actualización.'},
+ it: {h1:'Cani in tutto il mondo in cerca di casa o di aiuto', total:'cani in elenco', contact:'Contattaci', sponsor:'Sostienimi', adopt:'Adozione', help:'Aiuto',
+   all:'Tutti i paesi', more:'Mostra altri', loading:'Caricamento…', empty:'Nessun cane per questo paese al momento.', src:'Vedi annuncio originale', waiting:'In attesa da {n} giorni', needHelp:'Ha bisogno di aiuto',
+   goal:'Obiettivo', raised:'raccolti', ref:'N. del rifugio', count:'{n} cani', other:'Altri paesi', photo:'Foto non disponibile',
+   about:'Informazioni su questo elenco', note:'L’elenco viene ricostruito ogni giorno dai siti indicati qui e mostra solo i cani ancora pubblicati. Foto e testi appartengono ai siti originali; prima di adottare o donare, verifica direttamente con l’organizzazione.',
+   code:'Codice aperto', data:'File di dati per sviluppatori', sources:'Fonti', updated:'Ultimo aggiornamento: {d}', stale:"L’elenco non viene aggiornato da più di 30 ore. Per non mostrare cani che potrebbero essere stati adottati o essere morti, è nascosto fino al prossimo aggiornamento."},
+};
+const T2 = {
+ 'zh-TW': {close:'關閉', cName:'名字（可不填）', cEmail:'Email（回覆用）', cMsg:'想說的話', cSend:'送出', cSending:'送出中…',
+   cSent:'已送出，謝謝。我們會回信到你填的 Email。', cFail:'送出失敗。請直接寄信到 {d}', sIntro:'專案簡介', sList:'目前讀取的網站',
+   openKofi:'在 Ko-fi 網站開啟', both:'認養區＋幫助區', moreC:'等 {n} 國'},
+ en: {close:'Close', cName:'Name (optional)', cEmail:'Email (for our reply)', cMsg:'Message', cSend:'Send', cSending:'Sending…',
+   cSent:'Sent. Thank you, we will reply to the email you gave.', cFail:'Sending failed. Please email {d} directly.', sIntro:'About the project', sList:'Websites read',
+   openKofi:'Open on Ko-fi', both:'Adopt + Help', moreC:'+{n} more'},
+ ja: {close:'閉じる', cName:'お名前（任意）', cEmail:'メールアドレス（返信用）', cMsg:'お問い合わせ内容', cSend:'送信', cSending:'送信中…',
+   cSent:'送信しました。ご記入のメールアドレスに返信します。', cFail:'送信できませんでした。{d} へ直接メールしてください。', sIntro:'プロジェクトについて', sList:'読み込んでいるサイト',
+   openKofi:'Ko-fi で開く', both:'里親募集＋支援募集', moreC:'ほか {n} か国'},
+ de: {close:'Schließen', cName:'Name (optional)', cEmail:'E-Mail (für die Antwort)', cMsg:'Nachricht', cSend:'Senden', cSending:'Wird gesendet…',
+   cSent:'Gesendet. Danke, wir antworten an die angegebene E-Mail.', cFail:'Senden fehlgeschlagen. Bitte schreiben Sie direkt an {d}.', sIntro:'Über das Projekt', sList:'Gelesene Websites',
+   openKofi:'Auf Ko-fi öffnen', both:'Adoption + Hilfe', moreC:'+{n} weitere'},
+ fr: {close:'Fermer', cName:'Nom (facultatif)', cEmail:'E-mail (pour la réponse)', cMsg:'Message', cSend:'Envoyer', cSending:'Envoi…',
+   cSent:'Envoyé. Merci, nous répondrons à l’e-mail indiqué.', cFail:'Échec de l’envoi. Écrivez directement à {d}.', sIntro:'À propos du projet', sList:'Sites lus',
+   openKofi:'Ouvrir sur Ko-fi', both:'Adopter + Aider', moreC:'+{n} autres'},
+ pl: {close:'Zamknij', cName:'Imię (opcjonalnie)', cEmail:'E-mail (do odpowiedzi)', cMsg:'Wiadomość', cSend:'Wyślij', cSending:'Wysyłanie…',
+   cSent:'Wysłano. Dziękujemy, odpowiemy na podany e-mail.', cFail:'Nie udało się wysłać. Napisz bezpośrednio na {d}.', sIntro:'O projekcie', sList:'Odczytywane strony',
+   openKofi:'Otwórz w Ko-fi', both:'Adopcja + Pomoc', moreC:'+{n} innych'},
+ es: {close:'Cerrar', cName:'Nombre (opcional)', cEmail:'Correo (para responderte)', cMsg:'Mensaje', cSend:'Enviar', cSending:'Enviando…',
+   cSent:'Enviado. Gracias, responderemos al correo indicado.', cFail:'No se pudo enviar. Escribe directamente a {d}.', sIntro:'Sobre el proyecto', sList:'Sitios leídos',
+   openKofi:'Abrir en Ko-fi', both:'Adoptar + Ayudar', moreC:'+{n} más'},
+ it: {close:'Chiudi', cName:'Nome (facoltativo)', cEmail:'E-mail (per la risposta)', cMsg:'Messaggio', cSend:'Invia', cSending:'Invio…',
+   cSent:'Inviato. Grazie, risponderemo all’e-mail indicata.', cFail:'Invio non riuscito. Scrivi direttamente a {d}.', sIntro:'Il progetto', sList:'Siti letti',
+   openKofi:'Apri su Ko-fi', both:'Adozione + Aiuto', moreC:'+{n} altri'},
+};
+for (const k in T2) Object.assign(T[k], T2[k]);
+// cleonap: the memorial service for dogs made by the same team (Alsomind Tech)
+const T3 = {
+ 'zh-TW': {adoptedOn:'已被認養・{d}', cWait:'剛剛已送出。請過一分鐘再送下一封。', cleoFoot:'cleonap：為離開的狗狗建一頁紀念', makerH:'製作者', goCleo:'前往 cleonap', cMail:'改用 Email 寄出',
+   maker:'這份名單由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的狗狗線上紀念服務：為離開的狗狗建一頁紀念，親友可以點一盞燈、留一句話。'},
+ en: {adoptedOn:'Adopted · {d}', cWait:'Your message was just sent. Please wait a minute before sending another.', cleoFoot:'cleonap: a memorial page for a dog who has passed away', makerH:'Made by', goCleo:'Visit cleonap', cMail:'Send by email instead',
+   maker:'This list is made and maintained by cleonap, an online memorial service for dogs run by Alsomind Tech. Families make a page for a dog who has passed away, and friends can light a candle and leave a message.'},
+ ja: {adoptedOn:'里親決定・{d}', cWait:'送信したばかりです。1 分ほどしてから送ってください。', cleoFoot:'cleonap：旅立った犬の追悼ページ', makerH:'制作', goCleo:'cleonap を見る', cMail:'メールで送る',
+   maker:'このリストは cleonap が制作・運営しています。cleonap は Alsomind Tech が運営する犬のためのオンライン追悼サービスです。旅立った犬のページを作り、家族や友人がろうそくを灯し、メッセージを残せます。'},
+ de: {adoptedOn:'Adoptiert · {d}', cWait:'Ihre Nachricht wurde gerade gesendet. Bitte warten Sie eine Minute.', cleoFoot:'cleonap: eine Gedenkseite für einen verstorbenen Hund', makerH:'Erstellt von', goCleo:'Zu cleonap', cMail:'Stattdessen per E-Mail senden',
+   maker:'Diese Liste wird von cleonap erstellt und gepflegt, einem Online-Gedenkdienst für Hunde von Alsomind Tech. Familien legen eine Seite für einen verstorbenen Hund an; Freunde können eine Kerze anzünden und eine Nachricht hinterlassen.'},
+ fr: {adoptedOn:'Adopté · {d}', cWait:'Votre message vient d’être envoyé. Attendez une minute avant d’en envoyer un autre.', cleoFoot:'cleonap : une page souvenir pour un chien disparu', makerH:'Réalisé par', goCleo:'Voir cleonap', cMail:'Envoyer par e-mail',
+   maker:'Cette liste est réalisée et tenue à jour par cleonap, un service de mémorial en ligne pour chiens géré par Alsomind Tech. Les familles créent une page pour un chien disparu ; les proches peuvent allumer une bougie et laisser un message.'},
+ pl: {adoptedOn:'Adoptowany · {d}', cWait:'Wiadomość została właśnie wysłana. Odczekaj minutę przed wysłaniem kolejnej.', cleoFoot:'cleonap: strona pamięci psa, który odszedł', makerH:'Autor', goCleo:'Przejdź do cleonap', cMail:'Wyślij e-mailem',
+   maker:'Tę listę tworzy i prowadzi cleonap, internetowy serwis pamięci psów prowadzony przez Alsomind Tech. Rodziny tworzą stronę psa, który odszedł, a bliscy mogą zapalić świeczkę i zostawić wiadomość.'},
+ es: {adoptedOn:'Adoptado · {d}', cWait:'Tu mensaje se acaba de enviar. Espera un minuto para enviar otro.', cleoFoot:'cleonap: una página en memoria de un perro que se fue', makerH:'Hecho por', goCleo:'Ir a cleonap', cMail:'Enviar por correo',
+   maker:'Esta lista la hace y mantiene cleonap, un servicio de memoriales en línea para perros de Alsomind Tech. Las familias crean una página para un perro que se fue y sus amigos pueden encender una vela y dejar un mensaje.'},
+ it: {adoptedOn:'Adottato · {d}', cWait:'Il messaggio è appena stato inviato. Attendi un minuto prima di inviarne un altro.', cleoFoot:'cleonap: una pagina in ricordo di un cane scomparso', makerH:'Realizzato da', goCleo:'Vai a cleonap', cMail:'Invia via e-mail',
+   maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online per cani gestito da Alsomind Tech. Le famiglie creano una pagina per un cane scomparso e gli amici possono accendere una candela e lasciare un messaggio.'},
+};
+for (const k in T3) Object.assign(T[k], T3[k]);
+const T4 = {
+ 'zh-TW': {dirH:'聯絡與捐款', dirNote:'整個組織的聯絡方式與捐款頁。名單每天增加，只列出網站一年內有更新的組織。', dRescue:'流浪狗單位', dWelfare:'動保組織', dContact:'聯絡頁', dDonate:'捐款', dSite:'網站', dFounded:'{n} 年成立', dCount:'{n} 個組織', dEmpty:'這個國家還沒有資料，名單每天增加。'},
+ en: {dirH:'Contact and donations', dirNote:'Contact details and donation pages for whole organisations. The list grows every day and shows only organisations whose website was updated in the last year.', dRescue:'Rescue groups', dWelfare:'Animal protection', dContact:'Contact', dDonate:'Donate', dSite:'Website', dFounded:'Founded {n}', dCount:'{n} organisations', dEmpty:'Nothing for this country yet. The list grows every day.'},
+ ja: {dirH:'連絡先と寄付', dirNote:'団体全体の連絡先と寄付ページです。リストは毎日増え、1 年以内にサイトが更新された団体だけを載せています。', dRescue:'保護団体・施設', dWelfare:'動物保護団体', dContact:'お問い合わせ', dDonate:'寄付', dSite:'サイト', dFounded:'{n} 年設立', dCount:'{n} 団体', dEmpty:'この国はまだありません。リストは毎日増えます。'},
+ de: {dirH:'Kontakt und Spenden', dirNote:'Kontaktdaten und Spendenseiten ganzer Organisationen. Die Liste wächst täglich und zeigt nur Organisationen, deren Website im letzten Jahr aktualisiert wurde.', dRescue:'Tierheime und Vereine', dWelfare:'Tierschutzorganisationen', dContact:'Kontakt', dDonate:'Spenden', dSite:'Website', dFounded:'Gegründet {n}', dCount:'{n} Organisationen', dEmpty:'Für dieses Land noch nichts. Die Liste wächst täglich.'},
+ fr: {dirH:'Contact et dons', dirNote:'Coordonnées et pages de dons des organisations. La liste s’agrandit chaque jour et ne montre que les organisations dont le site a été mis à jour dans l’année.', dRescue:'Refuges et associations', dWelfare:'Protection animale', dContact:'Contact', dDonate:'Faire un don', dSite:'Site', dFounded:'Fondée en {n}', dCount:'{n} organisations', dEmpty:'Rien pour ce pays pour l’instant. La liste s’agrandit chaque jour.'},
+ pl: {dirH:'Kontakt i darowizny', dirNote:'Dane kontaktowe i strony darowizn całych organizacji. Lista rośnie codziennie i pokazuje tylko organizacje, których strona była aktualizowana w ostatnim roku.', dRescue:'Schroniska i fundacje', dWelfare:'Ochrona zwierząt', dContact:'Kontakt', dDonate:'Wesprzyj', dSite:'Strona', dFounded:'Założona w {n}', dCount:'{n} organizacji', dEmpty:'Brak danych dla tego kraju. Lista rośnie codziennie.'},
+ es: {dirH:'Contacto y donaciones', dirNote:'Datos de contacto y páginas de donación de organizaciones completas. La lista crece cada día y solo muestra organizaciones con la web actualizada en el último año.', dRescue:'Refugios y protectoras', dWelfare:'Protección animal', dContact:'Contacto', dDonate:'Donar', dSite:'Web', dFounded:'Fundada en {n}', dCount:'{n} organizaciones', dEmpty:'Aún no hay datos de este país. La lista crece cada día.'},
+ it: {dirH:'Contatti e donazioni', dirNote:'Contatti e pagine per le donazioni di intere organizzazioni. L’elenco cresce ogni giorno e mostra solo organizzazioni con il sito aggiornato nell’ultimo anno.', dRescue:'Rifugi e associazioni', dWelfare:'Protezione animali', dContact:'Contatti', dDonate:'Dona', dSite:'Sito', dFounded:'Fondata nel {n}', dCount:'{n} organizzazioni', dEmpty:'Nessun dato per questo paese. L’elenco cresce ogni giorno.'}
+};
+for (const k in T4) Object.assign(T[k], T4[k]);
+
+// links to cleonap say where on this site they were clicked, so cleonap's statistics can count them
+const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medium=referral&utm_campaign=dog-roster&utm_content=' + where;
+const SUPPORT = 'support@alsomindtech.com';
+// messages go through FormSubmit (free form-to-email service) to SUPPORT; the code stands for the address
+const FORM_URL = 'https://formsubmit.co/ajax/daa809942b082c224a3b0b4e548ef4c';
+// junk-message checks: FormSubmit drops messages containing these words (at most 20)
+const BLOCK_WORDS = 'casino,viagra,cialis,bitcoin,crypto,forex,betting,porn,escort,loan,seo service,backlinks,guest post,rank your website,web design offer';
+const KOFI = 'https://ko-fi.com/ariescar/?hidefeed=true&widget=true&embed=true&preview=true';
+const AGE_FMT = {
+  'zh-TW': (y,m) => (y ? y + '歲' : '') + (m ? m + '個月' : ''),
+  en: (y,m) => [y ? y + (y > 1 ? ' yrs' : ' yr') : '', m ? m + ' mo' : ''].filter(Boolean).join(' '),
+  ja: (y,m) => (y ? y + '歳' : '') + (m ? m + 'か月' : ''),
+  de: (y,m) => [y ? y + (y > 1 ? ' Jahre' : ' Jahr') : '', m ? m + (m > 1 ? ' Monate' : ' Monat') : ''].filter(Boolean).join(' '),
+  fr: (y,m) => [y ? y + (y > 1 ? ' ans' : ' an') : '', m ? m + ' mois' : ''].filter(Boolean).join(' '),
+  pl: (y,m) => [y ? y + ' l.' : '', m ? m + ' mies.' : ''].filter(Boolean).join(' '),
+  es: (y,m) => [y ? y + (y > 1 ? ' años' : ' año') : '', m ? m + (m > 1 ? ' meses' : ' mes') : ''].filter(Boolean).join(' '),
+  it: (y,m) => [y ? y + (y > 1 ? ' anni' : ' anno') : '', m ? m + (m > 1 ? ' mesi' : ' mese') : ''].filter(Boolean).join(' '),
+};
+const PER = 60;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = {rows:null, kind:'rescue', cc:'', shown:30};
+const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0, broken:new Set(), bad:null};
+const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
+const fmt = n => Number(n).toLocaleString(S.lang);
+let regionNames = null;
+const country = cc => { if (cc === 'XX') return t('other'); try { return regionNames.of(cc) || cc; } catch (e) { return cc; } };
+async function getJSON(u){ const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+
+function tr(s){
+  if (!s) return '';
+  return String(s).split('｜').map(p => { p = p.trim(); const v = S.dict[p]; return v === undefined ? p : v; }).filter(Boolean).join(' · ');
+}
+function age(s){
+  if (!s) return '';
+  const m = String(s).trim().replace(/\s+/g, '').match(/^(?:約)?(?:(\d+)歲)?(?:(\d+)個月)?$/);
+  if (!m || (!m[1] && !m[2])) return tr(s);
+  return (AGE_FMT[S.lang] || AGE_FMT.en)(+m[1] || 0, +m[2] || 0);
+}
+const daysSince = s => { const d = Date.parse(s); return isNaN(d) ? null : Math.max(0, Math.round((Date.now() - d) / 864e5)); };
+function money(need){
+  if (!need || typeof need !== 'object') return '';
+  const f = n => new Intl.NumberFormat(S.lang, {style:'currency', currency:need.cur || 'USD', maximumFractionDigits:0}).format(n);
+  return `${t('goal')} ${f(need.goal)} · ${f(need.raised)} ${t('raised')}`;
+}
+
+function card(d){
+  const img = d.photo ? `<img src="${esc(d.thumb || d.photo)}" ${d.thumb ? `data-full="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
+                      : `<div class="none">${esc(t('photo'))}</div>`;
+  let label = '', done = false;
+  if (d.status === 'adopted' && d.adopted_on) {
+    done = true;
+    label = t('adoptedOn', new Date(d.adopted_on + 'T00:00:00').toLocaleDateString(S.lang, {month:'short', day:'numeric'}));
+  } else if (S.tab === 'help') label = t('needHelp');
+  else { const n = daysSince(d.since); if (n != null && n > 0 && d.src !== 'jmty' && d.src !== 'rescueme') label = t('waiting', fmt(n)); }
+  const basic = [tr(d.breed), tr(d.sex), age(d.age)].filter(Boolean).join(' · ');
+  const where = [d.place, country(d.cc)].filter(Boolean).join(' · ');
+  const note = tr(d.note);
+  const ref = d.link_kind === 'shelter' && d.ref ? `${t('ref')} ${d.ref}` : '';
+  // the photo opens the dog's own page on the original site; a dog marked adopted has no link (its page may be gone)
+  const open = !done && d.link;
+  const ph = open ? `<a class="ph" href="${esc(d.link)}" target="_blank" rel="noopener">${img}</a>` : `<div class="ph">${img}</div>`;
+  return `<article class="card" data-id="${esc(d.id)}">${ph}
+    <p class="label${done ? ' done' : ''}">${esc(label)}</p>
+    <h3 title="${esc(d.name)}">${esc(d.name)}</h3>
+    ${basic ? `<p>${esc(basic)}</p>` : ''}
+    ${where ? `<p>${esc(where)}</p>` : ''}
+    ${d.org && d.org !== d.name ? `<p>${esc(d.org)}</p>` : ''}
+    ${S.tab === 'help' && note ? `<p class="note">${esc(note)}</p>` : ''}
+    ${S.tab === 'help' ? (money(d.need) ? `<p>${esc(money(d.need))}</p>` : '') : (note ? `<p>${esc(note)}</p>` : '')}
+    ${ref ? `<p>${esc(ref)}</p>` : ''}
+    ${open ? `<a class="src" href="${esc(d.link)}" target="_blank" rel="noopener">${esc(t('src'))} →</a>` : ''}</article>`;
+}
+
+async function loadCountry(cc){
+  if (S.cache[cc]) return S.cache[cc];
+  const c = S.sum.countries.find(x => x.cc === cc);
+  const rows = [];
+  for (const fn of (c ? c.files : [])) rows.push(...await getJSON('data/c/' + fn));
+  // dogs marked adopted by the daily run (adopted_on) stay for a while with a label; other non-waiting dogs are hidden
+  return (S.cache[cc] = rows.filter(d => !['reserved','maybe'].includes(d.status) && (d.status !== 'adopted' || d.adopted_on) && seenToday(d)));
+}
+// only dogs the daily run saw today on the original site's current list (a source that failed today is left out);
+// dogs marked adopted stay a while with a label, without a link
+// a source whose daily spot check failed (its dogs' own pages or photos did not open) is left out that day
+function badSources(){
+  if (!S.bad) S.bad = new Set(((S.sum && S.sum.sources) || []).filter(x => x.spot_check && !x.spot_check.passed).map(x => x.id));
+  return S.bad;
+}
+// the list is hidden when the last run that read every source is more than 30 hours old: a dog may have been
+// adopted or have died since, and no run has checked it
+const STALE_HOURS = 30;
+function dataStale(){
+  const at = S.sum && Date.parse(S.sum.full_run_at || S.sum.updated);
+  return !!at && Date.now() - at > STALE_HOURS * 3600e3;
+}
+function seenToday(d){
+  if (badSources().has(d.src)) return false;
+  if (dataStale() && !(d.status === 'adopted' && d.adopted_on)) return false;
+  return (d.status === 'adopted' && d.adopted_on) || !S.sum || !S.sum.date || d.checked === S.sum.date;
+}
+async function loadHelp(){ if (!S.help) S.help = (await getJSON('data/help.json')).filter(seenToday); return S.help; }
+
+function countries(){
+  if (S.tab === 'help') {
+    const by = {};
+    for (const d of S.help || []) by[d.cc || 'XX'] = (by[d.cc || 'XX'] || 0) + 1;
+    return Object.entries(by).sort((a,b) => b[1] - a[1]);
+  }
+  return S.sum.countries.map(c => [c.cc, c.count]);
+}
+function fillCountries(){
+  const list = countries();
+  if (!list.some(([cc]) => cc === S.cc)) {
+    const want = preferredCountry();
+    S.cc = list.some(([cc]) => cc === want) ? want : (list[0] || ['ALL'])[0];
+  }
+  $('cc').innerHTML = (S.tab === 'help' ? `<option value="ALL">${esc(t('all'))}</option>` : '') +
+    list.map(([cc,n]) => `<option value="${esc(cc)}">${esc(country(cc))}${/^(zh|ja)/.test(S.lang) ? '（' + fmt(n) + '）' : ' (' + fmt(n) + ')'}</option>`).join('');
+  $('cc').value = S.cc;
+}
+function preferredCountry(){
+  // a visitor whose browser says e.g. en-GB or es-MX starts on that country, if it has dogs
+  const base = S.lang === 'zh-TW' ? 'zh' : S.lang;
+  const avail = new Set(countries().map(x => x[0]));
+  for (const l of navigator.languages || [navigator.language || '']) {
+    const [b, r] = l.split('-');
+    if ((b || '').toLowerCase() === base && r && avail.has(r.toUpperCase())) return r.toUpperCase();
+  }
+  return HOME[S.lang] || 'US';
+}
+
+async function render(){
+  const tok = ++S.tok;
+  $('list').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
+  $('more').hidden = true;
+  let rows;
+  try {
+    if (S.tab === 'help') { await loadHelp(); fillCountries(); rows = S.cc === 'ALL' ? S.help : S.help.filter(d => (d.cc || 'XX') === S.cc); }
+    else { fillCountries(); rows = await loadCountry(S.cc); }
+  } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  if (tok !== S.tok) return;
+  $('count').textContent = t('count', fmt(rows.length));
+  if (!rows.length) { $('list').innerHTML = `<p class="empty">${esc(t(dataStale() ? 'stale' : 'empty'))}</p>`; return; }
+  // dogs whose photo did not open in this browser go to the end of the list
+  if (S.broken.size) rows = [...rows.filter(d => !S.broken.has(d.id)), ...rows.filter(d => S.broken.has(d.id))];
+  $('list').innerHTML = '<div class="grid">' + rows.slice(0, S.shown).map(card).join('') + '</div>';
+  $('more').hidden = rows.length <= S.shown;
+}
+
+function texts(){
+  document.documentElement.lang = S.lang === 'zh-TW' ? 'zh-Hant' : S.lang;
+  $('h1').textContent = t('h1'); $('totalLabel').textContent = t('total');
+  $('contact').textContent = t('contact'); $('sponsor').textContent = t('sponsor');
+  $('t-adopt').textContent = t('adopt'); $('t-help').textContent = t('help'); $('more').textContent = t('more');
+  $('fSources').textContent = t('sources');
+  $('cTitle').textContent = t('contact'); $('lName').textContent = t('cName'); $('lEmail').textContent = t('cEmail');
+  $('lMsg').textContent = t('cMsg'); $('cSend').textContent = t('cSend');
+  $('kTitle').textContent = t('sponsor'); $('kAlt').textContent = t('openKofi') + ' →';
+  for (const b of document.querySelectorAll('[data-close]')) b.setAttribute('aria-label', t('close'));
+  $('sTitle').textContent = t('sources'); $('sNote').textContent = t('note');
+  $('sIntroH').textContent = t('sIntro'); $('sListH').textContent = t('sList');
+  $('sCode').textContent = t('code') + ' (GitHub)'; $('sData').textContent = t('data');
+  $('fCleo').textContent = t('cleoFoot'); $('sMakerH').textContent = t('makerH'); $('sMaker').textContent = t('maker');
+  $('sCleo').textContent = t('goCleo') + ' →';
+  $('fCleo').href = cleo('footer'); $('sCleo').href = cleo('sources');
+  if (S.sum) {
+    $('total').textContent = fmt((S.sum.total || 0) + (S.sum.help_total || 0));
+    $('sUpdated').textContent = t('updated', new Date(S.sum.updated).toLocaleString(S.lang, {dateStyle:'medium', timeStyle:'short'}));
+  }
+  if (!$('viewSources').hidden) { renderSources(); renderDir(); }
+}
+
+/* ---- sources page: the project description from GitHub (README.md) and the websites read today ---- */
+const LINK = /(https?:\/\/[^\s（）()，。]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)/;
+function readmeBlocks(lines){  // keep the same rules as readme_blocks() in scraper/translate.py
+  const out = []; let para = '';
+  const flush = () => { if (para) out.push(['p', para]); para = ''; };
+  for (const raw of lines) {
+    const l = raw.trim(); let m;
+    if (!l || l.startsWith('|')) { flush(); continue; }
+    if ((m = l.match(/^#\s+(.*)$/))) { flush(); out.push(['h', m[1].trim()]); continue; }
+    if ((m = l.match(/^(?:-|\d+\.)\s+(.*)$/))) { flush(); out.push(['li', m[1].trim()]); continue; }
+    para += l;
+  }
+  flush();
+  return out;
+}
+function readmeParts(md){
+  const parts = {intro:[], sources:[]}; let cur = 'intro';
+  for (const l of md.replace(/\r/g, '').split('\n')) {
+    if (l.startsWith('## ')) { cur = l.slice(3).trim() === '資料來源' ? 'sources' : null; continue; }
+    if (cur) parts[cur].push(l);
+  }
+  return {intro: readmeBlocks(parts.intro), sources: readmeBlocks(parts.sources)};
+}
+function inline(text){
+  return text.split(LINK).map((p, i) => {
+    if (i % 2) return p.includes('@') && !p.startsWith('http') ? `<a href="mailto:${esc(p)}">${esc(p)}</a>`
+                                                               : `<a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`;
+    const k = p.trim(); if (!k) return esc(p);
+    const v = S.dict[k];
+    if (v === undefined) return esc(p);
+    // a translated label right before a link needs a space in languages written with spaces ("Website: https://…")
+    const gap = /\s$/.test(p) || (/[:A-Za-z0-9)]$/.test(v) && !/^(zh|ja)/.test(S.lang)) ? ' ' : '';
+    return esc((/^\s/.test(p) ? ' ' : '') + v + gap);
+  }).join('');
+}
+function blocksHTML(blocks){
+  let html = '', inList = false;
+  for (const [kind, text] of blocks) {
+    if (kind === 'li' && !inList) { html += '<ul>'; inList = true; }
+    if (kind !== 'li' && inList) { html += '</ul>'; inList = false; }
+    html += kind === 'h' ? `<h3>${inline(text)}</h3>` : kind === 'li' ? `<li>${inline(text)}</li>` : `<p>${inline(text)}</p>`;
+  }
+  return html + (inList ? '</ul>' : '');
+}
+async function loadReadme(){
+  if (S.readme !== null) return S.readme;
+  for (const u of ['README.md', 'https://raw.githubusercontent.com/AlsomindTech/world-dog-roster/main/README.md']) {
+    try { const r = await fetch(u, {cache:'no-cache'}); if (r.ok) return (S.readme = await r.text()); } catch (e) {}
+  }
+  return (S.readme = '');
+}
+async function renderSources(){
+  const parts = readmeParts(await loadReadme());
+  $('sIntro').innerHTML = blocksHTML(parts.intro);
+  $('sRules').innerHTML = blocksHTML(parts.sources);
+  const lists = {adopt:t('adopt'), help:t('help'), both:t('both')};
+  const rows = (S.sum ? S.sum.sources : []).filter(x => x.id !== 'orgs' && x.url && (x.ok || x.count))
+    .sort((a, b) => (b.count || 0) - (a.count || 0));
+  $('sList').innerHTML = rows.map(x => {
+    const cc = (x.countries || []).filter(c => c !== 'XX');
+    const where = cc.slice(0, 3).map(country).join('、') + (cc.length > 3 ? ' ' + t('moreC', cc.length - 3) : '');
+    const meta = [where, lists[x.list] || '', t('count', fmt(x.count || 0))].filter(Boolean).join(' · ');
+    return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name.replace(/（.*?）/g, ''))}</a><span class="meta">${esc(meta)}</span></li>`;
+  }).join('');
+}
+/* ---- contact and donation directory (data/directory.json, built up by scraper/directory.py) ---- */
+async function renderDir(){
+  if (D.rows === null) { try { D.rows = (await fetch('data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
+  $('dirH').textContent = t('dirH'); $('dirNote').textContent = t('dirNote');
+  $('d-rescue').textContent = t('dRescue'); $('d-welfare').textContent = t('dWelfare');
+  $('d-rescue').setAttribute('aria-selected', D.kind === 'rescue'); $('d-welfare').setAttribute('aria-selected', D.kind === 'welfare');
+  const mine = D.rows.filter(d => d.kind === D.kind);
+  const counts = {}; for (const d of mine) counts[d.cc || 'XX'] = (counts[d.cc || 'XX'] || 0) + 1;
+  const ccs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  $('dirCc').innerHTML = `<option value="">${esc(t('all'))} (${fmt(mine.length)})</option>` +
+    ccs.map(c => `<option value="${c}"${c === D.cc ? ' selected' : ''}>${esc(country(c))} (${fmt(counts[c])})</option>`).join('');
+  const rows = mine.filter(d => !D.cc || (d.cc || 'XX') === D.cc);
+  $('dirCount').textContent = t('dCount', fmt(rows.length));
+  $('dirList').innerHTML = rows.length ? rows.slice(0, D.shown).map(d => {
+    const links = [];
+    if (d.site) links.push(`<a href="${esc(d.site)}" target="_blank" rel="noopener">${esc(t('dSite'))}</a>`);
+    if (d.contact_page) links.push(`<a href="${esc(d.contact_page)}" target="_blank" rel="noopener">${esc(t('dContact'))}</a>`);
+    for (const e of (d.emails || []).slice(0, 2)) links.push(`<a href="mailto:${esc(e)}">${esc(e)}</a>`);
+    for (const p of (d.phones || d.phones_given || []).slice(0, 2)) links.push(`<a href="tel:${esc(p.replace(/[^\d+]/g, ''))}">${esc(p)}</a>`);
+    if (d.donate_page) links.push(`<a href="${esc(d.donate_page)}" target="_blank" rel="noopener"><b>${esc(t('dDonate'))}</b></a>`);
+    const meta = [country(d.cc || 'XX'), d.founded ? t('dFounded', d.founded) : ''].filter(Boolean).join(' · ');
+    return `<li><span><b>${esc(d.name)}</b></span><span class="meta">${esc(meta)}</span><span class="links2">${links.join('')}</span></li>`;
+  }).join('') : `<li><span class="meta">${esc(t('dEmpty'))}</span></li>`;
+  $('dirMore').hidden = rows.length <= D.shown; $('dirMore').textContent = t('more');
+}
+function route(){
+  const src = location.hash === '#sources';
+  $('viewList').hidden = src; $('viewSources').hidden = !src;
+  if (src) { renderSources(); renderDir(); window.scrollTo(0, 0); }
+}
+
+/* ---- pop-up windows ---- */
+function openDlg(d){ if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+function closeDlg(d){ if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+async function sendForm(e){
+  e.preventDefault();
+  const f = e.target, st = $('cStatus');
+  const name = $('cName').value.trim(), email = $('cEmail').value.trim(), message = $('cMsg').value.trim();
+  // spam programs fill the hidden field or send within a moment of the window opening: show "sent" and send nothing
+  if (f.elements._honey.value || Date.now() - S.opened < 4000) { st.className = 'msg ok'; st.textContent = t('cSent'); f.reset(); return; }
+  if (Date.now() - S.lastSent < 60000) { st.className = 'msg'; st.textContent = t('cWait'); return; }  // one message a minute
+  $('cSend').disabled = true; st.className = 'msg'; st.textContent = t('cSending');
+  try {
+    const r = await fetch(FORM_URL, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify({name, email, message, _replyto: email, _subject: 'world dog roster：' + (name || email),
+        _template: 'table', _blacklist: BLOCK_WORDS, page: location.href, language: S.lang})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+    st.className = 'msg ok'; st.textContent = t('cSent'); f.reset(); S.lastSent = Date.now();
+  } catch (err) {
+    // tell the visitor what happened and give a way that always works: their own email program
+    const mail = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('world dog roster：' + (name || email)) +
+      '&body=' + encodeURIComponent(message + (name ? '\n\n' + name : ''));
+    st.className = 'msg bad';
+    st.innerHTML = `${esc(t('cFail', SUPPORT))}<span class="why">${esc(String(err.message || err))}</span>` +
+      `<a class="btn ghost" href="${esc(mail)}">${esc(t('cMail'))}</a>`;
+  } finally { $('cSend').disabled = false; }
+}
+
+async function setLang(lang, keepCountry){
+  S.lang = lang; $('lang').value = lang;
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  try { regionNames = new Intl.DisplayNames([lang], {type:'region'}); } catch (e) { regionNames = null; }
+  try { S.dict = await getJSON(`data/i18n/${lang}.json`); } catch (e) { S.dict = {}; }
+  if (!keepCountry) S.cc = null;
+  texts();
+  S.shown = PER;
+  await render();
+}
+function startLang(){
+  const q = new URLSearchParams(location.search).get('lang');
+  let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const codes = LANGS.map(l => l[0]);
+  if (q && codes.includes(q)) return q;
+  if (saved && codes.includes(saved)) return saved;
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    if (/^zh/i.test(l)) return 'zh-TW';
+    const b = l.split('-')[0].toLowerCase();
+    if (codes.includes(b)) return b;
+  }
+  return 'en';
+}
+
+document.addEventListener('error', e => {
+  const el = e.target; if (!(el instanceof HTMLImageElement)) return;
+  if (el.dataset.full) { const f = el.dataset.full; delete el.dataset.full; el.src = f; return; }
+  const box = document.createElement('div'); box.className = 'none'; box.textContent = t('photo');
+  const art = el.closest('article.card');
+  el.replaceWith(box);
+  if (art && art.dataset.id) { S.broken.add(art.dataset.id); if (art.parentNode) art.parentNode.appendChild(art); }
+}, true);
+$('lang').innerHTML = LANGS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
+$('lang').onchange = e => setLang(e.target.value, false);
+$('cc').onchange = e => { S.cc = e.target.value; S.shown = PER; render(); };
+for (const tab of ['adopt','help']) $('t-' + tab).onclick = () => {
+  S.tab = tab; S.shown = PER;
+  for (const x of ['adopt','help']) $('t-' + x).setAttribute('aria-selected', String(x === tab));
+  S.cc = null; render();
+};
+$('more').onclick = () => { S.shown += PER * 2; render(); };
+$('d-rescue').onclick = () => { D.kind = 'rescue'; D.cc = ''; D.shown = 30; renderDir(); };
+$('d-welfare').onclick = () => { D.kind = 'welfare'; D.cc = ''; D.shown = 30; renderDir(); };
+$('dirCc').onchange = e => { D.cc = e.target.value; D.shown = 30; renderDir(); };
+$('dirMore').onclick = () => { D.shown += 60; renderDir(); };
+$('contact').onclick = () => { $('cStatus').textContent = ''; S.opened = Date.now(); openDlg($('dlgContact')); };
+$('sponsor').onclick = () => { if (!$('kofi').src) $('kofi').src = KOFI; openDlg($('dlgSponsor')); };
+$('cForm').addEventListener('submit', sendForm);
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => closeDlg(b.closest('dialog'));
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) closeDlg(d); });
+window.addEventListener('hashchange', route);
+document.querySelector('.brand').onclick = e => {
+  if (location.hash === '#sources') { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); route(); }
+};
+
+(async () => {
+  S.lang = startLang();
+  try { S.sum = await getJSON('data/summary.json'); } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+  route();
+  await setLang(S.lang, false);
+})();
+}
+</script>
+</body>
+</html>
