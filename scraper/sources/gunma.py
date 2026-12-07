@@ -25,7 +25,7 @@ def parse(html_text, base):
         a = h.find("a", href=True)
         p = h.find_next_sibling("p")
         img = p.find("img") if p else None
-        if not a or not img or not re.search(r"/page/\d+\.html$", a["href"]):
+        if not a or not re.search(r"/page/\d+\.html$", a["href"]):
             continue
         title = clean(a.get_text(" "))
         nm = re.search(r"ニックネーム[：:]\s*(.+?)(?:ちゃん|くん|君)?（管理番号\s*([\d-]+)）", title)
@@ -42,7 +42,7 @@ def parse(html_text, base):
             neutered = True
         rec = {"id": "jp-gunma-" + (ref or re.sub(r"\D", "", a["href"])), "cc": "JP", "name": name[:60], "breed": breed,
                "sex": sex, "age": age, "place": "群馬県", "org": "群馬県動物愛護センター", "status": "listed",
-               "photo": urljoin(base, img.get("src", "")), "link": urljoin(base, a["href"]), "ref": ref,
+               "photo": urljoin(base, img.get("src", "")) if img and img.get("src") else "", "link": urljoin(base, a["href"]), "ref": ref,
                "note": "、".join(parts[3:])[:100], "since": ref[:4] if re.match(r"20\d\d", ref) else ""}
         if len(parts) > 3:
             rec["color"] = parts[3]

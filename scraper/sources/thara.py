@@ -36,7 +36,7 @@ def parse(html_text, base):
         a = card.select_one("a[href*='helpproject_ct?i_id=']")
         h = card.select_one(".card-title")
         img = card.find("img")
-        if not a or not h or not img:
+        if not a or not h:  # a dog with no photo is kept (lower tier)
             continue
         m = re.search(r"i_id=(\d+)", a["href"])
         title = clean(h.get_text())
@@ -46,7 +46,7 @@ def parse(html_text, base):
         name = re.sub(r"^\s*(?:20\d\d[/.-]\d{1,2}[/.-]\d{1,2}|1[01]\d[-/.]\d{1,2}[-/.]\d{1,2})\s*", "", title)
         rec = {"id": "tw-thara-" + m.group(1), "cc": "TW", "name": name[:60], "breed": "", "sex": "", "age": "",
                "place": "嘉義、台南", "org": "台灣流浪動物救援協會", "status": "listed",
-               "photo": urljoin(base, img.get("data-original") or img.get("src") or ""),
+               "photo": urljoin(base, img.get("data-original") or img.get("src") or "") if img else "",
                "link": urljoin(base, a["href"]), "note": title[:100], "since": _date(title)}
         if kind == "help":
             rec.update({"status": "help", "list": "help", "note": "救援或醫療中，徵求助養｜" + title[:90]})

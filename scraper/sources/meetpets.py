@@ -20,13 +20,13 @@ def parse(html_text):
     for item in soup.select("div.view-item-pets-dog"):
         a = item.select_one(".view-data-node-title a")
         img = item.find("img")
-        if not a or not img:
+        if not a:  # a dog with no photo is kept (lower tier)
             continue
         node = re.search(r"/content/(\d+)", a["href"])
         if not node:
             continue
         title = clean(a.get_text())
-        thumb = img.get("src", "")
+        thumb = img.get("src", "") if img else ""
         photo = thumb.replace("/imagecache/pet_promo_100x75/", "/imagecache/normal/")
         field = lambda cls: clean((item.select_one(cls) or BeautifulSoup("", "lxml")).get_text())
         name = field(".view-data-node-data-field-pet-name-field-pet-name-value") or title

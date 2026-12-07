@@ -20,7 +20,7 @@ def parse(html_text, base, kind):
     for card in soup.select("div.teaser-item"):
         a = card.select_one("a[href*='/dog/']")
         img = card.select_one("img[src*='/media/zoo/']")
-        if not a or not img:
+        if not a:  # a dog with no photo is kept (lower tier)
             continue
         link = urljoin(base, a["href"])
         meta = [clean(li.get_text()) for li in card.select("li.element")]
@@ -30,7 +30,7 @@ def parse(html_text, base, kind):
         name = clean(a.get("title") or a.get_text())
         rec = {"id": f"tw-cawia-{num or link.rsplit('/', 1)[-1]}", "cc": "TW", "name": name[:60], "breed": "",
                "sex": sex, "age": age, "place": "新北市三芝", "org": "金汪汪流浪動物家園", "status": "listed",
-               "photo": urljoin(base, img["src"]), "link": link, "note": ""}
+               "photo": urljoin(base, img["src"]) if img else "", "link": link, "note": ""}
         if kind == "help":
             rec.update({"id": rec["id"] + "-sponsor", "status": "help", "list": "help",
                         "note": "園區長住狗，徵求每月助養（您認我養）"})

@@ -34,11 +34,11 @@ def parse_list(html_text, base):
     out = []
     for a in soup.select("a.animal-showcase[href]"):
         img, h = a.find("img"), a.select_one(".title")
-        if not img or "/pets/" not in a["href"]:
+        if "/pets/" not in a["href"]:  # a dog with no photo is kept (lower tier)
             continue
-        photo = urljoin(base, img.get("src", ""))
+        photo = urljoin(base, img.get("src", "")) if img and img.get("src") else ""
         up = re.search(r"/uploads/(20\d\d)/(\d\d)/", photo)
-        out.append({"link": urljoin(base, a["href"]), "name": clean(h.get_text() if h else img.get("alt", "")),
+        out.append({"link": urljoin(base, a["href"]), "name": clean(h.get_text() if h else (img.get("alt", "") if img else "")),
                     "photo": photo, "uploaded": f"{up.group(1)}-{up.group(2)}" if up else ""})
     return out
 

@@ -22,7 +22,7 @@ def parse(html_text, base):
         a = card.select_one("h2 a[href*='/kams/adopt/']") or card.select_one("a[href*='/kams/adopt/']")
         img = card.find("img")
         info = card.select_one("p.text-secondary")
-        if not a or not img or not info:
+        if not a or not info:  # a dog with no photo is kept (lower tier)
             continue
         m = re.search(r"/kams/adopt/(\d+)", a["href"])
         lines = [clean(x) for x in info.stripped_strings]
@@ -34,7 +34,7 @@ def parse(html_text, base):
         rec = {"id": "kr-kara-" + m.group(1), "cc": "KR", "name": clean(a.get_text())[:60], "breed": "",
                "sex": "母" if "암컷" in sexline else "公" if "수컷" in sexline else "未標示",
                "age": f"{born.group(1)}年生（推估）" if born else "", "place": "서울", "org": "동물권행동 카라 KARA",
-               "status": "listed", "photo": urljoin(base, img.get("src", "")), "link": urljoin(base, a["href"]),
+               "status": "listed", "photo": urljoin(base, img.get("src", "")) if img and img.get("src") else "", "link": urljoin(base, a["href"]),
                "note": " / ".join(rest)[:100]}
         if "중성화 O" in sexline:
             rec["neutered"] = True

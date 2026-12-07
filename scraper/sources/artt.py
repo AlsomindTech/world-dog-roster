@@ -20,7 +20,7 @@ def fetch(f):
     for box in soup.select("div.case-li"):
         a = box.find("a", href=True)
         img = box.find("img")
-        if not a or not img:
+        if not a:  # a case with no photo is kept (lower tier)
             continue
         m = re.search(r"id=(\d+)", a["href"])
         title = clean(a.get("title") or box.get_text(" "))
@@ -36,7 +36,7 @@ def fetch(f):
         year = re.search(r"\((\d{4})\)", title)
         recs.append({"id": "tw-artt-" + m.group(1), "cc": "TW", "name": re.sub(r"\s*\(\d{4}\)\s*$", "", title)[:60],
                      "breed": "", "sex": "", "age": "", "place": "", "org": "台灣動物緊急救援小組", "status": "help",
-                     "photo": img.get("src", ""), "link": link, "note": "醫療個案，接受捐款",
+                     "photo": img.get("src", "") if img else "", "link": link, "note": "醫療個案，接受捐款",
                      "since": year.group(1) if year else "", "list": "help"})
     EXTRA["cases"] = len(recs)
     return recs
