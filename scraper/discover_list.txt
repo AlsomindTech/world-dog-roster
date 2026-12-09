@@ -1,3 +1,2 @@
-# round 20: Taiwan government data, first 1000 rows, to see whether OPEN dogs carry a closing date (animal_closeddate); Zoetermeer real address
-tw_api	https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL&$top=1000&$skip=0
-zoetermeer	https://dierentehuiszoetermeer.nl/
+# round 21: may programs read the Taiwan pet registration site photos? (robots.txt of www.pet.gov.tw)
+pet_photo	https://www.pet.gov.tw/upload/pic/572d38d1-d2df-409b-8931-69d3c295c1eb.jpg
