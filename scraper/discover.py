@@ -1,13 +1,17 @@
 """Look at candidate websites from the GitHub runner: robots.txt answer, page status, size, pictures, newest dates.
 
 Reads scraper/discover_list.txt (key<TAB>url per line). Writes probe-out/report.txt and probe-out/raw/<key>.gz.
+A key that ends with "+" is a site's front page: the links on it that look like the dog adoption list are
+also opened (at most 3, same site only, robots.txt still applies) and saved as <key>~1.gz, <key>~2.gz ...
+Links to shared adoption-list services (Shelterluv, ShelterManager, Petfinder ...) found on any page are logged.
+The whole check stops starting new pages after 24 minutes, so the report is always saved.
 """
 import gzip
 import os
 import re
 import sys
 import time
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper.common import Fetcher  # noqa: E402
@@ -15,9 +19,23 @@ from scraper.common import Fetcher  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = "probe-out"
 os.makedirs(f"{OUT}/raw", exist_ok=True)
-f = Fetcher(delay=1.0, timeout=45)
+f = Fetcher(delay=1.0, timeout=25)
 lines = []
 DATE = re.compile(r"(20[12]\d)[-/.年](\d{1,2})[-/.月](\d{1,2})")
+START = time.time()
+BUDGET = 24 * 60
+# words that a link to a dog adoption list usually has, in the languages we read
+LINKWORD = re.compile(
+    r"adopt|adop[cç]|adoz|adoç|rehom|re-hom|vermitt|zuhause|hunde|\bhund|chiens?\b|perros?\b|\bcani\b|\bcane\b|"
+    r"\bpsy\b|\bpsi\b|\bpsa\b|honden|hundar|hunder|koir|kutya|örökbe|caini|câini|sahiplen|köpek|собак|пристр|"
+    r"\bdogs\b|posvoj|udomi|osvoj|koerad|suņ|šun|zwierz|zvier|zvír|zvir|σκυλ|υιοθ|find-a-pet|findapet|available|our-dogs|"
+    r"譲渡|里親|飼い主|犬|입양|강아지|반려견|領養|認養", re.I)
+NOTWORD = re.compile(r"\bcats?\b|katze|\bchats?\b|gatos?\b|gatti|\bkot|mačk|猫|고양이|facebook|instagram|twitter|"
+                     r"youtube|tiktok|login|cart|shop|donat|spende|news|blog|mailto:|tel:|\.pdf|\.jpe?g|\.png|#",
+                     re.I)
+PLATFORM = re.compile(r"(?:shelterluv\.com|sheltermanager\.com|petfinder\.com|petango\.com|24petconnect\.com|"
+                      r"petstablished\.com|rescuegroups\.org|adoptapet\.com|shelterbuddy\.com|petpoint|"
+                      r"tierheimsoftware|tiervermittlung)[^\"'<>\s]{0,120}", re.I)
 
 
 def log(s):
@@ -25,48 +43,36 @@ def log(s):
     lines.append(s)
 
 
+def out_of_time():
+    return time.time() - START > BUDGET
+
+
 seen_robots = set()
-for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
-    raw = raw.strip()
-    if not raw or raw.startswith("#"):
-        continue
-    key, url = raw.split(None, 1)
-    if key == "source":  # run one source reader the way the daily run does
-        import importlib
-        t = time.time()
-        try:
-            mod = importlib.import_module(f"scraper.sources.{url.strip()}")
-            recs = mod.fetch(f)
-            photo = [x for x in recs if x.get("photo")]
-            helps = sum(1 for x in photo if x.get("list") == "help")
-            newest = max((x.get("since") or "" for x in photo), default="")
-            log(f"OK   source {url}: {len(photo)} dogs with photo (help list {helps}, adoption {len(photo) - helps}) "
-                f"newest={newest or '-'} {time.time() - t:.0f}s extra={getattr(mod, 'EXTRA', {})} "
-                f"e.g. {[(x['name'], x['photo'][:70]) for x in photo[:2]]}")
-            os.makedirs(f"{OUT}/sources", exist_ok=True)
-            import json
-            with open(f"{OUT}/sources/{url.strip()}.json", "w", encoding="utf-8") as fh:
-                json.dump(photo, fh, ensure_ascii=False, indent=0)
-        except Exception as e:
-            log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]}")
-        continue
-    p = urlparse(url)
+
+
+def robots_copy(p):
     base = f"{p.scheme}://{p.netloc}"
-    if base not in seen_robots:
-        seen_robots.add(base)
-        try:
-            r = f.s.get(base + "/robots.txt", timeout=20)
-            with gzip.open(f"{OUT}/raw/robots_{p.netloc}.gz", "wb") as g:
-                g.write(r.content[:200000])
-        except Exception as e:
-            log(f"     robots {p.netloc}: {type(e).__name__}")
+    if base in seen_robots:
+        return
+    seen_robots.add(base)
+    try:
+        r = f.s.get(base + "/robots.txt", timeout=15)
+        with gzip.open(f"{OUT}/raw/robots_{p.netloc}.gz", "wb") as g:
+            g.write(r.content[:200000])
+    except Exception as e:
+        log(f"     robots {p.netloc}: {type(e).__name__}")
+
+
+def look(key, url, indent=""):
+    """Open one page; save it; log one line. Returns the page text, or "" when it was not read."""
+    p = urlparse(url)
+    robots_copy(p)
     t = time.time()
     try:
-        ok = f.allowed(url)
-        if not ok:
-            log(f"NO   {key}: robots.txt says no ({f.robots_status.get(base)}) {url}")
-            continue
-        r = f.get(url, timeout=60)
+        if not f.allowed(url):
+            log(f"{indent}NO   {key}: robots.txt says no ({f.robots_status.get(f'{p.scheme}://{p.netloc}')}) {url}")
+            return ""
+        r = f.get(url, timeout=25, retries=0)
         body = r.content[:8_000_000]
         with gzip.open(f"{OUT}/raw/{key}.gz", "wb") as g:
             g.write(body)
@@ -75,12 +81,78 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
         dates = sorted({f"{y}-{int(m):02d}-{int(d):02d}" for y, m, d in DATE.findall(text)
                         if 1 <= int(m) <= 12 and 1 <= int(d) <= 31})
         title = re.search(r"<title[^>]*>(.*?)</title>", text, re.S | re.I)
-        log(f"{'OK  ' if r.status_code == 200 else 'BAD '} {key}: {r.status_code} {len(r.content)}B {time.time() - t:.1f}s "
-            f"ct={r.headers.get('content-type', '-')[:40]} head={r.content[:4].hex()} "
+        log(f"{indent}{'OK  ' if r.status_code == 200 else 'BAD '} {key}: {r.status_code} {len(r.content)}B "
+            f"{time.time() - t:.1f}s ct={r.headers.get('content-type', '-')[:40]} head={r.content[:4].hex()} "
             f"img={imgs} newest={dates[-3:] if dates else '-'} final={r.url[:90]} "
             f"title={(title.group(1).strip()[:60] if title else '-')!r}")
+        plats = sorted({m.group(0)[:90] for m in PLATFORM.finditer(text)})
+        if plats:
+            log(f"{indent}     uses: {plats[:4]}")
+        return text if r.status_code == 200 else ""
     except Exception as e:
-        log(f"FAIL {key}: {type(e).__name__}: {str(e)[:150]} {url}")
+        log(f"{indent}FAIL {key}: {type(e).__name__}: {str(e)[:150]} {url}")
+        return ""
+
+
+def list_links(text, url):
+    """Links on a front page that look like the dog adoption list, best first (same site only)."""
+    host = urlparse(url).netloc.lower()
+    site = host[4:] if host.startswith("www.") else host
+    found = {}
+    for m in re.finditer(r"<a\b[^>]*?href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", text, re.I | re.S):
+        href, label = m.group(1).strip(), re.sub(r"<[^>]+>", " ", m.group(2))
+        label = re.sub(r"\s+", " ", label).strip()[:80]
+        link = urljoin(url, href)
+        lp = urlparse(link)
+        if lp.scheme not in ("http", "https") or not lp.netloc.lower().endswith(site):
+            continue
+        if link.rstrip("/") == url.rstrip("/") or NOTWORD.search(href) or NOTWORD.search(label):
+            continue
+        score = len(LINKWORD.findall(href)) * 2 + len(LINKWORD.findall(label))
+        if score:
+            link = link.split("#")[0]
+            found[link] = max(found.get(link, 0), score)
+    return [u for u, _ in sorted(found.items(), key=lambda kv: -kv[1])]
+
+
+for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
+    raw = raw.strip()
+    if not raw or raw.startswith("#"):
+        continue
+    if out_of_time():
+        log(f"SKIP (time) {raw[:120]}")
+        continue
+    key, url = raw.split(None, 1)
+    url = url.strip()
+    if key == "source":  # run one source reader the way the daily run does
+        import importlib
+        t = time.time()
+        try:
+            mod = importlib.import_module(f"scraper.sources.{url}")
+            recs = mod.fetch(f)
+            photo = [x for x in recs if x.get("photo")]
+            helps = sum(1 for x in photo if x.get("list") == "help")
+            newest = max((x.get("since") or "" for x in photo), default="")
+            log(f"OK   source {url}: {len(photo)} dogs with photo (help list {helps}, adoption {len(photo) - helps}) "
+                f"no photo {len(recs) - len(photo)} newest={newest or '-'} {time.time() - t:.0f}s "
+                f"extra={getattr(mod, 'EXTRA', {})} e.g. {[(x['name'], (x.get('photo') or '')[:70]) for x in recs[:2]]}")
+            os.makedirs(f"{OUT}/sources", exist_ok=True)
+            import json
+            with open(f"{OUT}/sources/{url}.json", "w", encoding="utf-8") as fh:
+                json.dump(recs, fh, ensure_ascii=False, indent=0)
+        except Exception as e:
+            log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]}")
+        continue
+    follow = key.endswith("+")
+    key = key.rstrip("+")
+    text = look(key, url)
+    if follow and text:
+        links = list_links(text, url)
+        log(f"     links: {links[:6]}")
+        for i, link in enumerate(links[:3], 1):
+            if out_of_time():
+                break
+            look(f"{key}~{i}", link, indent="  ")
 
 with open(f"{OUT}/report.txt", "w", encoding="utf-8") as fh:
     fh.write("\n".join(lines) + "\n")
