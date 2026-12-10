@@ -6,7 +6,7 @@ from scraper.sources import cardlist
 
 NAME = 'Austin Pets Alive!（美國 德州 奧斯汀）'
 URL = 'https://www.austinpetsalive.org/adopt/dogs'
-COMPLETE = True
+COMPLETE = False  # the page shows one set of dogs (no further pages); others are only seen on later days
 EXTRA = {}
 HREF = r"austinpetsalive\.org/adopt/dogs/apa-a-\d+/?$"
 
