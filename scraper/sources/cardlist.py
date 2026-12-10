@@ -8,7 +8,7 @@ This file is not a source itself (it has no URL); run.py only reads the names li
 """
 import hashlib
 import re
-from urllib.parse import urljoin, urlparse, unquote
+from urllib.parse import parse_qsl, urljoin, urlparse, unquote
 
 from scraper.common import cards, clean
 
@@ -35,7 +35,8 @@ DATE_ONLY = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$")
 BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)\s*[:：]?\s*(.*)$", re.I)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
                   r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
-                  r"\b(foglalt|örökbe\s*fogadták)\b|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
+                  r"\b(foglalt|örökbe\s*fogadták)\b|\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\bzur\s+probe\b|probewohn\w*|"
+                  r"譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
 # a dog that died: words that only mean that, anywhere on the card; or a short label that says only "died"
 # (a whole sentence is not used for single words, because "his owner died" is a common reason a dog comes in)
 DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel|tęczow\w*\s+most|虹の橋|永眠|"
@@ -49,7 +50,8 @@ SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|sc
                        r"płeć|sexo|sesso)\b", re.I)
 
 
-PLACEHOLDER = re.compile(r"placeholder|spacer|blank\.|transparent|no[-_]?image|noimage|default[-_]?(dog|animal|image)", re.I)
+PLACEHOLDER = re.compile(r"placeholder|spacer|blank\.|transparent|no[-_]?image|noimage|default[-_]?(dog|animal|image)|"
+                         r"animal-icons|\.svg(\?|$)", re.I)
 BG = re.compile(r"background(?:-image)?\s*:[^;]*?url\(\s*(?:'([^']+)'|\"([^\"]+)\"|([^'\")\s]+))", re.I)  # quoted: may hold ( )
 NAME_PREFIX = re.compile(r"^(naam|name|nom|nombre|nome|imię|imie|名前|이름)\s*[:：]\s*", re.I)
 
@@ -141,9 +143,10 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False, date_is_born=False, photo_from=None):
+            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False):
     """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
-    name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26"."""
+    name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26".
+    key_from_query: the dog pages differ only in the part after "?" (for example ?id=3312), so the id is made from it."""
     out = []
     tag = re.search(r"<base[^>]+href=[\"']([^\"']+)[\"']", html_text[:20000], re.I)
     if tag:  # the page says which address its relative links start from
@@ -166,6 +169,8 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
             name, ref = name_fix(name)
         f = facts(text, c.get("strings") or [], date_is_since, date_is_born)
         key = re.sub(r"[^0-9A-Za-z]+", "-", unquote(urlparse(c["link"]).path.strip("/")).split("/")[-1])[:60].strip("-")
+        if key_from_query and urlparse(c["link"]).query:
+            key = re.sub(r"[^0-9A-Za-z]+", "-", "-".join(v for _, v in parse_qsl(urlparse(c["link"]).query)))[:60].strip("-")
         if not key or len(key) < 3:  # a page name in another script: a fixed short code made from the address
             key = hashlib.md5(urlparse(c["link"]).path.encode()).hexdigest()[:12]
         rec = {"id": f"{idp}-{key}", "cc": cc, "name": name[:60], "breed": f.get("breed", ""),
