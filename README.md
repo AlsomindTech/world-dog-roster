@@ -63,11 +63,31 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | 경기도 동물보호복지 플랫폼（京畿道政府的認養網站，只取「可申請」的狗） | 韓國京畿道 | 認養區 | 公開列表頁 |
 | Rex Kutyaotthon Alapítvány | 匈牙利布達佩斯 | 認養區 | 公開列表頁 |
 | Save the Dogs and Other Animals（遠距認養網站的「狗」分頁；貓、馬、驢在別的分頁，不讀） | 羅馬尼亞 Cernavodă | 需要幫助區 | 公開列表頁 |
+| Centro Municipal de Protección Animal de Zaragoza（市政府開放資料，只取可認養的狗；資料裡送狗來的人的姓名、地址不讀） | 西班牙薩拉戈薩 | 認養區 | 政府開放資料 |
+| Regional Animal Services of King County（政府開放資料，只取可認養的狗） | 美國華盛頓州 | 認養區 | 政府開放資料 |
+| Tierheim Köln-Zollstock | 德國科隆 | 認養區 | 公開列表頁 |
+| Tierheim Karlsruhe | 德國卡爾斯魯爾 | 認養區 | 公開列表頁 |
+| Tierschutzverein für Tirol 1881 | 奧地利提洛邦 | 認養區 | 公開列表頁 |
+| Tierheim Salzburg | 奧地利薩爾斯堡 | 認養區 | 公開列表頁 |
+| Berner Tierschutz | 瑞士伯恩 | 認養區 | 公開列表頁 |
+| Many Tears Animal Rescue | 英國威爾斯 | 認養區 | 公開列表頁 |
+| Hope Rescue | 英國南威爾斯 | 認養區 | 公開列表頁 |
+| Birmingham Dogs Home | 英國伯明罕 | 認養區 | 公開列表頁 |
+| Edinburgh Dog and Cat Home | 英國愛丁堡 | 認養區 | 公開列表頁 |
+| Woodgreen Pets Charity | 英國劍橋郡 | 認養區 | 公開列表頁 |
+| Seconde Chance（法國的收容所與救援團體自己刊登，只取狗；每隻狗標示刊登的單位） | 法國 | 認養區 | 公開列表頁 |
+| Austin Pets Alive!（列表頁只顯示一部分狗） | 美國德州奧斯汀 | 認養區 | 公開列表頁 |
+| Toronto Humane Society | 加拿大多倫多 | 認養區 | 公開列表頁 |
+| Calgary Humane Society | 加拿大卡加利 | 認養區 | 公開列表頁 |
+| Sydney Dogs and Cats Home（狗貓在同一頁，只取標示為狗的卡片） | 澳洲雪梨 | 認養區 | 公開列表頁 |
+| The Lost Dogs' Home | 澳洲墨爾本 | 認養區 | 公開列表頁 |
+| Milagros Caninos | 墨西哥 | 認養區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
 - 原網站明確寫出已被認養的狗，會標示「已被認養」一段時間，但不放連結（原網站的頁面可能已經拿掉）
 - 只轉載別的網站內容的彙整網站不用，因為它的頁面不是狗在原網站自己的頁面；網站沒人維護的來源也不用（已停用：TailHarbor、台灣認養地圖）
+- 檢查後不採用：波蘭 Szczecin 收容所（2026-12-10 抽查，它的「待認養」名單裡也有頁面寫明已被主人領回的狗）
 - 組織一律要自己的網站上看得到一年內的日期，才放上資料來源頁；名冊上今天有牠的狗，不能代替這條規則
 
 讀取規則：
@@ -76,7 +96,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - 個人刊登與募款平台只收刊登 180 天內的狗
 - 農業部資料：這隻狗的資料或照片一年內完全沒有異動，就不列入
 - 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入；狗的頁面被原網站導回首頁，也算打不開
-- 原網站的列表卡片上寫已預訂、已被認養、已離世（例如「Regenbogenbrücke」「虹の橋」「무지개다리」或只寫「Verstorben」的標籤）的狗不列入
+- 原網站的列表卡片上寫已預訂、暫停中（「On hold」）、試住中（「zur Probe」）、已被認養、已離世（例如「Regenbogenbrücke」「虹の橋」「무지개다리」或只寫「Verstorben」的標籤）的狗不列入
 - 網頁只顯示最近一次完整更新時，在原網站目前名單上看到的狗；完整更新超過 30 小時沒有成功，網頁暫停顯示名單，避免列出可能已被認養或已離世的狗
 
 ## 執行方式

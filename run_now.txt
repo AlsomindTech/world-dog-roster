@@ -1,3 +1,3 @@
 # Sources to read right away when this file is saved (comma separated). Empty = all.
-save_the_dogs
-# test 27: Save the Dogs (Romania), dogs page of its long-distance adoption site
+zaragoza,kingcounty,koeln_zollstock,tierheim_karlsruhe,tirol,salzburg,berner_tierschutz,manytears,hope_rescue,birmingham_dogs,edch,woodgreen,secondechance,austin_pets,toronto_humane,calgary_humane,sydney_dch,lost_dogs_home,milagros
+# test 28: 19 new sources (Spain, US, Germany, Austria, Switzerland, UK, France, Canada, Australia, Mexico)
