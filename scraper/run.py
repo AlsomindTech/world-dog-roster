@@ -44,7 +44,9 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "tierheim_muenchen", "tierheim_hamburg", "veeweyde", "spa_lyon", "bardot",
            "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "tierheim_bremen", "tierschutz_austria",
            "adopteereendier", "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "chibawan", "gyeonggi", "rex",
-           "save_the_dogs", "orgs"]
+           "save_the_dogs",
+           "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue", "birmingham_dogs",
+           "edch", "woodgreen", "secondechance", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros", "orgs"]
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date

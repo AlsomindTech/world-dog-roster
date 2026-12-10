@@ -100,7 +100,9 @@ def about_dogs(text):
 SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "battersea", "montgomery", "rescueme", "cuddly",
               "gunma", "ark", "kara", "peacewanko", "tierheim_muenchen", "tierheim_hamburg", "veeweyde", "spa_lyon",
               "bardot", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "tierheim_bremen", "tierschutz_austria",
-              "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "chibawan", "gyeonggi", "rex", "save_the_dogs")  # adopteereendier is a register of many shelters
+              "sanscollier", "utrecht", "hundstallet", "dyrenes", "malaga", "chibawan", "gyeonggi", "rex", "save_the_dogs",
+              "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue",
+              "birmingham_dogs", "edch", "woodgreen", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros")  # adopteereendier and secondechance list many shelters
 SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
            "gunma": "https://www.pref.gunma.jp/soshiki/86/",
            "bardot": "https://www.fondationbrigittebardot.fr/",  # the dogs are on its adoption site
