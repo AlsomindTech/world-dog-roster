@@ -25,7 +25,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 
 | 來源 | 地區 | 放在 | 讀取方式 |
 | --- | --- | --- | --- |
-| 農業部 動物認領養公開資料 | 台灣全部公立收容所 | 認養區 | 政府開放資料 |
+| 農業部 動物認領養公開資料（2026-12-10 起這個網站不回應台灣以外的電腦，改由台灣的電腦每天下載同一份資料送到 `tw-feed` 分支，見下方說明） | 台灣全部公立收容所 | 認養區 | 政府開放資料 |
 | Taiwan SPCA 台灣防止虐待動物協會 | 台灣 | 認養區 | 公開列表頁 |
 | 金汪汪流浪動物家園 | 台灣新北 | 認養區＋幫助區（助養） | 公開列表頁 |
 | 中華民國流浪動物花園協會 | 台灣台北 | 認養區 | 公開列表頁 |
@@ -102,6 +102,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 
 ## 執行方式
 
+- 台灣的公立收容所資料：每天先讀農業部網站；網站沒回應時，改讀台灣的電腦送到 `tw-feed` 分支的同一份資料，但只用 30 小時內下載的，太舊就當作讀取失敗
 - 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行。GitHub 忙的時候，排定的執行可能晚好幾個小時或沒有執行（2026 年 11、12 月實際遇過晚 5 小時、13 小時，以及 12 月 2 日沒有執行），所以另外排了 08:47、13:17、18:47、23:17 四個備用時間；當天已經完整更新過，備用時間的執行會立刻結束，但當天讀取失敗的來源（網站沒回應或出錯，不包括 robots.txt 不允許的）會在備用時間單獨再讀一次
 - 每天的資料存在 `state` 分支，網頁從那份資料產生
 - 網頁上的「資料來源」頁面（`#sources`）每天跟著更新：上半部是這份說明的前兩段，下半部是當天實際讀到的來源與數量
@@ -168,6 +169,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - `scraper/translate.py`：翻譯
 - `scraper/probe.py`：快速檢查每個來源第一頁
 - `scraper/discover.py` 與 `scraper/discover_list.txt`：檢查候選網站（修改清單後自動執行，結果放在 `discover-results` 分支）
+- `scraper/tw_feed_upload.py`：在台灣的電腦上每天執行一次，下載農業部動物認領養公開資料，原封不動送到 `tw-feed` 分支
 - `docs/index.html`：名冊網頁（含資料來源頁面）
 - `scraper/orgs.txt`：第 3 級組織名單（一行一個，可自行增加）
 - `run_now.txt`：寫上來源名稱存檔，就會立刻只重抓這些來源
