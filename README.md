@@ -170,6 +170,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - `scraper/probe.py`：快速檢查每個來源第一頁
 - `scraper/discover.py` 與 `scraper/discover_list.txt`：檢查候選網站（修改清單後自動執行，結果放在 `discover-results` 分支）
 - `scraper/tw_feed_upload.py`：在台灣的電腦上每天執行一次，下載農業部動物認領養公開資料，原封不動送到 `tw-feed` 分支
+- `scraper/tw_feed_setup_windows.bat`：Windows 電腦點兩下執行一次，就會裝好上面的程式、先跑一次，並設定每天 03:30 和 12:30 自動執行
 - `docs/index.html`：名冊網頁（含資料來源頁面）
 - `scraper/orgs.txt`：第 3 級組織名單（一行一個，可自行增加）
 - `run_now.txt`：寫上來源名稱存檔，就會立刻只重抓這些來源
