@@ -1,22 +1,10 @@
-# round 26: government open data of adoptable dogs in other countries — search the open-data catalogues, and look at three datasets found
-socrata_us	https://api.us.socrata.com/api/catalog/v1?q=adoptable&limit=100
-socrata_us2	https://api.us.socrata.com/api/catalog/v1?q=adoption%20animals&limit=100
-socrata_eu	https://api.eu.socrata.com/api/catalog/v1?q=adoption&limit=100
-socrata_co	https://api.us.socrata.com/api/catalog/v1?domains=www.datos.gov.co&q=adopcion&limit=50
-datagov_us	https://catalog.data.gov/api/3/action/package_search?q=adoptable&rows=100
-europa	https://data.europa.eu/api/hub/search/search?q=animals%20adoption&filter=dataset&limit=100
-datosgob_es	https://datos.gob.es/apidata/catalog/dataset/title/adopci%C3%B3n.json?_pageSize=50
-canada	https://open.canada.ca/data/api/action/package_search?q=adoption%20dogs&rows=50
-australia	https://data.gov.au/data/api/3/action/package_search?q=dogs%20adoption&rows=50
-uk	https://data.gov.uk/api/action/package_search?q=dog%20rehoming&rows=50
-japan_egov	https://data.e-gov.go.jp/data/api/action/package_search?q=%E8%AD%B2%E6%B8%A1%20%E7%8A%AC&rows=50
-mexico	https://datos.gob.mx/busca/api/3/action/package_search?q=adopcion&rows=50
-germany	https://www.govdata.de/ckan/api/3/action/package_search?q=Tierheim&rows=50
-france	https://www.data.gouv.fr/api/1/datasets/?q=adoption+chiens&page_size=50
-italy	https://www.dati.gov.it/opendata/api/3/action/package_search?q=adozione%20cani&rows=50
-netherlands	https://data.overheid.nl/data/api/3/action/package_search?q=dierenasiel&rows=50
-argentina	https://datos.gob.ar/api/3/action/package_search?q=adopcion&rows=50
-chile	https://datos.gob.cl/api/3/action/package_search?q=adopcion&rows=50
-bloomington	https://data.bloomington.in.gov/resource/up5q-gxym.json?$limit=20
-terrassa	https://opendata.terrassa.cat/api/3/action/resource_show?id=ec1125fe-2a8b-4c8f-95e1-007268ec7222
-valladolid	https://datos.diputaciondevalladolid.es/api/3/action/package_show?id=1c159465-5def-4162-80a8-8c1756e5aaed
+# round 27: is the same Taiwan adoption data on another official address that answers computers outside Taiwan?
+asms_home	https://asms.moa.gov.tw/
+asms_list	https://asms.moa.gov.tw/amlapp/App/AnnounceList.aspx?PageType=Adopt
+asms_coa	https://asms.coa.gov.tw/amlapp/App/AnnounceList.aspx?PageType=Adopt
+animal_moa	https://animal.moa.gov.tw/
+agridata	https://agridata.moa.gov.tw/
+opendata_moa	https://opendata.moa.gov.tw/
+data_moa_v1	https://data.moa.gov.tw/api/v1/AnimalRecognition/?Page=1
+data_moa_ipv4	https://data.moa.gov.tw/robots.txt
+datagov_dl	https://data.gov.tw/dataset/85903
