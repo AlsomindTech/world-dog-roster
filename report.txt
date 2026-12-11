@@ -1,0 +1,15 @@
+     robots asms.moa.gov.tw: ConnectTimeout
+FAIL asms_home: ConnectTimeout: HTTPSConnectionPool(host='asms.moa.gov.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='asms.moa https://asms.moa.gov.tw/
+FAIL asms_list: ConnectTimeout: HTTPSConnectionPool(host='asms.moa.gov.tw', port=443): Max retries exceeded with url: /amlapp/App/AnnounceList.aspx?PageType=Adopt (Caused by ConnectT https://asms.moa.gov.tw/amlapp/App/AnnounceList.aspx?PageType=Adopt
+     robots asms.coa.gov.tw: ConnectionError
+FAIL asms_coa: ConnectionError: HTTPSConnectionPool(host='asms.coa.gov.tw', port=443): Max retries exceeded with url: /amlapp/App/AnnounceList.aspx?PageType=Adopt (Caused by NameReso https://asms.coa.gov.tw/amlapp/App/AnnounceList.aspx?PageType=Adopt
+     robots animal.moa.gov.tw: ConnectTimeout
+FAIL animal_moa: ConnectTimeout: HTTPSConnectionPool(host='animal.moa.gov.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPSConnection(host='animal https://animal.moa.gov.tw/
+     robots agridata.moa.gov.tw: ConnectionError
+FAIL agridata: ConnectionError: HTTPSConnectionPool(host='agridata.moa.gov.tw', port=443): Max retries exceeded with url: / (Caused by NameResolutionError("HTTPSConnection(host='agri https://agridata.moa.gov.tw/
+     robots opendata.moa.gov.tw: ConnectionError
+FAIL opendata_moa: ConnectionError: HTTPSConnectionPool(host='opendata.moa.gov.tw', port=443): Max retries exceeded with url: / (Caused by NameResolutionError("HTTPSConnection(host='open https://opendata.moa.gov.tw/
+     robots data.moa.gov.tw: ConnectTimeout
+FAIL data_moa_v1: ConnectTimeout: HTTPSConnectionPool(host='data.moa.gov.tw', port=443): Max retries exceeded with url: /api/v1/AnimalRecognition/?Page=1 (Caused by ConnectTimeoutError https://data.moa.gov.tw/api/v1/AnimalRecognition/?Page=1
+FAIL data_moa_ipv4: ConnectTimeout: HTTPSConnectionPool(host='data.moa.gov.tw', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host https://data.moa.gov.tw/robots.txt
+OK   datagov_dl: 200 573275B 4.3s ct=text/html;charset=utf-8 head=3c21444f img=23 newest=['2026-08-13', '2026-10-27', '2026-10-29'] final=https://data.gov.tw/dataset/85903 title='動物認領養 ｜ 政府資料開放平臺'
