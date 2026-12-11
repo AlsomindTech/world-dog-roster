@@ -82,6 +82,15 @@ jobs:
           echo "go=$go" >> "$GITHUB_OUTPUT"
           echo "only=$only" >> "$GITHUB_OUTPUT"
 
+      - name: Get the Taiwan open data copy sent from Taiwan (read only when data.moa.gov.tw does not answer)
+        if: steps.gate.outputs.go == '1'
+        run: |
+          if git fetch -q --depth=1 origin tw-feed 2>/dev/null; then
+            git show FETCH_HEAD:moa.json.gz > tw-feed.json.gz && echo "tw-feed: $(git log -1 --format=%s FETCH_HEAD)"
+          else
+            echo "no tw-feed branch yet"
+          fi
+
       - name: Fetch all sources and compare
         if: steps.gate.outputs.go == '1'
         env:
