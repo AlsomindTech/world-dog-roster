@@ -1,12 +1,25 @@
-"""Taiwan: Ministry of Agriculture open data 'animal adoption' (all public shelters, updated daily)."""
+"""Taiwan: Ministry of Agriculture open data 'animal adoption' (all public shelters, updated daily).
+
+Since 2026-12-10 data.moa.gov.tw does not answer computers outside Taiwan (the GitHub runner, in the US, gets no
+answer; from Taiwan it works). So a computer in Taiwan downloads the same open data every day and sends the file,
+unchanged, to the tw-feed branch (scraper/tw_feed_upload.py). The daily run reads the ministry's site first; when
+the site does not answer, it reads that file, but only if it was downloaded in the last FEED_MAX_HOURS hours.
+"""
 import base64
 import collections
+import datetime as dt
+import gzip
+import json
+import os
 import re
 from urllib.parse import quote
 
 NAME = "農業部 動物認領養公開資料（全台公立收容所）"
 URL = "https://data.gov.tw/dataset/85903"
 API = "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL"
+FEED = os.environ.get("TW_FEED", "tw-feed.json.gz")  # the workflow puts the tw-feed file here
+FEED_MAX_HOURS = 30  # same limit as the web page: older data is not used
+EXTRA = {}
 MAX_UPDATE_AGE_DAYS = 365  # a dog whose record (data or photo) has not changed for a year is not shown
 
 SEX = {"M": "公", "F": "母"}
@@ -85,10 +98,11 @@ def dog_page(subid, shelter, learned):
     return f"https://www.pet.gov.tw/AnimalApp/AnnounceSingle.aspx?PageType=Adopt&AcNum={_b64(subid)}&UT={_b64(code)}"
 
 
-def fetch(f):
+def rows_from_site(f):
     rows = []
     for page in range(60):
-        r = f.get(f"{API}&$top=1000&$skip={page * 1000}", timeout=180)
+        # 20 s to connect (the site gives no answer at all to computers outside Taiwan), 180 s to read
+        r = f.get(f"{API}&$top=1000&$skip={page * 1000}", timeout=(20, 180), retries=1)
         r.raise_for_status()
         batch = r.json()
         if not batch:
@@ -98,6 +112,34 @@ def fetch(f):
         rows.extend(batch)
         if len(batch) < 1000:
             break
+    return rows
+
+
+def rows_from_feed():
+    """The same open data, downloaded in Taiwan and sent to the tw-feed branch; only a recent download is used."""
+    if not os.path.exists(FEED):
+        raise RuntimeError("no file from Taiwan (tw-feed branch)")
+    with gzip.open(FEED, "rt", encoding="utf-8") as fh:
+        d = json.load(fh)
+    got = dt.datetime.fromisoformat(d["downloaded_at"])
+    hours = (dt.datetime.now(dt.timezone.utc) - got).total_seconds() / 3600
+    if hours > FEED_MAX_HOURS:
+        raise RuntimeError(f"the file from Taiwan was downloaded {hours:.0f} hours ago (limit {FEED_MAX_HOURS})")
+    rows = d.get("rows") or []
+    if d.get("source") != API or not isinstance(rows, list) or not rows or not all(isinstance(x, dict) for x in rows):
+        raise RuntimeError("the file from Taiwan is not the ministry's animal adoption data")
+    EXTRA["downloaded_in_taiwan_at"] = d["downloaded_at"]
+    return rows
+
+
+def fetch(f):
+    try:
+        rows = rows_from_site(f)
+        EXTRA["read_from"] = "data.moa.gov.tw"
+    except Exception as e:  # the site did not answer or gave an error: use the copy downloaded in Taiwan
+        EXTRA["site_error"] = f"{type(e).__name__}: {str(e)[:120]}"
+        rows = rows_from_feed()
+        EXTRA["read_from"] = "tw-feed (downloaded in Taiwan)"
     # shelters not in the list above: learn their code from their other dogs' numbers
     seen = collections.defaultdict(collections.Counter)
     for x in rows:
