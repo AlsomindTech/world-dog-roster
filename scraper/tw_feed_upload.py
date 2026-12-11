@@ -21,10 +21,13 @@ import stat
 import subprocess
 import sys
 import time
+import traceback
 import urllib.request
 
 API = "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL"
 REMOTE = os.environ.get("TW_FEED_REMOTE", "https://github.com/AlsomindTech/world-dog-roster.git")
+GIT = os.environ.get("TW_FEED_GIT") or shutil.which("git") or r"C:\Program Files\Git\cmd\git.exe"
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0  # on Windows, run git without opening a console window
 BRANCH = "tw-feed"
 README = """# tw-feed
 
@@ -70,12 +73,11 @@ def remove_tree(path):
 
 
 def git(work, *args):
-    subprocess.run(["git", "-c", "user.name=tw-feed", "-c", "user.email=tw-feed@users.noreply.github.com", *args],
-                   cwd=work, check=True)
+    subprocess.run([GIT, "-c", "user.name=tw-feed", "-c", "user.email=tw-feed@users.noreply.github.com", *args],
+                   cwd=work, check=True, creationflags=NO_WINDOW)
 
 
-def main():
-    work = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.expanduser("~"), "world-dog-roster-tw-feed")
+def send(work):
     rows = download()
     dogs = sum(1 for x in rows if isinstance(x, dict) and x.get("animal_kind") == "狗")
     if len(rows) < 100 or dogs == 0:
@@ -91,7 +93,26 @@ def main():
     git(work, "add", "moa.json.gz", "README.md")
     git(work, "commit", "-qm", f"Taiwan open data downloaded {now} ({len(rows)} rows, {dogs} dogs)")
     git(work, "push", "-qf", REMOTE, f"{BRANCH}:{BRANCH}")
-    print(f"sent {len(rows)} rows ({dogs} dogs), downloaded {now}")
+    return f"sent {len(rows)} rows ({dogs} dogs), downloaded {now}"
+
+
+def main():
+    work = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.expanduser("~"), "world-dog-roster-tw-feed")
+    os.makedirs(work, exist_ok=True)
+    log = os.path.join(work, "last_run.txt")  # when run by the daily schedule there is no window, so the result goes here
+    started = dt.datetime.now().isoformat(timespec="seconds")
+    try:
+        msg = send(work)
+    except BaseException as e:
+        with open(log, "w", encoding="utf-8") as fh:
+            fh.write(f"{started} FAILED\n{traceback.format_exc()}")
+        if sys.stdout:
+            print(f"FAILED: {e}")
+        sys.exit(1)
+    with open(log, "w", encoding="utf-8") as fh:
+        fh.write(f"{started} OK {msg}\n")
+    if sys.stdout:
+        print(msg)
 
 
 if __name__ == "__main__":
