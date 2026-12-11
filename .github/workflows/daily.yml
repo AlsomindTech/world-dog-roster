@@ -63,21 +63,34 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           go=1
+          only=""
           if [ "$EVENT" = "schedule" ]; then
             today=$(TZ=Asia/Taipei date +%F)
             last=$(python3 -c "import json; print(json.load(open('site/data/summary.json')).get('full_run', ''))" 2>/dev/null || true)
-            if [ "$last" = "$today" ]; then go=0; echo "every source was already read today ($today); nothing to do"; fi
+            if [ "$last" = "$today" ]; then
+              # today's update is done; a source that could not be read (site slow or down, not a robots.txt refusal)
+              # is tried again at the back-up times, alone
+              only=$(python3 -c "
+          import json
+          s = json.load(open('site/data/summary.json'))
+          print(','.join(x['id'] for x in s.get('sources', []) if not x.get('ok') and not str(x.get('error', '')).startswith('PermissionError')))
+          " 2>/dev/null || true)
+              if [ -z "$only" ]; then go=0; echo "every source was already read today ($today); nothing to do"
+              else echo "today's update is done; trying again the sources that could not be read: $only"; fi
+            fi
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
+          echo "only=$only" >> "$GITHUB_OUTPUT"
 
       - name: Fetch all sources and compare
         if: steps.gate.outputs.go == '1'
         env:
           ONLY_INPUT: ${{ github.event.inputs.only }}
+          RETRY: ${{ steps.gate.outputs.only }}
           EVENT: ${{ github.event_name }}
           SITE_DIR: site
         run: |
-          ONLY_SOURCES="$ONLY_INPUT"
+          ONLY_SOURCES="${ONLY_INPUT:-$RETRY}"
           if [ "$EVENT" = "push" ]; then ONLY_SOURCES=$(grep -v '^#' run_now.txt | tr -d ' \n'); fi
           echo "sources this run: ${ONLY_SOURCES:-all}"
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
