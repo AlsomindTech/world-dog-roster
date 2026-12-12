@@ -1,0 +1,247 @@
+{
+ "schema": 2,
+ "updated": "2026-12-12T15:07:54+00:00",
+ "date": "2026-12-12",
+ "rules": [
+  "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
+  "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
+  "個人刊登平台與募款平台（ジモティー、Rescue Me、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
+  "農業部資料：這隻狗的資料或照片一年內沒有任何異動就不列入（欄位 updated）",
+  "只用狗的原網站；只轉載別的網站內容的彙整網站不用",
+  "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
+  "link_kind 為 shelter 時，找不到這隻狗自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
+  "被認養的狗不在 t1、t2；之前在名單上、之後原網站明確標示被認養的，另外放在 adopted.json（用 id 對照）；只是從原網站消失的不放"
+ ],
+ "levels": {
+  "1": "單隻狗＋照片",
+  "2": "單隻狗、沒有照片（只放在這裡，名冊網頁不顯示）",
+  "3": "組織（沒有單隻狗的資料）"
+ },
+ "fields": {
+  "sex": "原網站寫的性別（中文）",
+  "sex_code": "M 公 / F 母；不知道就不給",
+  "neutered": "true 已結紮 / false 未結紮；原網站沒寫就不給",
+  "age": "原網站寫的年紀（統一成 2歲3個月、成犬、幼犬 這類寫法）",
+  "age_months": "知道歲數時的月數（約幾歲就照幾歲算）",
+  "stage": "puppy 未滿 1 歲 / adult 1 到 7 歲 / senior 7 歲以上（全國動物收容管理系統的年齡分級）；原網站只寫幼犬、成犬、老犬時照它",
+  "breed": "原網站寫的品種",
+  "breed_std": "品種的標準英文名（對照表找得到才給）",
+  "mix": "true 混種 / false 標示為單一品種；看不出來就不給",
+  "color": "原網站寫的毛色原文",
+  "size": "S / M / L / XL，原網站有寫才給",
+  "link_kind": "page：link 是這隻狗自己的頁面；shelter：找不到牠自己的頁面，用 ref 與 contact 向收容所查詢",
+  "photo": "照片網址（原網站的第一張）",
+  "photos": "原網站有多張照片時的網址清單，照原網站的順序，第一張等於 photo；目前的來源都只在列表給一張，所以還沒有資料",
+  "traits": "個性數值：名冊不提供（留給使用的人自己填）",
+  "updated": "原網站這筆資料最後一次異動的日期（農業部 animal_update 或照片異動日，取較新的）；超過一年沒異動的狗不列入",
+  "intake": "入所日期（農業部 animal_createtime，與全國動物收容管理系統頁面上的入所日期相同）",
+  "found": "尋獲地（農業部），只留到路名或地區；門牌、人名、電話已移除",
+  "story": "原網站對這隻狗的介紹原文，多段用換行分開（農業部的資料備註與其他說明，政府資料開放授權，使用時註明資料來源）；電話已移除",
+  "name_placeholder": "true：原網站沒有名字欄位，name 是毛色＋品種拼成的",
+  "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
+  "adopted_on": "（adopted.json）確認被認養的日期",
+  "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示"
+ },
+ "excluded_sources_today": [],
+ "files": {
+  "level1": {
+   "count": 14849,
+   "by_country": {
+    "AL": {
+     "count": 1,
+     "files": [
+      "t1/AL-0.json"
+     ]
+    },
+    "AT": {
+     "count": 184,
+     "files": [
+      "t1/AT-0.json"
+     ]
+    },
+    "AU": {
+     "count": 31,
+     "files": [
+      "t1/AU-0.json"
+     ]
+    },
+    "BE": {
+     "count": 451,
+     "files": [
+      "t1/BE-0.json"
+     ]
+    },
+    "CA": {
+     "count": 41,
+     "files": [
+      "t1/CA-0.json"
+     ]
+    },
+    "CH": {
+     "count": 9,
+     "files": [
+      "t1/CH-0.json"
+     ]
+    },
+    "DE": {
+     "count": 231,
+     "files": [
+      "t1/DE-0.json"
+     ]
+    },
+    "DK": {
+     "count": 14,
+     "files": [
+      "t1/DK-0.json"
+     ]
+    },
+    "ES": {
+     "count": 328,
+     "files": [
+      "t1/ES-0.json"
+     ]
+    },
+    "FR": {
+     "count": 1612,
+     "files": [
+      "t1/FR-0.json"
+     ]
+    },
+    "GB": {
+     "count": 211,
+     "files": [
+      "t1/GB-0.json"
+     ]
+    },
+    "HU": {
+     "count": 63,
+     "files": [
+      "t1/HU-0.json"
+     ]
+    },
+    "JP": {
+     "count": 1947,
+     "files": [
+      "t1/JP-0.json"
+     ]
+    },
+    "KR": {
+     "count": 447,
+     "files": [
+      "t1/KR-0.json"
+     ]
+    },
+    "MX": {
+     "count": 22,
+     "files": [
+      "t1/MX-0.json"
+     ]
+    },
+    "NL": {
+     "count": 3,
+     "files": [
+      "t1/NL-0.json"
+     ]
+    },
+    "PL": {
+     "count": 744,
+     "files": [
+      "t1/PL-0.json"
+     ]
+    },
+    "RO": {
+     "count": 2,
+     "files": [
+      "t1/RO-0.json"
+     ]
+    },
+    "SE": {
+     "count": 47,
+     "files": [
+      "t1/SE-0.json"
+     ]
+    },
+    "TH": {
+     "count": 110,
+     "files": [
+      "t1/TH-0.json"
+     ]
+    },
+    "TW": {
+     "count": 538,
+     "files": [
+      "t1/TW-0.json"
+     ]
+    },
+    "US": {
+     "count": 7045,
+     "files": [
+      "t1/US-0.json",
+      "t1/US-1.json"
+     ]
+    },
+    "XX": {
+     "count": 768,
+     "files": [
+      "t1/XX-0.json"
+     ]
+    }
+   }
+  },
+  "level2": {
+   "count": 20,
+   "by_country": {
+    "DE": {
+     "count": 1,
+     "files": [
+      "t2/DE-0.json"
+     ]
+    },
+    "FR": {
+     "count": 14,
+     "files": [
+      "t2/FR-0.json"
+     ]
+    },
+    "GB": {
+     "count": 1,
+     "files": [
+      "t2/GB-0.json"
+     ]
+    },
+    "JP": {
+     "count": 3,
+     "files": [
+      "t2/JP-0.json"
+     ]
+    },
+    "PL": {
+     "count": 1,
+     "files": [
+      "t2/PL-0.json"
+     ]
+    }
+   }
+  },
+  "sample": {
+   "count": 1000,
+   "files": [
+    "sample.json"
+   ],
+   "note": "每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家都有"
+  },
+  "adopted": {
+   "count": 17,
+   "files": [
+    "adopted.json"
+   ],
+   "note": "之前在名單上、之後原網站明確標示被認養的狗，保留 30 天"
+  },
+  "level3": {
+   "count": 245,
+   "files": [
+    "t3.json"
+   ]
+  }
+ }
+}
