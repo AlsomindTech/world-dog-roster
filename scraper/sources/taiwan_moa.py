@@ -1,7 +1,8 @@
 """Taiwan: Ministry of Agriculture open data 'animal adoption' (all public shelters, updated daily).
 
-Since 2026-12-10 data.moa.gov.tw does not answer computers outside Taiwan, so this source fails from the GitHub runner
-until that changes; its old records are shown at most 3 days, as for any source that cannot be read.
+From 2026-12-10 to 2026-12-16 data.moa.gov.tw did not answer computers outside Taiwan (the source failed and its old
+records were shown at most 3 days, as for any source that cannot be read); it answers again since 2026-12-17.
+The photos and dog pages on www.pet.gov.tw still do not answer the GitHub runner (spot check 2026-12-18: 0 of 8).
 """
 import base64
 import collections
