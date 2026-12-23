@@ -3,9 +3,11 @@
 All dogs on one list page; each card shows the dog's number, age and weight.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Schronisko dla zwierząt w Poznaniu（波蘭 波茲南）"
-URL = "https://schronisko.com/zwierzeta/?_f=1&_gatunek=pies"
+URL = pick("https://schronisko.com/zwierzeta/?_f=1&_gatunek=pies",
+           "https://schronisko.com/zwierzeta/?_f=1&_gatunek=kot")
 COMPLETE = True
 EXTRA = {}
 HREF = r"schronisko\.com/zwierze/[^/?]+/?$"

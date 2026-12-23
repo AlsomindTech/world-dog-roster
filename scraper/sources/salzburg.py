@@ -3,9 +3,11 @@
 The shelter's own dog search page; each card links to the dog's own page.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Tierheim Salzburg（奧地利 薩爾斯堡）'
-URL = 'https://tierheim-salzburg.at/searches?search=dog'
+URL = pick('https://tierheim-salzburg.at/searches?search=dog',
+           'https://tierheim-salzburg.at/searches?search=cat')
 COMPLETE = True
 EXTRA = {}
 HREF = r"tierheim-salzburg\.at/searches/[^/?]+$"

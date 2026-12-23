@@ -10,11 +10,13 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean, img_url
+from scraper.species import pick
 
 NAME = "SPA de Lyon et du Sud-Est（法國 里昂）"
 URL = "https://www.spa-lyon.org/les-animaux/les-animaux-a-brignais/"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 LISTS = (("Brignais", URL), ("Dompierre-sur-Veyle", "https://www.spa-lyon.org/les-animaux/adopter-a-dompierre/"))
 SIZE = {"PETIT": "S", "MOYEN": "M", "GRAND": "L"}
 
@@ -29,7 +31,7 @@ def parse(html_text, base, place):
     out = []
     for item in soup.select("div.grid-item"):
         classes = item.get("class") or []
-        if "chien" not in classes:
+        if pick("chien", "chat") not in classes:
             continue  # cats and other animals are left out
         leg = item.select_one("p.legende")
         if leg is None:

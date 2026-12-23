@@ -7,13 +7,16 @@ The list is split into pages (?page=2 ...). A card reads: [新着] breed, age / 
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
-NAME = "OMUSUBI お結び（日本，保護團體自己刊登，只取狗）"
-URL = "https://omusubi.petokoto.com/search/type-dogs"
+NAME = "OMUSUBI お結び（日本，保護團體自己刊登，只取" + pick("狗", "貓") + "）"
+URL = pick("https://omusubi.petokoto.com/search/type-dogs",
+           "https://omusubi.petokoto.com/search/type-cats")
 COMPLETE = True
 EXTRA = {}
 HREF = r"omusubi\.petokoto\.com/pets/\d+$"
-PAGE_URL = "https://omusubi.petokoto.com/search/type-dogs?page={n}"
+PAGE_URL = pick("https://omusubi.petokoto.com/search/type-dogs?page={n}",
+                "https://omusubi.petokoto.com/search/type-cats?page={n}")
 CARD = re.compile(r"^(?:新着\s+)?(?P<breed>.+?)\s+(?P<age>年齢不明|(?:推定)?\d+(?:[～~\-]\d+)?(?:[歳才](?:\d+[ヶか]月)?|[ヶか]月))\s*/\s*"
                   r"(?P<region>\S+)\s+(?P<name>.+?)\s+(?P<sex>[♂♀])(?:\s+(?P<line>.*?))?\s*詳細を見る")
 TEXTS = {}

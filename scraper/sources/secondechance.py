@@ -6,13 +6,17 @@ which the shelter that posted it keeps.
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Seconde Chance（法國，各收容所與救援團體自己刊登）'
-URL = 'https://www.secondechance.org/adoption?species%5B0%5D=1'
+URL = pick('https://www.secondechance.org/adoption?species%5B0%5D=1',
+           'https://www.secondechance.org/adoption?species%5B0%5D=2')
 COMPLETE = True
 EXTRA = {}
-HREF = r"secondechance\.org/animal/chien-[^/?#]+-\d+$"
-PAGE_URL = 'https://www.secondechance.org/adoption?species%5B0%5D=1&page={n}'
+HREF = pick(r"secondechance\.org/animal/chien-[^/?#]+-\d+$",
+            r"secondechance\.org/animal/[^/?#]+-\d+$")
+PAGE_URL = pick('https://www.secondechance.org/adoption?species%5B0%5D=1&page={n}',
+                'https://www.secondechance.org/adoption?species%5B0%5D=2&page={n}')
 
 # the shelter or group that posted the dog: the card ends with its name and department number after the age,
 # e.g. "... · Femelle · 1 an et 7 mois The Eyes of Hope (21)"

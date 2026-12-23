@@ -2,11 +2,13 @@
 import html as H
 import json
 import re
+from scraper.species import pick
 
 NAME = "Taiwan SPCA 台灣防止虐待動物協會"
 URL = "https://www.spca.org.tw/help/rehoming"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 
 
 def _field(text, label):
@@ -18,7 +20,7 @@ def fetch(f):
     r = f.get(URL, timeout=60)
     r.raise_for_status()
     m = re.search(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
-    posts = json.loads(m.group(1))["props"]["pageProps"]["posts"]["dogs"]
+    posts = json.loads(m.group(1))["props"]["pageProps"]["posts"][pick("dogs", "cats")]
     recs = []
     for p in posts:
         text = H.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p.get("html") or "")))

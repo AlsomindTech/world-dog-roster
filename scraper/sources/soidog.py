@@ -2,9 +2,11 @@
 import re
 
 from scraper.common import cards
+from scraper.species import pick
 
 NAME = "Soi Dog Foundation（泰國普吉島）"
-URL = "https://www.soidog.org/adopt-a-dog"
+URL = pick("https://www.soidog.org/adopt-a-dog",
+           "https://www.soidog.org/adopt-a-cat")
 COMPLETE = True
 EXTRA = {}
 PROFILE = r"^https://www\.soidog\.org/adopt/[a-z0-9-]+-\d+/?$"

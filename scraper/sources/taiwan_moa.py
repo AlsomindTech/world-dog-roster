@@ -8,15 +8,17 @@ import base64
 import collections
 import re
 from urllib.parse import quote
+from scraper.species import pick
 
 NAME = "農業部 動物認領養公開資料（全台公立收容所）"
 URL = "https://data.gov.tw/dataset/85903"
 API = "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL"
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 MAX_UPDATE_AGE_DAYS = 365  # a dog whose record (data or photo) has not changed for a year is not shown
 
 SEX = {"M": "公", "F": "母"}
-AGE = {"CHILD": "幼犬", "ADULT": "成犬"}
+AGE = {"CHILD": pick("幼犬", "幼貓"), "ADULT": pick("成犬", "成貓")}
 SIZE = {"SMALL": "小型", "MEDIUM": "中型", "BIG": "大型"}
 STATUS = {"OPEN": "available", "ADOPTED": "adopted"}
 
@@ -119,7 +121,7 @@ def fetch(f):
     learned = {k: v.most_common(1)[0][0] for k, v in seen.items()}
     out = []
     for x in rows:
-        if x.get("animal_kind") != "狗":
+        if x.get("animal_kind") != pick("狗", "貓"):
             continue
         status = STATUS.get(x.get("animal_status"))
         if not status:

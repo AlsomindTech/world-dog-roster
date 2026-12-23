@@ -5,11 +5,13 @@ One list page with dogs and cats; each card says its species (data-species), onl
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Sydney Dogs and Cats Home（澳洲 雪梨）'
 URL = 'https://sydneydogsandcatshome.org/adopt/'
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 HREF = r"sydneydogsandcatshome\.org/animal/[^/]+/?$"
 NAME_FIX = lambda n: (re.sub(r'\*[^*]*\*', '', n).strip(), '')
 
@@ -20,7 +22,7 @@ def dog_card(card):
     if node is None:
         return False
     a = node if node.name == "a" and node.get("data-species") else node.find(attrs={"data-species": True})
-    return a is not None and a.get("data-species") == "dog"
+    return a is not None and a.get("data-species") == pick("dog", "cat")
 
 
 def fetch(f):

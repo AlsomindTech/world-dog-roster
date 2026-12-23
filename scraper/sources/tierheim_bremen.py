@@ -8,11 +8,13 @@ The dog's own page shows the original, /fileadmin/imported_images/9101-bild1.png
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 MADE_OVER = re.compile(r"/fileadmin/_processed_/[0-9a-f]/[0-9a-f]/csm_(.+?)_[0-9a-f]{10}(\.\w+)$")
 
 NAME = "Bremer Tierschutzverein（德國 不來梅）"
-URL = "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/0.html?cHash=48bc417f50ecd37e077215dcc36fea22"
+URL = "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/" + pick(
+    "0.html?cHash=48bc417f50ecd37e077215dcc36fea22", "1.html?cHash=1a540fb478897f8fdfe67bf9980317db")
 COMPLETE = True
 EXTRA = {}
 HREF = r"/tiervermittlung/tiere/\d+\.html"

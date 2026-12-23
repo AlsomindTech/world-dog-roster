@@ -8,9 +8,11 @@ import re
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import pick
 
 NAME = "Rescue Me!（美國各州，個人與救援團體刊登）"
-URL = "https://dog.rescueme.org/"
+URL = pick("https://dog.rescueme.org/",
+           "https://cat.rescueme.org/")
 MAX_AGE_DAYS = 180  # posts older than this are not counted as valid
 COMPLETE = True
 EXTRA = {}
