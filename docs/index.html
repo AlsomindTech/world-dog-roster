@@ -39,6 +39,9 @@ h1{font:900 clamp(32px,5.4vw,56px)/1.15 var(--serif);margin:0 0 18px;text-wrap:b
 .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;padding-bottom:22px}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px}
 .seg button{font:700 15px/1 var(--sans);border:0;background:none;color:var(--muted);min-height:38px;padding:8px 20px;border-radius:999px;cursor:pointer}
+.kinds{margin-bottom:22px}
+.kinds a{font:700 15px/1 var(--sans);color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;min-height:38px;padding:8px 22px;border-radius:999px}
+.kinds a[aria-current]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,33,43,.12)}
 .seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,33,43,.12)}
 .controls .count{margin-left:auto;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
@@ -110,7 +113,7 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
 </head>
 <body>
 <header class="top"><div class="wrap bar">
-  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sep" aria-hidden="true"></span><span class="sub">world dog roster</span></a>
+  <a class="brand" href="./"><span class="logo">cleonap</span><span class="sep" aria-hidden="true"></span><span class="sub" id="brandSub">world dog roster</span></a>
   <label class="lang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
     <select id="lang" aria-label="Language"></select></label>
   <button class="btn ghost" id="contact" type="button"></button>
@@ -119,6 +122,7 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
 
 <div id="viewList">
 <section class="wrap hero">
+  <nav class="seg kinds" id="kinds"></nav>
   <h1 id="h1"></h1>
   <p class="total"><b id="total">—</b><span id="totalLabel"></span></p>
 </section>
@@ -295,6 +299,43 @@ const T4 = {
  it: {dirH:'Contatti e donazioni', dirNote:'Contatti e pagine per le donazioni di intere organizzazioni. L’elenco cresce ogni giorno e mostra solo organizzazioni con il sito aggiornato nell’ultimo anno.', dRescue:'Rifugi e associazioni', dWelfare:'Protezione animali', dContact:'Contatti', dDonate:'Dona', dSite:'Sito', dFounded:'Fondata nel {n}', dCount:'{n} organizzazioni', dEmpty:'Nessun dato per questo paese. L’elenco cresce ogni giorno.'}
 };
 for (const k in T4) Object.assign(T[k], T4[k]);
+// the same page serves the dog list (/) and the cat list (/cat/); each reads its own data folder
+const CAT = /\/cat(\/|\/index\.html)?$/.test(location.pathname);
+const KINDS = {'zh-TW':['狗','貓'], en:['Dogs','Cats'], ja:['犬','猫'], de:['Hunde','Katzen'], fr:['Chiens','Chats'], pl:['Psy','Koty'], es:['Perros','Gatos'], it:['Cani','Gatti']};
+const T5 = {  // words that are different on the cat page
+ 'zh-TW': {h1:'全球等待認養與需要幫助的貓', total:'隻貓在名單上', note:'名單每天自動從下列網站整理，只列出原網站目前仍刊登的貓。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。',
+   stale:'名單超過 30 小時沒有更新。為了不列出可能已被認養或已離世的貓，暫停顯示，等下次更新完成再顯示。', maker:'這份名單由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的線上紀念服務。', cleoFoot:'cleonap：線上紀念服務'},
+ en: {h1:'Cats worldwide waiting for a home or for help', total:'cats on the list', empty:'No cats listed for this country right now.', count:'{n} cats',
+   note:'The list is rebuilt every day from the websites listed here and only shows cats that are still posted there. Photos and text belong to the original websites; please check with the original organisation before adopting or donating.',
+   stale:'The list has not been updated for more than 30 hours. So that no cat is shown that may have been adopted or has died, the list is hidden until the next update.',
+   maker:'This list is made and maintained by cleonap, an online memorial service run by Alsomind Tech.', cleoFoot:'cleonap: online memorial service'},
+ ja: {h1:'世界で里親や支援を待つ猫たち', total:'匹が掲載中', count:'{n} 匹', note:'このリストは掲載元のサイトから毎日自動で作成し、現在も掲載中の猫だけを表示しています。写真と内容の権利は掲載元にあります。里親や寄付の前に、掲載元の団体へ直接ご確認ください。',
+   stale:'名簿が30時間以上更新されていません。譲渡済みや亡くなった猫を表示しないよう、次の更新まで表示を止めています。', maker:'このリストは cleonap が制作・運営しています。cleonap は Alsomind Tech が運営するオンライン追悼サービスです。', cleoFoot:'cleonap：オンライン追悼サービス'},
+ de: {h1:'Katzen weltweit, die ein Zuhause oder Hilfe suchen', total:'Katzen auf der Liste', count:'{n} Katzen',
+   note:'Die Liste wird täglich aus den hier genannten Websites erstellt und zeigt nur Katzen, die dort noch eingetragen sind. Fotos und Texte gehören den Original-Websites; bitte klären Sie Adoption oder Spenden direkt mit der Organisation.',
+   stale:'Die Liste wurde seit mehr als 30 Stunden nicht aktualisiert. Damit keine Katze erscheint, die vermittelt oder gestorben sein könnte, wird sie bis zur nächsten Aktualisierung ausgeblendet.',
+   maker:'Diese Liste wird von cleonap erstellt und gepflegt, einem Online-Gedenkdienst von Alsomind Tech.', cleoFoot:'cleonap: Online-Gedenkdienst'},
+ fr: {h1:'Des chats du monde entier attendent un foyer ou de l’aide', total:'chats sur la liste', count:'{n} chats', empty:'Aucun chat pour ce pays en ce moment.',
+   note:'La liste est reconstruite chaque jour à partir des sites indiqués ici et ne montre que les chats encore publiés. Photos et textes appartiennent aux sites d’origine ; vérifiez auprès de l’organisation avant d’adopter ou de donner.',
+   stale:'La liste n’a pas été mise à jour depuis plus de 30 heures. Pour ne montrer aucun chat qui pourrait avoir été adopté ou être mort, elle est masquée jusqu’à la prochaine mise à jour.',
+   maker:'Cette liste est réalisée et tenue à jour par cleonap, un service de mémorial en ligne géré par Alsomind Tech.', cleoFoot:'cleonap : service de mémorial en ligne'},
+ pl: {h1:'Koty z całego świata czekające na dom lub pomoc', total:'kotów na liście', count:'{n} kotów', empty:'Brak kotów z tego kraju.',
+   note:'Lista jest codziennie tworzona z podanych tu stron i pokazuje tylko koty, które nadal są tam ogłoszone. Zdjęcia i teksty należą do stron źródłowych; przed adopcją lub darowizną skontaktuj się bezpośrednio z organizacją.',
+   stale:'Lista nie była aktualizowana od ponad 30 godzin. Aby nie pokazywać kotów, które mogły zostać adoptowane lub umrzeć, jest ukryta do następnej aktualizacji.',
+   maker:'Tę listę tworzy i prowadzi cleonap, internetowy serwis pamięci prowadzony przez Alsomind Tech.', cleoFoot:'cleonap: internetowy serwis pamięci'},
+ es: {h1:'Gatos de todo el mundo que esperan un hogar o ayuda', total:'gatos en la lista', count:'{n} gatos', empty:'No hay gatos de este país ahora.',
+   note:'La lista se rehace cada día con los sitios indicados aquí y solo muestra gatos que siguen publicados. Las fotos y los textos pertenecen a los sitios originales; antes de adoptar o donar, confírmalo con la organización.',
+   stale:'La lista no se ha actualizado en más de 30 horas. Para no mostrar gatos que puedan haber sido adoptados o haber muerto, se oculta hasta la próxima actualización.',
+   maker:'Esta lista la hace y mantiene cleonap, un servicio de memoriales en línea de Alsomind Tech.', cleoFoot:'cleonap: servicio de memoriales en línea'},
+ it: {h1:'Gatti in tutto il mondo in cerca di casa o di aiuto', total:'gatti in elenco', count:'{n} gatti', empty:'Nessun gatto per questo paese al momento.',
+   note:'L’elenco viene ricostruito ogni giorno dai siti indicati qui e mostra solo i gatti ancora pubblicati. Foto e testi appartengono ai siti originali; prima di adottare o donare, verifica direttamente con l’organizzazione.',
+   stale:'L’elenco non viene aggiornato da più di 30 ore. Per non mostrare gatti che potrebbero essere stati adottati o essere morti, è nascosto fino al prossimo aggiornamento.',
+   maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online gestito da Alsomind Tech.', cleoFoot:'cleonap: servizio di memoriali online'},
+};
+if (CAT) {
+  for (const k in T5) Object.assign(T[k], T5[k]);
+  document.title = 'cleonap · world cat roster'; document.getElementById('brandSub').textContent = 'world cat roster';
+}
 
 // links to cleonap say where on this site they were clicked, so cleonap's statistics can count them
 const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medium=referral&utm_campaign=dog-roster&utm_content=' + where;
@@ -448,6 +489,8 @@ async function render(){
 
 function texts(){
   document.documentElement.lang = S.lang === 'zh-TW' ? 'zh-Hant' : S.lang;
+  const kd = KINDS[S.lang] || KINDS.en, home = CAT ? '../' : './';
+  $('kinds').innerHTML = `<a href="${home}"${CAT ? '' : ' aria-current="page"'}>${esc(kd[0])}</a><a href="${home}cat/"${CAT ? ' aria-current="page"' : ''}>${esc(kd[1])}</a>`;
   $('h1').textContent = t('h1'); $('totalLabel').textContent = t('total');
   $('contact').textContent = t('contact'); $('sponsor').textContent = t('sponsor');
   $('t-adopt').textContent = t('adopt'); $('t-help').textContent = t('help'); $('more').textContent = t('more');
@@ -515,7 +558,7 @@ function blocksHTML(blocks){
 }
 async function loadReadme(){
   if (S.readme !== null) return S.readme;
-  for (const u of ['README.md', 'https://raw.githubusercontent.com/AlsomindTech/world-dog-roster/main/README.md']) {
+  for (const u of ['README.md', 'https://raw.githubusercontent.com/AlsomindTech/world-dog-roster/main/' + (CAT ? 'docs/README.cat.md' : 'README.md')]) {
     try { const r = await fetch(u, {cache:'no-cache'}); if (r.ok) return (S.readme = await r.text()); } catch (e) {}
   }
   return (S.readme = '');
@@ -536,7 +579,7 @@ async function renderSources(){
 }
 /* ---- contact and donation directory (data/directory.json, built up by scraper/directory.py) ---- */
 async function renderDir(){
-  if (D.rows === null) { try { D.rows = (await fetch('data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
+  if (D.rows === null) { try { D.rows = (await fetch((CAT ? '../' : '') + 'data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
   $('dirH').textContent = t('dirH'); $('dirNote').textContent = t('dirNote');
   $('d-rescue').textContent = t('dRescue'); $('d-welfare').textContent = t('dWelfare');
   $('d-rescue').setAttribute('aria-selected', D.kind === 'rescue'); $('d-welfare').setAttribute('aria-selected', D.kind === 'welfare');
@@ -578,7 +621,7 @@ async function sendForm(e){
   $('cSend').disabled = true; st.className = 'msg'; st.textContent = t('cSending');
   try {
     const r = await fetch(FORM_URL, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
-      body: JSON.stringify({name, email, message, _replyto: email, _subject: 'world dog roster：' + (name || email),
+      body: JSON.stringify({name, email, message, _replyto: email, _subject: (CAT ? 'world cat roster：' : 'world dog roster：') + (name || email),
         _template: 'table', _blacklist: BLOCK_WORDS, page: location.href, language: S.lang})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
