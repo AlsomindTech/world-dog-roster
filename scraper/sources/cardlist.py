@@ -37,7 +37,7 @@ BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
                   r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
                   r"\b(foglalt|örökbe\s*fogadták)\b|\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\bzur\s+probe\b|probewohn\w*|"
-                  r"\badopt(?:ion)?\s*pend(?:ing)?\b|en\s+cours\s+d.\s?adoption|\bréservée?s\b|\breservée?s?\b|\breservees?\b|"
+                  r"\badopt(?:ion)?\s*pend(?:ing)?\b|en\s+cours\s+d.\s?adoption|\bréservée?s\b|\breservée?s?\b|\breservees?\b|[(*]\s*r[ée]serv[ée]e?s?\s*[)*]|"
                   r"決定の報告|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
 # a dog that died: words that only mean that, anywhere on the card; or a short label that says only "died"
 # (a whole sentence is not used for single words, because "his owner died" is a common reason a dog comes in)
