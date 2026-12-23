@@ -5,13 +5,17 @@ List pages of 30 dogs; each card links to the dog's own page and shows its photo
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "ちばわん（日本 千葉）"
-URL = "https://chibawan.net/dogdetailscat/dog/"
-PAGE = "https://chibawan.net/dogdetailscat/dog/page/{n}/"
+URL = pick("https://chibawan.net/dogdetailscat/dog/",
+           "https://chibawan.net/catdetailscat/cat/")
+PAGE = pick("https://chibawan.net/dogdetailscat/dog/page/{n}/",
+            "https://chibawan.net/catdetailscat/cat/page/{n}/")
 COMPLETE = True
 EXTRA = {}
-HREF = r"chibawan\.net/dogdetails/[^/]+/?$"
+HREF = pick(r"chibawan\.net/dogdetails/[^/]+/?$",
+            r"chibawan\.net/catdetails/[^/]+/?$")
 
 
 def name_fix(name):

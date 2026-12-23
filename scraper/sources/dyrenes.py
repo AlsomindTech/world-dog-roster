@@ -3,9 +3,11 @@
 Pages are counted from 0 (&page=1 is the second page).
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Dyrenes Beskyttelse（丹麥）"
-URL = "https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B1140%5D=1140"
+KIND = pick("1140", "1139")  # Hund, Kat
+URL = f"https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B{KIND}%5D={KIND}"
 COMPLETE = True
 EXTRA = {}
 HREF = r"dyrenesbeskyttelse\.dk/adopter/[^/]+/d-\d+/?$"

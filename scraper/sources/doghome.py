@@ -5,11 +5,13 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import CAT, pick
 
 NAME = "中華民國流浪動物花園協會"
 URL = "https://www.doghome.org.tw/all_stories.php"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 
 
 def _text(r):
@@ -33,7 +35,7 @@ def fetch(f):
         body = BeautifulSoup(_text(d), "lxml").get_text(" ")
         dog = len(re.findall(r"犬|狗|汪", body + name))
         cat = len(re.findall(r"貓|喵", body + name))
-        if cat >= dog:
+        if (dog >= cat) if CAT else (cat >= dog):
             cats += 1
             continue
         q = re.search(r'["“”]([^"“”]+)["“”]', name)
@@ -41,7 +43,7 @@ def fetch(f):
         recs.append({"id": "tw-doghome-" + pid, "cc": "TW", "name": clean(short)[:60] or name,
                      "breed": "", "sex": "", "age": "", "place": "台北", "org": "中華民國流浪動物花園協會",
                      "status": "listed", "photo": photo, "link": link, "note": name[:80]})
-    EXTRA.update({"dogs": len(recs), "cats_skipped": cats})
+    EXTRA.update({"dogs": len(recs), "others_skipped" if CAT else "cats_skipped": cats})
     if not cards:
         raise RuntimeError("no animals parsed")
     return recs

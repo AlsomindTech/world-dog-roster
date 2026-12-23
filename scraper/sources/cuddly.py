@@ -1,5 +1,6 @@
 """Help list: CUDDLY fundraisers for sick or injured dogs, run by vetted shelters and rescues (mostly USA)."""
 from scraper.countries import NAME_TO_CC
+from scraper.species import SPECIES
 
 NAME = "CUDDLY（收容所為傷病狗募醫療費）"
 URL = "https://cuddly.com/campaigns"
@@ -19,7 +20,7 @@ MAX_PAGES = 150
 
 
 def to_record(c):
-    if c.get("species") != "dog" or c.get("status") != "active" or not c.get("profile_photo"):
+    if c.get("species") != SPECIES or c.get("status") != "active" or not c.get("profile_photo"):
         return None
     if c.get("has_graphic_profile_photo"):
         return None  # keep injury photos off the page
@@ -43,7 +44,7 @@ def to_record(c):
 
 
 def fetch(f):
-    recs, url, pages = [], f"{API}?species=dog", 0
+    recs, url, pages = [], f"{API}?species={SPECIES}", 0
     while url and pages < MAX_PAGES:
         r = f.get(url, timeout=60)
         r.raise_for_status()
@@ -54,7 +55,7 @@ def fetch(f):
             if x:
                 recs.append(x)
         cur = d.get("next_cursor")
-        url = f"{API}?species=dog&cursor={cur}" if cur else None
+        url = f"{API}?species={SPECIES}&cursor={cur}" if cur else None
     EXTRA["pages"] = pages
     if not recs:
         raise RuntimeError("no fundraisers parsed")
