@@ -131,11 +131,15 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
         continue
     key, url = raw.split(None, 1)
     url = url.strip()
+    if key == "species":  # which animal the "source" lines below are read for (dog when not given)
+        os.environ["SPECIES"] = url
+        continue
     if key == "source":  # run one source reader the way the daily run does
         import importlib
         t = time.time()
         try:
             mod = importlib.import_module(f"scraper.sources.{url}")
+            f.share = bool(getattr(mod, "SHARED", False))
             recs = mod.fetch(f)
             photo = [x for x in recs if x.get("photo")]
             helps = sum(1 for x in photo if x.get("list") == "help")
