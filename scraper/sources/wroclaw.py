@@ -3,13 +3,16 @@
 Twelve dogs a page; each card shows the registry number and the day the dog came in.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Schronisko dla Bezdomnych Zwierząt we Wrocławiu（波蘭 弗羅茨瓦夫）"
-URL = "https://schroniskowroclaw.pl/gatunek-zwierzecia/psy/"
+URL = pick("https://schroniskowroclaw.pl/gatunek-zwierzecia/psy/",
+           "https://schroniskowroclaw.pl/gatunek-zwierzecia/koty/")
 COMPLETE = True
 EXTRA = {}
 HREF = r"schroniskowroclaw\.pl/zwierzeta/[^/]+/?$"
-PAGE = "https://schroniskowroclaw.pl/gatunek-zwierzecia/psy/page/{n}/"
+PAGE = pick("https://schroniskowroclaw.pl/gatunek-zwierzecia/psy/page/{n}/",
+            "https://schroniskowroclaw.pl/gatunek-zwierzecia/koty/page/{n}/")
 
 
 def fetch(f):

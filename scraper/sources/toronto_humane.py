@@ -3,9 +3,11 @@
 One list page of dogs; each card links to the dog's page (?ID=...) and shows photo, name, sex, breed and age.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Toronto Humane Society（加拿大 多倫多）'
-URL = 'https://www.torontohumanesociety.com/dog-adopt-process/'
+URL = pick('https://www.torontohumanesociety.com/dog-adopt-process/',
+           'https://www.torontohumanesociety.com/adoption-and-rehoming/adopt/cats/')
 COMPLETE = True
 EXTRA = {}
 HREF = r"torontohumanesociety\.com/pets-details/\?ID=\d+$"

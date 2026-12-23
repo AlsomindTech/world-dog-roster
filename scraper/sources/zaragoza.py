@@ -6,6 +6,7 @@ never read. The text notes are not copied either (they can hold phone numbers).
 """
 import datetime as dt
 import re
+from scraper.species import pick
 
 NAME = "Centro Municipal de Protección Animal de Zaragoza（西班牙 薩拉戈薩 市政府開放資料）"
 URL = "https://www.zaragoza.es/sede/portal/proteccion-animal/"
@@ -14,6 +15,7 @@ API = "https://www.zaragoza.es/sede/servicio/mascotas.json?q=disponible==1&rows=
 PAGE = "https://www.zaragoza.es/sede/servicio/mascotas/{id}"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 SEX = {"macho": "公", "hembra": "母"}
 
 
@@ -40,7 +42,7 @@ def fetch(f):
             break
         start += len(rows)
         for x in rows:
-            if (x.get("especie") or "") != "Canina" or str(x.get("disponible")) != "1":
+            if (x.get("especie") or "") != pick("Canina", "Felina") or str(x.get("disponible")) != "1":
                 continue
             aid = str(x.get("id") or "")
             photo = x.get("foto") or ""

@@ -3,9 +3,11 @@
 One list page; each card links to the dog's own page and shows its photo and name.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Tierschutzverein für Tirol 1881（奧地利 提洛邦 因斯布魯克）'
-URL = 'https://www.tierschutzverein-tirol.at/hund-adoptieren/'
+URL = pick('https://www.tierschutzverein-tirol.at/hund-adoptieren/',
+           'https://www.tierschutzverein-tirol.at/katze-adoptieren/')
 COMPLETE = True
 EXTRA = {}
 HREF = r"tierschutzverein-tirol\.at/project/[^/]+/?$"

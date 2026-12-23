@@ -5,12 +5,15 @@ One list page; each card links to the dog's own page and shows its photo, name a
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Tierheim München（德國 慕尼黑）"
-URL = "https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/hunde"
+URL = pick("https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/hunde",
+           "https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/katzen")
 COMPLETE = True
 EXTRA = {}
-HREF = r"/tiervermittlung/tierheim/hunde/\d+/?$"
+HREF = pick(r"/tiervermittlung/tierheim/hunde/\d+/?$",
+            r"/tiervermittlung/tierheim/katzen/\d+/?$")
 
 
 def split_number(name):

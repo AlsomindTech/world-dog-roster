@@ -3,12 +3,15 @@
 The dogs page; each card links to the dog's own page (the address ends with -dog).
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Woodgreen Pets Charity（英國 劍橋郡）'
-URL = 'https://woodgreen.org.uk/adoption-and-rehoming/adopt-a-rescue-dog/'
+URL = pick('https://woodgreen.org.uk/adoption-and-rehoming/adopt-a-rescue-dog/',
+           'https://woodgreen.org.uk/adoption-and-rehoming/adopt-a-rescue-cat/')
 COMPLETE = True
 EXTRA = {}
-HREF = r"woodgreen\.org\.uk/pets/[^/]+-dog/?$"
+HREF = pick(r"woodgreen\.org\.uk/pets/[^/]+-dog/?$",
+            r"woodgreen\.org\.uk/pets/[^/]+-cat/?$")
 
 
 def fetch(f):
