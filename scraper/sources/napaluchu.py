@@ -6,9 +6,11 @@ which is how sex is known. The name on a card is "Name – number".
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Schronisko na Paluchu（波蘭 華沙）"
-URL = "https://napaluchu.waw.pl/zwierzeta/psy-do-adopcji/"
+URL = pick("https://napaluchu.waw.pl/zwierzeta/psy-do-adopcji/",
+           "https://napaluchu.waw.pl/zwierzeta/koty-do-adopcji/")
 COMPLETE = True
 EXTRA = {}
 HREF = r"napaluchu\.waw\.pl/animal/[^/]+/?$"

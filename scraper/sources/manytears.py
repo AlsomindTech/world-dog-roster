@@ -3,13 +3,17 @@
 The list is split into pages (?page=2 ...); each card links to the dog's own page; the photo is the card's background.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Many Tears Animal Rescue（英國 威爾斯）'
-URL = 'https://www.manytearsrescue.org/adopt/dogs/'
+URL = pick('https://www.manytearsrescue.org/adopt/dogs/',
+           'https://www.manytearsrescue.org/adopt/cats/')
 COMPLETE = True
 EXTRA = {}
-HREF = r"manytearsrescue\.org/adopt/dogs/\d+/?$"
-PAGE_URL = 'https://www.manytearsrescue.org/adopt/dogs/?page={n}'
+HREF = pick(r"manytearsrescue\.org/adopt/dogs/\d+/?$",
+            r"manytearsrescue\.org/adopt/cats/\d+/?$")
+PAGE_URL = pick('https://www.manytearsrescue.org/adopt/dogs/?page={n}',
+                'https://www.manytearsrescue.org/adopt/cats/?page={n}')
 
 
 def fetch(f):

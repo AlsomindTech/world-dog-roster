@@ -3,13 +3,16 @@
 The list filtered to dogs (f_type=pies), twelve a page; each card shows the date the dog was put on the list.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Schronisko dla Bezdomnych Zwierząt w Krakowie（波蘭 克拉科夫）"
-URL = "https://www.schronisko.krakow.pl/adoptuj/?f_type=pies"
+URL = pick("https://www.schronisko.krakow.pl/adoptuj/?f_type=pies",
+           "https://www.schronisko.krakow.pl/adoptuj/?f_type=kot")
 COMPLETE = True
 EXTRA = {}
 HREF = r"schronisko\.krakow\.pl/zwierzeta/[^/]+/?$"
-PAGE = "https://www.schronisko.krakow.pl/adoptuj/page/{n}/?f_type=pies"
+PAGE = pick("https://www.schronisko.krakow.pl/adoptuj/page/{n}/?f_type=pies",
+            "https://www.schronisko.krakow.pl/adoptuj/page/{n}/?f_type=kot")
 
 
 def fetch(f):

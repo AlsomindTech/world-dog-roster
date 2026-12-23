@@ -5,13 +5,15 @@ Each dog's own page is its PetHarbor page (the shelter's adoption system), built
 as Montgomery County. Street addresses in the data (where a lost or found animal was seen) are not read.
 """
 import datetime as dt
+from scraper.species import pick
 
-NAME = "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的狗）"
+NAME = "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的" + pick("狗", "貓") + "）"
 URL = "https://kingcounty.gov/en/dept/executive-services/animals-pets-pests/regional-animal-services"
 DATA_URL = "https://data.kingcounty.gov/d/yaai-7frk"
 API = "https://data.kingcounty.gov/resource/yaai-7frk.json?$limit=5000&record_type=ADOPTABLE"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 
 
 def _sex(g):
@@ -33,7 +35,7 @@ def fetch(f):
     r.raise_for_status()
     out = []
     for x in r.json():
-        if (x.get("record_type") or "").upper() != "ADOPTABLE" or (x.get("animal_type") or "").strip().lower() != "dog":
+        if (x.get("record_type") or "").upper() != "ADOPTABLE" or (x.get("animal_type") or "").strip().lower() not in pick(("dog",), ("cat", "barn cat")):
             continue
         aid = (x.get("animal_id") or "").strip()
         if not aid:

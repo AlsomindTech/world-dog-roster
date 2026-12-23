@@ -8,9 +8,11 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import pick
 
 NAME = "群馬県動物愛護センター（日本 群馬縣）"
-URL = "https://www.pref.gunma.jp/page/5761.html"
+URL = pick("https://www.pref.gunma.jp/page/5761.html",
+           "https://www.pref.gunma.jp/page/710676.html")
 COMPLETE = True
 EXTRA = {}
 SEX = {"オス": "公", "メス": "母"}
@@ -28,7 +30,7 @@ def parse(html_text, base):
         if not a or not re.search(r"/page/\d+\.html$", a["href"]):
             continue
         title = clean(a.get_text(" "))
-        nm = re.search(r"ニックネーム[：:]\s*(.+?)(?:ちゃん|くん|君)?（管理番号\s*([\d-]+)）", title)
+        nm = re.search(r"ニックネーム[：:]\s*(.+?)(?:ちゃん|くん|君)?（管理番号\s*([\dA-Z-]+)）", title)
         name, ref = (nm.group(1), nm.group(2)) if nm else (title, "")
         parts = [x.strip() for x in clean(p.get_text(" ")).split("、")]
         breed = parts[0] if parts else ""

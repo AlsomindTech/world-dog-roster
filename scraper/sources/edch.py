@@ -3,9 +3,11 @@
 The dogs-only list page; each card links to the dog's own page and shows photo, name and age.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Edinburgh Dog and Cat Home（英國 愛丁堡）'
-URL = 'https://edch.org.uk/dogs/meet-our-dogs/'
+URL = pick('https://edch.org.uk/dogs/meet-our-dogs/',
+           'https://edch.org.uk/cats/cats-for-adoption/')
 COMPLETE = True
 EXTRA = {}
 HREF = r"edch\.org\.uk/pet/[^/]+/?$"

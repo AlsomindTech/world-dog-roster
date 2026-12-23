@@ -1,10 +1,12 @@
 """US: Montgomery County (Maryland) open data 'Adoptable Pets' (updated every two hours)."""
 import datetime as dt
+from scraper.species import pick
 
 NAME = "Montgomery County, MD 政府公開資料 Adoptable Pets"
 URL = "https://www.montgomerycountymd.gov/animal-services-adoption-center/"  # the shelter; dogs come from the open data below
 DATA_URL = "https://data.montgomerycountymd.gov/d/e54u-qx42"
 API = "https://data.montgomerycountymd.gov/resource/e54u-qx42.json?$limit=5000"
+SHARED = True  # dogs and cats are on the same pages: read once for both
 SEX = {"N": "公（已結紮）", "S": "母（已結紮）", "M": "公", "F": "母"}
 
 
@@ -28,7 +30,7 @@ def fetch(f):
     r.raise_for_status()
     out = []
     for x in r.json():
-        if (x.get("animaltype") or "").upper() != "DOG":
+        if (x.get("animaltype") or "").upper() != pick("DOG", "CAT"):
             continue
         aid = x.get("animalid", "")
         photo = x.get("url") or ""

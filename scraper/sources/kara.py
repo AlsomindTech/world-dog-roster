@@ -8,11 +8,13 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import pick
 
 NAME = "동물권행동 카라 KARA（韓國 首爾）"
 URL = "https://ekara.org/kams/adopt?status=%EC%9E%85%EC%96%91%EA%B0%80%EB%8A%A5"  # status = 입양가능 (can be adopted)
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 
 
 def parse(html_text, base):
@@ -26,7 +28,7 @@ def parse(html_text, base):
             continue
         m = re.search(r"/kams/adopt/(\d+)", a["href"])
         lines = [clean(x) for x in info.stripped_strings]
-        if not m or not lines or lines[0] != "개":
+        if not m or not lines or lines[0] != pick("개", "고양이"):
             continue  # cats and other animals are left out
         sexline = lines[1] if len(lines) > 1 else ""
         rest = [x.strip() for x in (lines[2] if len(lines) > 2 else "").split("/")]

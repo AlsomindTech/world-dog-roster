@@ -5,13 +5,16 @@ The list filtered to dogs is split into pages (&animals_page=2 ...); each card l
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "The Lost Dogs' Home（澳洲 墨爾本）"
-URL = 'https://dogshome.com/adopt/?type=dog'
+URL = pick('https://dogshome.com/adopt/?type=dog',
+           'https://dogshome.com/adopt/?type=cat')
 COMPLETE = True
 EXTRA = {}
 HREF = r"dogshome\.com/adopt/\?ldh_id=\d+$"
-PAGE_URL = 'https://dogshome.com/adopt/?type=dog&animals_page={n}'
+PAGE_URL = pick('https://dogshome.com/adopt/?type=dog&animals_page={n}',
+                'https://dogshome.com/adopt/?type=cat&animals_page={n}')
 NAME_FIX = lambda n: (re.sub(r'\s+(fe)?male$', '', n, flags=re.I).strip(), '')
 
 

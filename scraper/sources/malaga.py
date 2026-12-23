@@ -3,13 +3,16 @@
 The list runs over several pages (perros-en-adopcion/1/, /2/ ...); each dog has its own page.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Protectora de Animales y Plantas de Málaga（西班牙 馬拉加）"
-URL = "https://www.protectoramalaga.com/perros-en-adopcion/1/"
+URL = pick("https://www.protectoramalaga.com/perros-en-adopcion/1/",
+           "https://www.protectoramalaga.com/gatos-en-adopcion/1/")
 COMPLETE = True
 EXTRA = {}
-HREF = r"protectoramalaga\.com/perro-en-adopcion/[^/]+/\d+/"
-PAGE = "https://www.protectoramalaga.com/perros-en-adopcion/{n}/"
+HREF = r"protectoramalaga\.com/perro-en-adopcion/[^/]+/\d+/"  # cats have the same kind of address
+PAGE = pick("https://www.protectoramalaga.com/perros-en-adopcion/{n}/",
+            "https://www.protectoramalaga.com/gatos-en-adopcion/{n}/")
 
 
 def fetch(f):

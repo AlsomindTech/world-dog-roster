@@ -9,9 +9,11 @@ import re
 
 from scraper.common import cards, clean
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "경기도 동물보호복지 플랫폼（韓國 京畿道）"
-URL = "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=D&srchSttus=1&srchCnter="
+URL = pick("https://animal.gg.go.kr/adoption-animals?srchAnimalSe=D&srchSttus=1&srchCnter=",
+           "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=C&srchSttus=1&srchCnter=")
 PAGE = URL + "&curPage={n}"
 COMPLETE = True
 EXTRA = {}

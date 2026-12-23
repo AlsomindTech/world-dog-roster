@@ -6,12 +6,15 @@ Cards that say the dog is on trial in a new home ("zur Probe") are left out like
 import re
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Tierheim Köln-Zollstock（德國 科隆）'
-URL = 'https://www.tierheim-koeln-zollstock.de/tiervermittlung/hunde/'
+URL = pick('https://www.tierheim-koeln-zollstock.de/tiervermittlung/hunde/',
+           'https://www.tierheim-koeln-zollstock.de/tiervermittlung/katzen/')
 COMPLETE = True
 EXTRA = {}
-HREF = r"tierheim-koeln-zollstock\.de/tiervermittlung/hunde/\?id=\d+$"
+HREF = pick(r"tierheim-koeln-zollstock\.de/tiervermittlung/hunde/\?id=\d+$",
+            r"tierheim-koeln-zollstock\.de/tiervermittlung/katzen/\?id=\d+$")
 NAME_FIX = lambda n: (re.split(r'\s*//\s*', n)[0].strip(), '')
 
 
