@@ -17,7 +17,12 @@ EXTRA = {}
 HREF = r"omusubi\.petokoto\.com/pets/\d+$"
 PAGE_URL = pick("https://omusubi.petokoto.com/search/type-dogs?page={n}",
                 "https://omusubi.petokoto.com/search/type-cats?page={n}")
-CARD = re.compile(r"^(?:新着\s+)?(?P<breed>.+?)\s+(?P<age>年齢不明|(?:推定)?\d+(?:[～~\-]\d+)?(?:[歳才](?:\d+[ヶか]月)?|[ヶか]月))\s*/\s*"
+# The site keeps animals on the list after a family was found; the card then starts with a status: お結び決定 (family
+# decided), トライアル中 (living with the new family on trial), 審査中 (a family is being checked). Only cards without such a
+# status are still looking for a home; the others are read (so the count stays comparable) and never listed.
+TAKEN = re.compile(r"決定|トライアル|審査中|里親が?決ま|譲渡済|卒業")
+CARD = re.compile(r"^(?:新着\s+)?(?:(?P<status>\S*(?:決定|中|済み?|終了|停止))\s+)?(?P<breed>.+?)\s+"
+                  r"(?P<age>年齢不明|(?:推定|約)?\d+(?:[〜～~\-]\d+)?(?:[歳才](?:\d+[ヶか]月)?|[ヶか]月)(?:ぐらい|くらい|ほど|頃)?)\s*/\s*"
                   r"(?P<region>\S+)\s+(?P<name>.+?)\s+(?P<sex>[♂♀])(?:\s+(?P<line>.*?))?\s*詳細を見る")
 TEXTS = {}
 
@@ -36,6 +41,8 @@ def fetch(f):
         m = CARD.search(TEXTS.get(r["link"], ""))
         if not m:
             continue  # a card that does not read like a dog card is left out
+        if m.group("status") or TAKEN.search(m.group("name")):
+            r["status"] = "reserved"
         r["name"] = re.sub(r"【[^】]*】", "", m.group("name")).strip()[:40]  # drop notes like 【12/12譲渡会！】
         r["breed"] = m.group("breed").strip()
         r["age"] = "" if m.group("age") == "年齢不明" else m.group("age").replace("才", "歳").replace("か月", "ヶ月")
@@ -44,6 +51,7 @@ def fetch(f):
         r["note"] = (m.group("line") or "").strip()[:100]
         out.append(r)
     EXTRA["pages"] = pages
+    EXTRA["taken"] = sum(1 for r in out if r["status"] == "reserved")
     EXTRA["cards_not_read"] = len(recs) - len(out)
     if not out:
         raise RuntimeError("no dogs parsed")

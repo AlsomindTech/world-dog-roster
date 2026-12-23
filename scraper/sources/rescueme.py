@@ -31,6 +31,10 @@ STATES = [
 OTHER = {"Canada": "CA", "UnitedKingdom": "GB", "Mexico": "MX", "Australia": "AU", "Ireland": "IE"}
 
 
+# posters often write in the name that the animal has found a home or is promised to someone
+TAKEN = re.compile(r"\badopted\b|\badopt(?:ion)?\s*pend|\bpending\b|\bon\s+hold\b|\breserved\b", re.I)
+
+
 def parse(html_text, cc):
     soup = BeautifulSoup(html_text, "lxml")
     out = []
@@ -59,7 +63,7 @@ def parse(html_text, cc):
             "id": f"rescueme-{pid}", "cc": cc, "name": name or "未命名",
             "breed": clean(breed_el.get_text(" ")) if breed_el else "", "sex": sex, "age": "",
             "place": clean(place_el.get_text(" ")) if place_el else "", "org": "Rescue Me!",
-            "status": "listed", "photo": photo, "link": link.get("href", "").strip(),
+            "status": "reserved" if TAKEN.search(name) else "listed", "photo": photo, "link": link.get("href", "").strip(),
             "note": "緊急：可能很快被安樂死" if "_fu" in classes else "", "since": since,
         })
     return out

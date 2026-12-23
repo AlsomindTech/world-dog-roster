@@ -37,7 +37,8 @@ BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)
 GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
                   r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
                   r"\b(foglalt|örökbe\s*fogadták)\b|\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\bzur\s+probe\b|probewohn\w*|"
-                  r"譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
+                  r"\badopt(?:ion)?\s*pend(?:ing)?\b|en\s+cours\s+d.\s?adoption|\bréservée?s\b|\breservée?s?\b|\breservees?\b|"
+                  r"決定の報告|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
 # a dog that died: words that only mean that, anywhere on the card; or a short label that says only "died"
 # (a whole sentence is not used for single words, because "his owner died" is a common reason a dog comes in)
 DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel|tęczow\w*\s+most|虹の橋|永眠|"
@@ -47,7 +48,7 @@ DEAD_LABEL = re.compile(r"^\W*(verstorben|gestorben|décédée?|zmarł[ao]?|nie 
 if CATS:  # words that say the sex only in a cat's case
     MALE = re.compile(MALE.pattern + r"|\b(kater|matou|kocur\w*|gatto|gato)\b|雄|男の子|\bhankatt", re.I)
     FEMALE = re.compile(FEMALE.pattern + r"|\b(kotka|kocica|chatte|gatta|gata|kätzin|poes)\b|雌|女の子|\bhonkatt", re.I)
-    CAT_GONE = re.compile(r"譲渡希望者あり|お試し飼育中|\bbokad\b|\btingad\b", re.I)
+    CAT_GONE = re.compile(r"トライアル決定|トライアル中|卒業ねこ|譲渡希望者あり|お試し飼育中|\bbokad\b|\btingad\b", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
