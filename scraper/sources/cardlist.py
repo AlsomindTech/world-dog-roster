@@ -46,7 +46,7 @@ DEAD_LABEL = re.compile(r"^\W*(verstorben|gestorben|décédée?|zmarł[ao]?|nie 
                         r"elhunyt|deceased|died|passed away|in memoriam|死亡|亡くなりました|사망)\W*$", re.I)
 if CATS:  # words that say the sex only in a cat's case
     MALE = re.compile(MALE.pattern + r"|\b(kater|matou|kocur\w*|gatto|gato)\b|雄|男の子|\bhankatt", re.I)
-    FEMALE = re.compile(FEMALE.pattern + r"|\b(kotka|kocica|chatte|gatta|gata|kätzin|poezin)\b|雌|女の子|\bhonkatt", re.I)
+    FEMALE = re.compile(FEMALE.pattern + r"|\b(kotka|kocica|chatte|gatta|gata|kätzin|poes)\b|雌|女の子|\bhonkatt", re.I)
     CAT_GONE = re.compile(r"譲渡希望者あり|お試し飼育中|\bbokad\b|\btingad\b", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
@@ -199,6 +199,8 @@ def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw)
         if r.status_code == 404 and n > 1:
             break
         r.raise_for_status()
+        if CATS and "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
+            r.encoding = "utf-8"  # the server does not say it, the page does
         new = [x for x in records(r.text, r.url, href_re, **kw) if x["link"] not in seen]
         if not new:
             break
