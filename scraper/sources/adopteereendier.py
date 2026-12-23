@@ -5,20 +5,24 @@ The shelters enter their animals here themselves (it is their own listing system
 each dog has its own page here. Sixteen dogs a page (?page=2 ...).
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "adopteereendier.be（比利時 法蘭德斯 政府登錄的收容所）"
-URL = "https://www.adopteereendier.be/honden"
+URL = pick("https://www.adopteereendier.be/honden",
+           "https://www.adopteereendier.be/katten")
 COMPLETE = True
 EXTRA = {}
-HREF = r"adopteereendier\.be/honden/\d+/[^/?#]+$"
-PAGE = "https://www.adopteereendier.be/honden?page={n}"
+HREF = pick(r"adopteereendier\.be/honden/\d+/[^/?#]+$",
+            r"adopteereendier\.be/katten/\d+/[^/?#]+$")
+PAGE = pick("https://www.adopteereendier.be/honden?page={n}",
+            "https://www.adopteereendier.be/katten?page={n}")
 
 
 def fetch(f):
     recs, pages = cardlist.read_pages(f, URL, HREF, page_url=PAGE, max_pages=80, cc="BE",
                                       org="Vlaamse erkende dierenasielen", place="Vlaanderen", idp="be-adopteer")
     for r in recs:  # the dog's number is in its address: /honden/144308/blanche
-        r["id"] = "be-adopteer-" + r["link"].rstrip("/").split("/honden/")[1].split("/")[0]
+        r["id"] = "be-adopteer-" + r["link"].rstrip("/").split(pick("/honden/", "/katten/"))[1].split("/")[0]
     EXTRA["pages"] = pages
     if not recs:
         raise RuntimeError("no dogs parsed")

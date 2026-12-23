@@ -11,6 +11,7 @@ import re
 from urllib.parse import parse_qsl, urljoin, urlparse, unquote
 
 from scraper.common import cards, clean
+from scraper.species import CAT as CATS
 
 MALE = re.compile(r"\b(rüde|ruede|männlich|mâle|male|macho|maschio|samiec|reu|hane|han|kan|hím)\b|オス|♂|수컷|"
                   r"\bpies\s*\(on\)",
@@ -43,6 +44,10 @@ DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel
                   r"무지개\s*다리|\bR\.\s?I\.\s?P\b|[†✝]", re.I)
 DEAD_LABEL = re.compile(r"^\W*(verstorben|gestorben|décédée?|zmarł[ao]?|nie żyje|fallecid[oa]|decedut[oa]|overleden|död|død|"
                         r"elhunyt|deceased|died|passed away|in memoriam|死亡|亡くなりました|사망)\W*$", re.I)
+if CATS:  # words that say the sex only in a cat's case
+    MALE = re.compile(MALE.pattern + r"|\b(kater|matou|kocur\w*|gatto|gato)\b|雄|男の子|\bhankatt", re.I)
+    FEMALE = re.compile(FEMALE.pattern + r"|\b(kotka|kocica|chatte|gatta|gata|kätzin|poezin)\b|雌|女の子|\bhonkatt", re.I)
+    CAT_GONE = re.compile(r"譲渡希望者あり|お試し飼育中|\bbokad\b|\btingad\b", re.I)
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
@@ -155,11 +160,13 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
         text = c.get("text") or ""
         if keep is not None and not keep(c):
             continue
-        if CAT.search(text) and not DOG.search(text):
+        # the dog run leaves out cards that say cat; the cat run reads lists that hold cats only (a dog word on a
+        # cat's card usually says whether the cat lives well with dogs)
+        if CAT.search(text) and not DOG.search(text) and not CATS:
             continue
-        if dogs_only_by_words and not DOG.search(text):
+        if dogs_only_by_words and not (CAT if CATS else DOG).search(text):
             continue
-        if GONE.search(text):
+        if GONE.search(text) or (CATS and CAT_GONE.search(text)):
             continue  # the shelter's own card says reserved or adopted: not offered any more
         if DEAD.search(text) or any(DEAD_LABEL.match(x) for x in (c.get("strings") or []) if len(x) <= 25):
             continue  # the shelter's own card says the dog died

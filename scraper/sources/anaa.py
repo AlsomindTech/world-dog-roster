@@ -8,9 +8,11 @@ dog whose page does not show it any more is left out.
 from urllib.parse import urlparse
 
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "ANAA Asociación Nacional Amigos de los Animales（西班牙 馬德里）"
-URL = "https://www.anaaweb.org/perros-en-adopcion"
+URL = pick("https://www.anaaweb.org/perros-en-adopcion",
+           "https://www.anaaweb.org/gatos-en-adopcion")
 COMPLETE = True
 EXTRA = {}
 HREF = r"anaaweb\.org/(?:[a-z]{2}/)?animales/\d+/?$"

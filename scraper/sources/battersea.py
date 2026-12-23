@@ -2,12 +2,15 @@
 import re
 
 from scraper.common import cards
+from scraper.species import pick
 
 NAME = "Battersea Dogs & Cats Home（英國）"
-URL = "https://www.battersea.org.uk/dogs/dog-rehoming-gallery"
+URL = pick("https://www.battersea.org.uk/dogs/dog-rehoming-gallery",
+           "https://www.battersea.org.uk/cats/cat-rehoming-gallery")
 COMPLETE = True
 EXTRA = {}
-PROFILE = r"^https://www\.battersea\.org\.uk/dogs/dog-rehoming-gallery/[a-z0-9-]+/?$"
+PROFILE = pick(r"^https://www\.battersea\.org\.uk/dogs/dog-rehoming-gallery/[a-z0-9-]+/?$",
+               r"^https://www\.battersea\.org\.uk/cats/cat-rehoming-gallery/[a-z0-9-]+/?$")
 
 
 def _age(parts):
@@ -23,7 +26,7 @@ def parse(html_text, base):
         slug = link.rstrip("/").rsplit("/", 1)[-1]
         strings = max(c["anchors"], key=len) if c["anchors"] else []
         reserved = any(x.lower() == "reserved" for x in strings)
-        rest = [x for x in strings if x.lower() not in ("reserved", "meet the dogs")]
+        rest = [x for x in strings if x.lower() not in ("reserved", "meet the dogs", "meet the cats")]
         name, breed, age = slug.replace("-", " ").title(), "", ""
         if rest:
             name = rest[0]

@@ -3,12 +3,15 @@
 One list page; each card links to the dog's own page (apa-a-<number>) and shows photo, name, age and sex.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = 'Austin Pets Alive!（美國 德州 奧斯汀）'
-URL = 'https://www.austinpetsalive.org/adopt/dogs'
+URL = pick('https://www.austinpetsalive.org/adopt/dogs',
+           'https://www.austinpetsalive.org/adopt/cats')
 COMPLETE = False  # the page shows one set of dogs (no further pages); others are only seen on later days
 EXTRA = {}
-HREF = r"austinpetsalive\.org/adopt/dogs/apa-a-\d+/?$"
+HREF = pick(r"austinpetsalive\.org/adopt/dogs/apa-a-\d+/?$",
+            r"austinpetsalive\.org/adopt/cats/apa-a-\d+/?$")
 
 
 def fetch(f):

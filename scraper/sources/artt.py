@@ -4,12 +4,14 @@ import re
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import CAT, pick
 
 NAME = "台灣動物緊急救援小組（傷病犬醫療個案）"
 URL = "https://www.savedogs.org/index.php/RescueFollowups"
 LIST = "help"
 COMPLETE = True
 EXTRA = {}
+SHARED = True  # dogs and cats are on the same pages: read once for both
 
 
 def fetch(f):
@@ -25,13 +27,14 @@ def fetch(f):
         m = re.search(r"id=(\d+)", a["href"])
         title = clean(a.get("title") or box.get_text(" "))
         buttons = clean(box.get_text(" "))
-        if not m or "已結案" in buttons or "貓" in title:
+        if not m or "已結案" in buttons or ("貓" in title) != CAT and re.search(r"貓|狗|犬", title):
             continue  # closed case, or a cat
         link = "https://www.savedogs.org/index.php/RescueFollowups/page?id=" + m.group(1)
-        if not re.search(r"狗|犬", title):
+        if not re.search(r"狗|犬|貓", title):
             d = f.get(link, timeout=60)
             body = BeautifulSoup(d.text, "lxml").get_text(" ")
-            if len(re.findall(r"狗|犬", body)) <= len(re.findall(r"貓", body)):
+            dogs, cats = len(re.findall(r"狗|犬", body)), len(re.findall(r"貓", body))
+            if (cats <= dogs) if CAT else (dogs <= cats):
                 continue
         year = re.search(r"\((\d{4})\)", title)
         recs.append({"id": "tw-artt-" + m.group(1), "cc": "TW", "name": re.sub(r"\s*\(\d{4}\)\s*$", "", title)[:60],

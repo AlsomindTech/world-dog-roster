@@ -9,9 +9,11 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
+from scraper.species import pick
 
 NAME = "アニマルレフュージ関西 ARK（日本 大阪、東京）"
-URL = "https://arkbark.net/adopt/dog/"
+URL = pick("https://arkbark.net/adopt/dog/",
+           "https://arkbark.net/adopt/cat/")
 COMPLETE = True
 EXTRA = {}
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
@@ -70,7 +72,7 @@ def fetch(f):
         for x in got:
             seen.add(x["link"])
             items.append(x)
-        if f"/adopt/dog/page/{page + 1}/" not in r.text:
+        if pick("/adopt/dog/page/", "/adopt/cat/page/") + f"{page + 1}/" not in r.text:
             break
     EXTRA["pages"] = page
     recs = []
@@ -86,7 +88,7 @@ def fetch(f):
         ref = _pick(facts, r"ARK\s*No")
         came = _month(_pick(facts, r"来た|入所|保護|arrived"))
         rec = {"id": "jp-ark-" + (re.sub(r"[^A-Za-z0-9-]", "", ref) or re.sub(r"\W", "", x["link"].rstrip("/").rsplit("/", 1)[-1])[:40]),
-               "cc": "JP", "name": x["name"][:60], "breed": _pick(facts, r"犬種|種類|breed"),
+               "cc": "JP", "name": x["name"][:60], "breed": _pick(facts, r"犬種|猫種|種類|breed"),
                "sex": "公" if re.search(r"オス|男の子|^male", sex, re.I) else "母" if re.search(r"メス|女の子|female", sex, re.I) else "未標示",
                "age": _pick(facts, r"年齢|^age")[:40], "place": _pick(facts, r"場所|ロケーション|location")[:40] or "大阪",
                "org": "アニマルレフュージ関西 ARK", "status": "listed", "photo": x["photo"], "link": x["link"],

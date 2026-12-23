@@ -4,12 +4,15 @@ One list page of dogs; each card links to the dog's page (?id=...) and shows pho
 Some cards also carry a small badge picture (file name starting with ICON); the dog's photo is the PetPoint one.
 """
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "Calgary Humane Society（加拿大 卡加利）"
-URL = "https://www.calgaryhumane.ca/adopt/dogs/"
+URL = pick("https://www.calgaryhumane.ca/adopt/dogs/",
+           "https://www.calgaryhumane.ca/adopt/cats/")
 COMPLETE = True
 EXTRA = {}
-HREF = r"calgaryhumane\.ca/adopt/dogs/\?id=\d+$"
+HREF = pick(r"calgaryhumane\.ca/adopt/dogs/\?id=\d+$",
+            r"calgaryhumane\.ca/adopt/cats/\?id=\d+$")
 
 
 def real_photo(card):
