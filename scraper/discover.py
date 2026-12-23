@@ -33,6 +33,7 @@ LINKWORD = re.compile(
 NOTWORD = re.compile(r"\bcats?\b|katze|\bchats?\b|gatos?\b|gatti|\bkot|mačk|猫|고양이|facebook|instagram|twitter|"
                      r"youtube|tiktok|login|cart|shop|donat|spende|news|blog|mailto:|tel:|\.pdf|\.jpe?g|\.png|#",
                      re.I)
+CATWORD = re.compile(r"katze|\bcats?\b|\bchats?\b|gatos?\b|\bgatti\b|koty\b|katten\b|\bpoezen|katter\b|\bkatte|macsk|cica\b|猫|貓|고양이", re.I)
 PLATFORM = re.compile(r"(?:shelterluv\.com|sheltermanager\.com|petfinder\.com|petango\.com|24petconnect\.com|"
                       r"petstablished\.com|rescuegroups\.org|adoptapet\.com|shelterbuddy\.com|petpoint|"
                       r"tierheimsoftware|tiervermittlung)[^\"'<>\s]{0,120}", re.I)
@@ -88,6 +89,12 @@ def look(key, url, indent=""):
         plats = sorted({m.group(0)[:90] for m in PLATFORM.finditer(text)})
         if plats:
             log(f"{indent}     uses: {plats[:4]}")
+        cats = {}
+        for m in re.finditer(r"<a\b[^>]*?href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", text, re.I | re.S):
+            if CATWORD.search(m.group(1)) or CATWORD.search(re.sub(r"<[^>]+>", " ", m.group(2))[:80]):
+                cats.setdefault(urljoin(r.url, m.group(1).strip())[:140], None)
+        if cats:
+            log(f"{indent}     cat links ({len(cats)}): {sorted(cats, key=len)[:6]}")
         return text if r.status_code == 200 else ""
     except Exception as e:
         log(f"{indent}FAIL {key}: {type(e).__name__}: {str(e)[:150]} {url}")
