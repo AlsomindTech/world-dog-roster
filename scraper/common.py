@@ -1,4 +1,7 @@
 """Shared HTTP helpers: one polite session, robots.txt checks, per-host delay, retries."""
+import hashlib
+import os
+import pickle
 import re
 import time
 import urllib.robotparser
@@ -24,6 +27,13 @@ class Fetcher:
         self.rules = {}  # base -> [(allow, pattern)] for our group, read the RFC 9309 way
         self.host_delay = {}  # host -> minimum seconds between requests, for sites that ask for more
         self.count = 0
+        # Pages that hold both dogs and cats are asked from the website once a day: the dog run keeps them in this
+        # folder and the cat run of the same job, right after it, reads them from there.
+        self.shared_dir = os.environ.get("SHARED_PAGES") or ""
+        self.share = False  # set by run.py while a source marked SHARED is read
+
+    def _shared_file(self, url):
+        return os.path.join(self.shared_dir, hashlib.sha256(url.encode()).hexdigest() + ".pickle")
 
     def _robots(self, url):
         p = urlparse(url)
@@ -77,6 +87,15 @@ class Fetcher:
             if st in (401, 403):
                 raise PermissionError(f"site refused this runner (robots.txt answered {st}); will retry next run")
             raise PermissionError(f"robots.txt disallows {url}")
+        share = self.share and self.shared_dir and not kw.get("stream")
+        if share:
+            try:
+                fn = self._shared_file(url)
+                if time.time() - os.path.getmtime(fn) < 6 * 3600:
+                    with open(fn, "rb") as fh:  # written by this same job on this same machine
+                        return pickle.load(fh)
+            except OSError:
+                pass
         host = urlparse(url).netloc
         wait = self.crawl_delay(url) - (time.time() - self.last.get(host, 0))
         if wait > 0:
@@ -91,6 +110,10 @@ class Fetcher:
                 if r.status_code in (429, 500, 502, 503, 504) and i < retries:
                     time.sleep(10 * (i + 1))
                     continue
+                if share and r.status_code == 200:
+                    os.makedirs(self.shared_dir, exist_ok=True)
+                    with open(self._shared_file(url), "wb") as fh:
+                        pickle.dump(r, fh)
                 return r
             except requests.RequestException as e:
                 err = e

@@ -11,6 +11,7 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/orgs.json               level 3: organisations (no single-dog data)
   data/game/                   files for other programs: only records confirmed valid (see manifest.json)
   state/first_seen.tsv         id -> first and last day seen
+With SPECIES=cat the same program makes the cat list, under SITE_DIR/cat/ (see species.py).
 """
 import collections
 import datetime as dt
@@ -28,12 +29,13 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
+from scraper.species import CAT, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
-DOCS = os.path.join(SITE, "data")
-STATE = os.path.join(SITE, "state")
+DOCS = os.path.join(site_dir(SITE), "data")
+STATE = os.path.join(site_dir(SITE), "state")
 CHUNK = 2000
 KEEP_EVENT_DAYS = 60
 STATE_VERSION = 2  # raise when record ids change; the next run then starts fresh (no change events)
@@ -48,7 +50,17 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue", "birmingham_dogs",
            "edch", "woodgreen", "secondechance", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
            "omusubi", "orgs"]
+# the sources that also have cats, and the ones that have only cats
+CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
+               "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
+               "adopteereendier", "sanscollier", "veeweyde", "utrecht", "dyrenes", "spa_lyon", "bardot", "secondechance", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "malaga",
+               "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
+               "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic"]
+if CAT:
+    SOURCES = CAT_SOURCES
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
+if ONLY and CAT:  # a list written for both runs: each run reads the ones it has
+    ONLY = [s for s in ONLY if s in SOURCES] or ["none"]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
 # A dog that was on our list and that the source then clearly marks as adopted stays on the page with an
@@ -80,6 +92,9 @@ def load_seen():
 
 
 def main():
+    if ONLY == ["none"]:
+        print("none of the sources asked for has cats; nothing to do")
+        return
     prev = load_prev()
     seen = load_seen()
     try:
@@ -99,7 +114,11 @@ def main():
         mod = None
         try:
             mod = importlib.import_module(f"scraper.sources.{name}")
-            recs = mod.fetch(f)
+            f.share = bool(getattr(mod, "SHARED", False))
+            try:
+                recs = mod.fetch(f)
+            finally:
+                f.share = False
             ok_recs, ids = [], set()
             kind = getattr(mod, "LIST", "adopt")
             max_age = getattr(mod, "MAX_AGE_DAYS", None)  # posting boards: old posts are not counted as valid
@@ -149,7 +168,7 @@ def main():
             if extra:
                 rep["extra"] = json.loads(json.dumps(extra, default=str))
             src_report.append(rep)
-            print(f"[{name}] {len(ok_recs)} dogs in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
+            print(f"[{name}] {len(ok_recs)} {pick('dogs', 'cats')} in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
         except Exception as e:
             traceback.print_exc()
             # keep the previous records of a failed source, so they do not count as 'left' — but only dogs seen on
@@ -504,7 +523,7 @@ FIELD_NOTES = {
     "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
     "adopted_on": "（adopted.json）確認被認養的日期", "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
 }
-STAGE = {"幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
+STAGE = {"幼貓": "puppy", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
 
 
 def age_months(text):
@@ -572,7 +591,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
         return {k: r[k] for k in GAME_FIELDS if r.get(k) not in (None, "")}
 
     manifest = {"schema": SCHEMA, "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "date": TODAY,
-                "rules": [
+                "rules": [zh(x) for x in [
                     "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
                     "個人刊登平台與募款平台（ジモティー、Rescue Me、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
@@ -581,10 +600,13 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
                     "link_kind 為 shelter 時，找不到這隻狗自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
                     "被認養的狗不在 t1、t2；之前在名單上、之後原網站明確標示被認養的，另外放在 adopted.json（用 id 對照）；只是從原網站消失的不放",
-                ],
-                "levels": {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片（只放在這裡，名冊網頁不顯示）", "3": "組織（沒有單隻狗的資料）"},
-                "fields": FIELD_NOTES,
+                ]],
+                "levels": {k: zh(v) for k, v in {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片（只放在這裡，名冊網頁不顯示）",
+                                                 "3": "組織（沒有單隻狗的資料）"}.items()},
+                "fields": {k: zh(v) for k, v in FIELD_NOTES.items()},
                 "excluded_sources_today": sorted(bad_src), "files": {}}
+    if CAT:
+        manifest["species"] = "cat"
     sample_pool = {}
     for tier, recs in (("1", tier1), ("2", tier2)):
         by_cc = {}
@@ -622,13 +644,13 @@ def write_game(tier1, tier2, tier3, src_report, spot):
     with open(os.path.join(gdir, "sample.json"), "w", encoding="utf-8") as fh:
         json.dump(sample, fh, ensure_ascii=False, separators=(",", ":"))
     manifest["files"]["sample"] = {"count": len(sample), "files": ["sample.json"],
-                                   "note": "每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家都有"}
+                                   "note": zh("每天固定抽出的第 1 級認養區狗，最多 1,000 隻，每個國家都有")}
     # dogs that were on the list and were then clearly adopted, kept for ADOPTED_KEEP_DAYS days (for follow-up)
     adopted = sorted((slim_g(r) for r in tier1 if r.get("adopted_on")), key=lambda r: (r["adopted_on"], r["id"]), reverse=True)
     with open(os.path.join(gdir, "adopted.json"), "w", encoding="utf-8") as fh:
         json.dump(adopted, fh, ensure_ascii=False, separators=(",", ":"))
     manifest["files"]["adopted"] = {"count": len(adopted), "files": ["adopted.json"],
-                                    "note": f"之前在名單上、之後原網站明確標示被認養的狗，保留 {ADOPTED_KEEP_DAYS} 天"}
+                                    "note": zh(f"之前在名單上、之後原網站明確標示被認養的狗，保留 {ADOPTED_KEEP_DAYS} 天")}
     orgs = [slim_g(r) for r in tier3 if valid(r)]
     with open(os.path.join(gdir, "t3.json"), "w", encoding="utf-8") as fh:
         json.dump(orgs, fh, ensure_ascii=False, separators=(",", ":"))
