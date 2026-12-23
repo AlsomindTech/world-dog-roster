@@ -523,7 +523,7 @@ FIELD_NOTES = {
     "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
     "adopted_on": "（adopted.json）確認被認養的日期", "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
 }
-STAGE = {"幼貓": "puppy", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
+STAGE = {"幼貓": "kitten", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
 
 
 def age_months(text):
@@ -554,7 +554,7 @@ def derived(r):
         out["age_months"] = months
     stage = STAGE.get((r.get("age") or "").strip())
     if not stage and months is not None:
-        stage = "puppy" if months < 12 else ("adult" if months < 84 else "senior")
+        stage = pick("puppy", "kitten") if months < 12 else ("adult" if months < 84 else "senior")
     if stage:
         out["stage"] = stage
     std, mix = breed_info(r.get("breed"))
@@ -594,7 +594,8 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                 "rules": [zh(x) for x in [
                     "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
-                    "個人刊登平台與募款平台（ジモティー、Rescue Me、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
+                    pick("個人刊登平台與募款平台（ジモティー、Rescue Me、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
+                         "個人刊登平台與募款平台（Rescue Me、CUDDLY）只收刊登 180 天內的"),
                     "農業部資料：這隻狗的資料或照片一年內沒有任何異動就不列入（欄位 updated）",
                     "只用狗的原網站；只轉載別的網站內容的彙整網站不用",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
@@ -603,7 +604,7 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                 ]],
                 "levels": {k: zh(v) for k, v in {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片（只放在這裡，名冊網頁不顯示）",
                                                  "3": "組織（沒有單隻狗的資料）"}.items()},
-                "fields": {k: zh(v) for k, v in FIELD_NOTES.items()},
+                "fields": {k: zh(v).replace("puppy", pick("puppy", "kitten")) for k, v in FIELD_NOTES.items()},
                 "excluded_sources_today": sorted(bad_src), "files": {}}
     if CAT:
         manifest["species"] = "cat"

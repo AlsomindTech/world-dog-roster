@@ -17,8 +17,11 @@ import time
 
 import requests
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scraper.species import CAT, site_dir  # noqa: E402
+
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or "site")
-DATA = os.path.join(SITE, "data")
+DATA = os.path.join(site_dir(SITE), "data")
 OUT = os.path.join(DATA, "i18n")
 MODELS = os.path.expanduser(os.environ.get("MODEL_DIR") or "~/.cache/quickmt-models")
 TIME_LIMIT = int(os.environ.get("TRANSLATE_SECONDS") or 1800)
@@ -90,6 +93,21 @@ FIXED = {
                     "W trakcie ratowania lub leczenia; szuka darczyńców", "En rescate o tratamiento; busca padrinos",
                     "In salvataggio o in cura; cerca sostenitori"],
 }
+if CAT:  # the words that are different for a cat
+    FIXED.update({
+        "公": ["公", "Male", "オス", "Kater", "Mâle", "Kocur", "Macho", "Maschio"],
+        "母": ["母", "Female", "メス", "Katze (weiblich)", "Femelle", "Kotka", "Hembra", "Femmina"],
+        "公（已結紮）": ["公（已結紮）", "Male (neutered)", "オス（去勢済み）", "Kater (kastriert)", "Mâle (castré)",
+                    "Kocur (wykastrowany)", "Macho (castrado)", "Maschio (castrato)"],
+        "母（已結紮）": ["母（已結紮）", "Female (spayed)", "メス（避妊済み）", "Katze (weiblich, kastriert)",
+                    "Femelle (stérilisée)", "Kotka (wysterylizowana)", "Hembra (esterilizada)", "Femmina (sterilizzata)"],
+        "成貓": ["成貓", "Adult", "成猫", "Erwachsen", "Adulte", "Dorosły", "Adulto", "Adulto"],
+        "幼貓": ["幼貓", "Kitten", "子猫", "Kätzchen", "Chaton", "Kociak", "Gatito", "Gattino"],
+        "老貓": ["老貓", "Senior", "シニア猫", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
+    })
+    for k in ("成犬", "幼犬", "老犬", "青年犬", "混種犬", "園區長住狗，徵求每月助養（您認我養）"):
+        FIXED.pop(k, None)
+
 # Breed names: a hand-made table, because machine translation turns breed names into nonsense.
 # Each row: names in LANGS order, then other spellings seen on the sources. Unknown breeds stay in the original.
 BREEDS = [
@@ -195,6 +213,52 @@ BREEDS = [
     ["伯恩山犬", "Bernese Mountain Dog", "バーニーズ・マウンテン・ドッグ", "Berner Sennenhund", "Bouvier bernois",
      "Berneński pies pasterski", "Boyero de Berna", "Bovaro del Bernese", "バーニーズ", "バーニーズマウンテンドッグ"],
 ]
+CAT_BREEDS = [
+    ["混種", "Mixed breed", "ミックス", "Mischling", "Croisé", "Mieszaniec", "Mestizo", "Meticcio",
+     "Mixed", "Mix", "米克斯", "混種貓", "雑種", "雑種（ミックス）", "雑種（ミックス猫）", "ミックス猫", "MIX", "未標示混種"],
+    ["家貓短毛", "Domestic Shorthair", "ドメスティック・ショートヘア", "Hauskatze (Kurzhaar)", "Chat domestique à poil court",
+     "Kot domowy krótkowłosy", "Doméstico de pelo corto", "Domestico a pelo corto", "Domestic Short Hair", "Domestic Short-hair",
+     "Domestic Sh", "DSH", "Hauskatze", "Europees korthaar huiskat", "Korthaar", "短毛"],
+    ["家貓中長毛", "Domestic Medium Hair", "ドメスティック・ミディアムヘア", "Hauskatze (Halblanghaar)",
+     "Chat domestique à poil mi-long", "Kot domowy półdługowłosy", "Doméstico de pelo semilargo",
+     "Domestico a pelo semilungo", "Domestic Mediumhair", "Domestic Medium-hair", "Domestic Mh", "DMH"],
+    ["家貓長毛", "Domestic Longhair", "ドメスティック・ロングヘア", "Hauskatze (Langhaar)", "Chat domestique à poil long",
+     "Kot domowy długowłosy", "Doméstico de pelo largo", "Domestico a pelo lungo", "Domestic Long Hair",
+     "Domestic Long-hair", "Domestic Lh", "DLH", "長毛"],
+    ["歐洲短毛貓", "European Shorthair", "ヨーロピアン・ショートヘア", "Europäisch Kurzhaar", "Européen", "Kot europejski",
+     "Europeo de pelo corto", "Europeo", "EKH", "Europäische Kurzhaar", "Europäische Hauskatze", "Europese korthaar",
+     "Européen à poil court", "Europejska", "Europejski", "Común Europeo", "Comun Europeo", "Común europeo", "Européenne"],
+    ["美國短毛貓", "American Shorthair", "アメリカン・ショートヘア", "American Shorthair", "American Shorthair",
+     "Amerykański krótkowłosy", "Americano de pelo corto", "American Shorthair", "アメリカンショートヘア", "美短"],
+    ["英國短毛貓", "British Shorthair", "ブリティッシュ・ショートヘア", "Britisch Kurzhaar", "British Shorthair",
+     "Kot brytyjski krótkowłosy", "Británico de pelo corto", "British Shorthair", "BKH", "英短", "ブリティッシュショートヘア"],
+    ["異國短毛貓", "Exotic Shorthair", "エキゾチック・ショートヘア", "Exotic Shorthair", "Exotic Shorthair", "Egzotyczny krótkowłosy",
+     "Exótico de pelo corto", "Exotic Shorthair", "Exotic", "エキゾチックショートヘア"],
+    ["暹羅貓", "Siamese", "シャム", "Siamkatze", "Siamois", "Kot syjamski", "Siamés", "Siamese", "Siam", "シャム猫"],
+    ["波斯貓", "Persian", "ペルシャ", "Perserkatze", "Persan", "Kot perski", "Persa", "Persiano", "Perser", "ペルシャ猫"],
+    ["緬因貓", "Maine Coon", "メイン・クーン", "Maine Coon", "Maine Coon", "Maine Coon", "Maine Coon", "Maine Coon", "メインクーン"],
+    ["布偶貓", "Ragdoll", "ラグドール", "Ragdoll", "Ragdoll", "Ragdoll", "Ragdoll", "Ragdoll"],
+    ["孟加拉貓", "Bengal", "ベンガル", "Bengalkatze", "Bengal", "Kot bengalski", "Bengalí", "Bengala", "Bengale"],
+    ["蘇格蘭摺耳貓", "Scottish Fold", "スコティッシュ・フォールド", "Scottish Fold", "Scottish Fold", "Szkocki zwisłouchy",
+     "Scottish Fold", "Scottish Fold", "スコティッシュフォールド", "摺耳貓"],
+    ["俄羅斯藍貓", "Russian Blue", "ロシアンブルー", "Russisch Blau", "Bleu russe", "Kot rosyjski niebieski", "Azul ruso",
+     "Blu di Russia"],
+    ["挪威森林貓", "Norwegian Forest Cat", "ノルウェージャン・フォレスト・キャット", "Norwegische Waldkatze", "Chat des forêts norvégiennes",
+     "Kot norweski leśny", "Bosque de Noruega", "Gatto delle foreste norvegesi", "ノルウェージャンフォレストキャット", "Norvégien"],
+    ["西伯利亞貓", "Siberian", "サイベリアン", "Sibirische Katze", "Sibérien", "Kot syberyjski", "Siberiano", "Siberiano"],
+    ["曼赤肯貓", "Munchkin", "マンチカン", "Munchkin", "Munchkin", "Munchkin", "Munchkin", "Munchkin", "曼赤肯"],
+    ["安哥拉貓", "Turkish Angora", "ターキッシュ・アンゴラ", "Türkisch Angora", "Angora turc", "Angora turecka",
+     "Angora turco", "Angora turco", "Angora"],
+    ["緬甸貓", "Burmese", "バーミーズ", "Burma-Katze", "Burmese", "Kot burmański", "Burmés", "Burmese"],
+    ["伯曼貓", "Birman", "バーマン", "Heilige Birma", "Sacré de Birmanie", "Kot birmański", "Sagrado de Birmania", "Sacro di Birmania"],
+    ["雪鞋貓", "Snowshoe", "スノーシュー", "Snowshoe", "Snowshoe", "Snowshoe", "Snowshoe", "Snowshoe"],
+    ["東奇尼貓", "Tonkinese", "トンキニーズ", "Tonkanese", "Tonkinois", "Kot tonkijski", "Tonkinés", "Tonkinese"],
+    ["無毛貓（斯芬克斯）", "Sphynx", "スフィンクス", "Sphynx", "Sphynx", "Sfinks", "Sphynx", "Sphynx"],
+    ["阿比西尼亞貓", "Abyssinian", "アビシニアン", "Abessinier", "Abyssin", "Kot abisyński", "Abisinio", "Abissino"],
+    ["孟買貓", "Bombay", "ボンベイ", "Bombay", "Bombay", "Bombay", "Bombay", "Bombay"],
+]
+if CAT:
+    BREEDS = CAT_BREEDS
 MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|ミックス|混種|混)$", re.I)
 MIX_FMT = ["{}混種", "{} mix", "{}ミックス", "{}-Mix", "{} croisé", "{} (mieszaniec)", "{} (mestizo)", "{} (meticcio)"]
 
@@ -309,7 +373,7 @@ def collect():
 
 # The sources page shows parts of README.md (the project description on GitHub). These rules must stay the
 # same as readmeBlocks()/readmeParts()/inline() in docs/index.html, so the page finds the translations.
-README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "README.md")
+README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", *(["docs", "README.cat.md"] if CAT else ["README.md"]))
 LINK = re.compile(r"(https?://[^\s（）()，。]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
 
 
