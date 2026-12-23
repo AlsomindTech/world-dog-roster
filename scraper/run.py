@@ -59,7 +59,7 @@ CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingco
 if CAT:
     SOURCES = CAT_SOURCES
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
-if ONLY and CAT:  # a list written for both runs: each run reads the ones it has
+if ONLY:  # a list written for both runs: each run reads the ones it has
     ONLY = [s for s in ONLY if s in SOURCES] or ["none"]
 
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  # Taipei date
@@ -93,7 +93,7 @@ def load_seen():
 
 def main():
     if ONLY == ["none"]:
-        print("none of the sources asked for has cats; nothing to do")
+        print(f"none of the sources asked for is in the {pick('dog', 'cat')} list; nothing to do")
         return
     prev = load_prev()
     seen = load_seen()
