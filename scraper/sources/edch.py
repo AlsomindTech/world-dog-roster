@@ -9,6 +9,7 @@ NAME = 'Edinburgh Dog and Cat Home（英國 愛丁堡）'
 URL = pick('https://edch.org.uk/dogs/meet-our-dogs/',
            'https://edch.org.uk/cats/cats-for-adoption/')
 COMPLETE = True
+OWN_PAGES = True  # the card does not show "Adoption Status: Reserved! / Adopted!", the pet's own page does
 EXTRA = {}
 HREF = r"edch\.org\.uk/pet/[^/]+/?$"
 

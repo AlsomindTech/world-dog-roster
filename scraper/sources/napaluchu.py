@@ -12,6 +12,7 @@ NAME = "Schronisko na Paluchu（波蘭 華沙）"
 URL = pick("https://napaluchu.waw.pl/zwierzeta/psy-do-adopcji/",
            "https://napaluchu.waw.pl/zwierzeta/koty-do-adopcji/")
 COMPLETE = True
+OWN_PAGES = True  # the list also holds animals whose own page says "Nie do adopcji" (not for adoption)
 EXTRA = {}
 HREF = r"napaluchu\.waw\.pl/animal/[^/]+/?$"
 BY_SEX = (("母", URL + "plec-samica/"), ("公", URL + "plec-samiec/"))

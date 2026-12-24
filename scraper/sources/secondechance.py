@@ -24,7 +24,22 @@ PAGE_URL = pick('https://www.secondechance.org/adoption?species%5B0%5D=1&page={n
 # the shelter or group that posted the dog: the card ends with its name and department number after the age,
 # e.g. "... · Femelle · 1 an et 7 mois The Eyes of Hope (21)"
 WHO = re.compile(r"·\s*\d+\s*(?:ans?|mois|semaines?)(?:\s+et\s+\d+\s*mois)?\s+(.+?)\s*\((\d{2,3}[AB]?)\)")
+# the rest of the card: "Chien Urgent REX BERGER BELGE · Mâle · 2 ans ... (21) Enfants Chiens Chats" (lives well with ...)
+CARD = re.compile(r"^\S+(?:\s+d.Inde)?\s+(?P<urgent>Urgent\s+)?(?P<name>.+?)\s*(?:·\s*)?(?:\b(?:Mâle|Femelle)\b|\b\d+\s+(?:an|mois|semaine))", re.S)
+LIVES_WITH = (("Enfants", "可與小孩同住"), ("Chiens", "可與狗同住"), ("Chats", "可與貓同住"))
 TEXTS = {}
+
+
+def about(rec, text):
+    """The breed and what the card says besides the facts, in fixed words that need no translation."""
+    c = CARD.search(text)
+    head = c.group("name").strip() if c else ""
+    if head.lower().startswith(rec["name"].lower()):
+        breed = head[len(rec["name"]):].strip(" -·")
+        if breed and breed.lower() not in ("inconnu", "inconnue", "autre", "chien", "chat"):
+            rec["breed"] = breed.capitalize()[:60]
+    tail = text.rsplit(")", 1)[-1] if ")" in text else ""
+    rec["note"] = "｜".join((["緊急"] if c and c.group("urgent") else []) + [zh for word, zh in LIVES_WITH if re.search(rf"\b{word}\b", tail)])
 
 
 def remember(card):
@@ -39,6 +54,7 @@ def fetch(f):
         if m:
             r["org"] = m.group(1).strip()[:80]
             r["place"] = f"France ({m.group(2)})"
+        about(r, TEXTS.get(r["link"], ""))
     EXTRA["pages"] = pages
     if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")

@@ -11,6 +11,7 @@ URL = pick("https://www.calgaryhumane.ca/adopt/dogs/",
            "https://www.calgaryhumane.ca/adopt/cats/",
            "https://www.calgaryhumane.ca/adopt/exotics/")
 COMPLETE = True
+OWN_PAGES = True  # "in the process of being adopted" stands only on the pet's own page
 EXTRA = {}
 HREF = pick(r"calgaryhumane\.ca/adopt/dogs/\?id=\d+$",
             r"calgaryhumane\.ca/adopt/cats/\?id=\d+$",
