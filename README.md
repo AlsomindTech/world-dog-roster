@@ -6,6 +6,8 @@
 
 貓的名單：https://alsomindtech.github.io/world-dog-roster/cat/
 
+其他動物的名單（兔子、鳥、馬、龜等）：https://alsomindtech.github.io/world-dog-roster/other/
+
 - 認養區：開放認養的狗
 - 幫助區：受傷、生病、傷殘、需要醫療費或長期助養的狗。同一隻狗如果也開放認養，只放認養區
 
@@ -81,6 +83,10 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | Austin Pets Alive!（列表頁只顯示一部分狗） | 美國德州奧斯汀 | 認養區 | 公開列表頁 |
 | Toronto Humane Society | 加拿大多倫多 | 認養區 | 公開列表頁 |
 | Calgary Humane Society | 加拿大卡加利 | 認養區 | 公開列表頁 |
+| Montreal SPCA | 加拿大蒙特婁 | 認養區 | 公開列表頁 |
+| Stiftung TBB Schweiz | 瑞士巴塞爾 | 認養區 | 公開列表頁 |
+| Hong Kong SPCA 香港愛護動物協會 | 香港 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| SPCA Singapore | 新加坡 | 認養區 | 公開列表頁 |
 | Sydney Dogs and Cats Home（狗貓在同一頁，只取標示為狗的卡片） | 澳洲雪梨 | 認養區 | 公開列表頁 |
 | The Lost Dogs' Home | 澳洲墨爾本 | 認養區 | 公開列表頁 |
 | Milagros Caninos | 墨西哥 | 認養區 | 公開列表頁 |
@@ -99,15 +105,18 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - 個人刊登與募款平台只收刊登 180 天內的狗
 - 農業部資料：這隻狗的資料或照片一年內完全沒有異動，就不列入
 - 每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入；狗的頁面被原網站導回首頁，也算打不開
+- 有些收容所只在狗自己的頁面上寫已預訂、不開放認養，列表上沒有寫。這些來源每天把每一隻的頁面都打開確認；其他來源每天抽查 8 隻，發現有這種情況，就改成每天全部打開（`scraper/ownpage.py`；來源檔寫 `OWN_PAGES = True` 的固定全部打開）。頁面已經不存在的，也不列入
 - OMUSUBI 找到家之後仍把動物留在列表上，卡片開頭寫「お結び決定」（已決定）、「トライアル中」（試住中）、「審査中」（審核中）；這些都不列入（2026-12-24 起；之前誤列了約 1,000 隻）。刊登的人在名字裡寫「Adopted」「Adoption pending」「en cours d'adoption」「réservé」的也不列入
-- 原網站的列表卡片上寫已預訂、暫停中（「On hold」）、試住中（「zur Probe」）、已被認養、已離世（例如「Regenbogenbrücke」「虹の橋」「무지개다리」或只寫「Verstorben」的標籤）的狗不列入
+- 原網站的名字或列表卡片上寫已預訂、已有人選或申請已滿（「feste Interessenten」「voldoende kandidaten」「募集を停止」）、暫停中（「On hold」）、試住中（「zur Probe」「お試し中」）、還沒開放（「bientôt à l'adoption」）、已找到家（「a trouvé sa famille」）、已被認養、已離世（例如「Regenbogenbrücke」「虹の橋」「무지개다리」或只寫「Verstorben」的標籤）的狗不列入。這些字寫在 `scraper/words.py`，每次執行會拿來檢查名單上的每一隻，包括當次沒有重讀的來源；收容所只徵求助養人的，放在幫助區
 - 網頁只顯示最近一次完整更新時，在原網站目前名單上看到的狗；完整更新超過 30 小時沒有成功，網頁暫停顯示名單，避免列出可能已被認養或已離世的狗
 
 ## 執行方式
 
 - 每天台灣時間 04:17 自動執行（`.github/workflows/daily.yml`），也可以在 Actions 頁面手動執行。GitHub 忙的時候，排定的執行可能晚好幾個小時或沒有執行（2026 年 11、12 月實際遇過晚 5 小時、13 小時，以及 12 月 2 日沒有執行），所以另外排了 08:47、13:17、18:47、23:17 四個備用時間；當天已經完整更新過，備用時間的執行會立刻結束，但當天讀取失敗的來源（網站沒回應或出錯，不包括 robots.txt 不允許的）會在備用時間單獨再讀一次
 - 每天的資料存在 `state` 分支，網頁從那份資料產生
-- 貓的名單：同一套程式加上 `SPECIES=cat` 再跑一次（`scraper/species.py`），排在狗的後面。每個來源的檔案用 `pick(狗, 貓)` 寫出兩邊不同的網址。資料放在自己的資料夾 `cat/data/`（格式和狗的相同，給其他程式讀的檔案從 `cat/data/game/manifest.json` 開始），狗的檔案位置和內容不變。狗和貓在同一頁的網站，當天只讀一次，兩邊共用。貓的步驟失敗時，放回前一天的貓資料，不影響狗。讀哪些來源寫在 `scraper/run.py` 的 `CAT_SOURCES`
+- 貓的名單與其他動物的名單：同一套程式加上 `SPECIES=cat`、`SPECIES=other` 再各跑一次（`scraper/species.py`、`scraper/list.sh`），排在狗的後面；狗的名單先發布，不等後面兩份。每個來源的檔案用 `pick(狗, 貓, 其他)` 寫出不同的網址。資料放在自己的資料夾 `cat/data/`、`other/data/`（格式和狗的相同，給其他程式讀的檔案從 `cat/data/game/manifest.json`、`other/data/game/manifest.json` 開始），狗的檔案位置和內容不變。幾種動物在同一頁的網站，當天只讀一次，大家共用。其中一份失敗時，放回那一份前一天的資料，不影響別份。讀哪些來源寫在 `scraper/run.py` 的 `CAT_SOURCES`、`OTHER_SOURCES`
+- 其他動物只列比較多人養的種類：兔子、天竺鼠、倉鼠、鸚鵡、小型鳥、龜、馬（`scraper/kinds.py` 的 `LISTED`，要多列一種就加在那裡；2026-12-24）。每一筆多一個欄位 `kind`（種類，例如 rabbit、parrot、horse）；代號、各語言名稱與今天的數量在 `other/data/kinds.json`，判斷種類的字也在 `scraper/kinds.py`
+- 年紀統一成「2歲3個月」「約3歲」「幼犬」這類寫法（`scraper/ages.py`），網頁再寫成各語言；原網站寫生日時，換算成讀取當天的歲數；看不懂的寫法保留原文
 - 網頁上的「資料來源」頁面（`#sources`）每天跟著更新：上半部是這份說明的前兩段，下半部是當天實際讀到的來源與數量
 - 翻譯：品種名稱用人工對照表（`scraper/translate.py` 的 `BREEDS`），其他文字用 quickmt 開源翻譯模型（CC BY 4.0，在 GitHub 的機器上執行，不使用 AI 服務）。原文是德、法、波、西、義、韓、葡、捷、瑞典、丹麥、匈牙利文的，先判斷語言，翻成英文，再翻成網頁的其他語言；荷蘭文目前沒有免費的翻譯模型，保留原文。翻過的文字存在 `data/i18n/cache4.json`，之後只翻新出現的文字
 - 聯絡與捐款名單（`scraper/directory.py`，輸出 `data/directory.json`）：流浪狗單位來自名冊上今天有狗的組織、`scraper/orgs.txt`，以及 `scraper/directory_contacts.txt`（人工查到的救援團體網站與 Email，每筆都寫了出處；只收組織信箱，不收個人信箱。要等程式打開這個團體自己的網站、確認一年內有更新、而且網站上看得到這個 Email，才會顯示）；動保組織來自 Wikidata（動物福利、動物權利、動物收容或救援類的組織，有官方網站、成立 5 年以上、沒有結束日期，而且名稱或說明和狗有關；只做野生動物、馬、貓、農場動物的不收）與 `scraper/directory_seed.txt`。每天把每一個組織的網站都打開一次，所以「是否活躍」（`active`）每天都是當天的結果：網站上有一年內的日期或今年、去年的版權年份才算還在運作；名冊上的狗是從這個組織自己網站讀來的，而且今天讀到的狗裡最新一隻是一年內刊登的，也算還在運作（寫在 `active_why`）。網站打不開、或網站拒絕這支程式，當天就算不活躍。同時記下網站上公開的聯絡頁、捐款頁、Email、電話（Email 只收這個組織自己網域的信箱，或常見免費信箱；網頁上提到的其他單位的信箱不收；網站用 Cloudflare 或 Joomla 隱藏的信箱會還原）
