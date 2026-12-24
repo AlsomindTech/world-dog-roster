@@ -1,16 +1,19 @@
-"""New Zealand: SPCA New Zealand, cats and kittens for adoption at its centres.
+"""New Zealand: SPCA New Zealand, cats and kittens for adoption at its centres, and in the run for other animals its small
+animals (rabbits, guinea pigs, mice, fish ...) and farm animals (see species.py). Not read for dogs.
 
 Cards like "Kittens available for adoption - Hamilton" are notices, not one cat, and are left out.
-
-Cats only: read in the cat run (see species.py).
 """
 from scraper.sources import cardlist
+from scraper.species import OTHER, lists, pick
 
 NAME = "SPCA New Zealand（紐西蘭）"
-URL = "https://www.spca.nz/adopt?species=cats"
+HOME = "https://www.spca.nz/adopt?species="
+URL = pick(None, HOME + "cats", lists((HOME + "small-animals", "", HOME + "small-animals&pageNum={n}"),
+                                      (HOME + "farm-animals", "", HOME + "farm-animals&pageNum={n}")))
 COMPLETE = True
 EXTRA = {}
-HREF = r"spca\.nz/adopt/animal/\d+/(?:cat|kitten)-(?!kittens?-available)[^/?]+"
+HREF = pick(None, r"spca\.nz/adopt/animal/\d+/(?:cat|kitten)-(?!kittens?-available)[^/?]+",
+            r"spca\.nz/adopt/animal/\d+/(?!(?:cat|kitten|dog|puppy)-)[^/?]+")
 PAGE = "https://www.spca.nz/adopt?species=cats&pageNum={n}"
 
 
@@ -23,6 +26,6 @@ def fetch(f):
         slug = r["link"].rsplit("-", 1)[-1]
         r["place"] = town[-1] if town and town[-1].lower() == slug.lower() else slug.title()
     EXTRA["pages"] = pages
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no cats parsed")
     return recs

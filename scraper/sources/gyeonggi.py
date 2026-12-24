@@ -9,11 +9,12 @@ import re
 
 from scraper.common import cards, clean
 from scraper.sources import cardlist
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "경기도 동물보호복지 플랫폼（韓國 京畿道）"
 URL = pick("https://animal.gg.go.kr/adoption-animals?srchAnimalSe=D&srchSttus=1&srchCnter=",
-           "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=C&srchSttus=1&srchCnter=")
+           "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=C&srchSttus=1&srchCnter=",
+           "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=E&srchSttus=1&srchCnter=")
 PAGE = URL + "&curPage={n}"
 COMPLETE = True
 EXTRA = {}
@@ -51,6 +52,6 @@ def fetch(f):
         n += 1
         url = PAGE.format(n=n)
     EXTRA["pages"] = n - 1
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs

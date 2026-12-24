@@ -9,11 +9,12 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "アニマルレフュージ関西 ARK（日本 大阪、東京）"
 URL = pick("https://arkbark.net/adopt/dog/",
-           "https://arkbark.net/adopt/cat/")
+           "https://arkbark.net/adopt/cat/",
+           "https://arkbark.net/adopt/others/")
 COMPLETE = True
 EXTRA = {}
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
@@ -72,7 +73,7 @@ def fetch(f):
         for x in got:
             seen.add(x["link"])
             items.append(x)
-        if pick("/adopt/dog/page/", "/adopt/cat/page/") + f"{page + 1}/" not in r.text:
+        if pick("/adopt/dog/page/", "/adopt/cat/page/", "/adopt/others/page/") + f"{page + 1}/" not in r.text:
             break
     EXTRA["pages"] = page
     recs = []
@@ -88,13 +89,13 @@ def fetch(f):
         ref = _pick(facts, r"ARK\s*No")
         came = _month(_pick(facts, r"来た|入所|保護|arrived"))
         rec = {"id": "jp-ark-" + (re.sub(r"[^A-Za-z0-9-]", "", ref) or re.sub(r"\W", "", x["link"].rstrip("/").rsplit("/", 1)[-1])[:40]),
-               "cc": "JP", "name": x["name"][:60], "breed": _pick(facts, r"犬種|猫種|種類|breed"),
+               "cc": "JP", "name": x["name"][:60], "breed": _pick(facts, r"犬種|猫種|動物種|種類|breed"),
                "sex": "公" if re.search(r"オス|男の子|^male", sex, re.I) else "母" if re.search(r"メス|女の子|female", sex, re.I) else "未標示",
                "age": _pick(facts, r"年齢|^age")[:40], "place": _pick(facts, r"場所|ロケーション|location")[:40] or "大阪",
                "org": "アニマルレフュージ関西 ARK", "status": "listed", "photo": x["photo"], "link": x["link"],
                "ref": ref, "note": _pick(facts, r"経緯|理由|background")[:100], "since": came or x["uploaded"]}
         recs.append(rec)
     EXTRA["with_details"] = sum(1 for r in recs if r["ref"])
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs

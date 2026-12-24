@@ -7,12 +7,14 @@ dog whose page does not show it any more is left out.
 """
 from urllib.parse import urlparse
 
+from scraper import kinds
 from scraper.sources import cardlist
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "ANAA Asociación Nacional Amigos de los Animales（西班牙 馬德里）"
 URL = pick("https://www.anaaweb.org/perros-en-adopcion",
-           "https://www.anaaweb.org/gatos-en-adopcion")
+           "https://www.anaaweb.org/gatos-en-adopcion",
+           "https://www.anaaweb.org/otros-animales-en-adopcion")
 COMPLETE = True
 EXTRA = {}
 HREF = r"anaaweb\.org/(?:[a-z]{2}/)?animales/\d+/?$"
@@ -24,13 +26,18 @@ def page_shows_dog(f, rec):
         r = f.get(rec["link"], timeout=40, retries=1)
     except Exception:
         return None
-    return r.status_code == 200 and "/animales/" in urlparse(r.url).path
+    shown = r.status_code == 200 and "/animales/" in urlparse(r.url).path
+    if shown and OTHER:  # the page names the kind ("Especie Cabra"), the list does not
+        rec["kind"] = kinds.from_page(r.text, rec["name"])[0]
+    return shown
 
 
 def fetch(f):
     recs, pages = cardlist.read_pages(f, URL, HREF, cc="ES", org="ANAA", place="Madrid", idp="es-anaa")
     EXTRA["pages"] = pages
     if not recs:
+        if OTHER:
+            return recs
         raise RuntimeError("no dogs parsed")
     kept, gone, unknown = [], 0, 0
     for r in recs:

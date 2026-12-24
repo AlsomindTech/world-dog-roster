@@ -7,8 +7,9 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from scraper import kinds
 from scraper.common import clean
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "동물권행동 카라 KARA（韓國 首爾）"
 URL = "https://ekara.org/kams/adopt?status=%EC%9E%85%EC%96%91%EA%B0%80%EB%8A%A5"  # status = 입양가능 (can be adopted)
@@ -28,8 +29,8 @@ def parse(html_text, base):
             continue
         m = re.search(r"/kams/adopt/(\d+)", a["href"])
         lines = [clean(x) for x in info.stripped_strings]
-        if not m or not lines or lines[0] != pick("개", "고양이"):
-            continue  # cats and other animals are left out
+        if not m or not lines or (lines[0] in ("개", "고양이") if OTHER else lines[0] != pick("개", "고양이")):
+            continue  # only this run's animals
         sexline = lines[1] if len(lines) > 1 else ""
         rest = [x.strip() for x in (lines[2] if len(lines) > 2 else "").split("/")]
         born = re.search(r"(20\d\d)년생", rest[0]) if rest else None
@@ -44,6 +45,8 @@ def parse(html_text, base):
             rec["neutered"] = False
         if len(rest) > 2 and rest[2]:
             rec["color"] = rest[2]
+        if OTHER:
+            rec["kind"] = kinds.kind_of([lines[0], rec["name"]])
         out.append(rec)
     return out
 
@@ -61,6 +64,6 @@ def fetch(f):
         if not cards or f"page={page + 1}&" not in r.text:
             break
     EXTRA["pages"] = page
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs
