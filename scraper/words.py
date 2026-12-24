@@ -83,6 +83,13 @@ def not_offered(name, card=""):
     return any(m.end() <= end for rx in (GONE, DEAD) for m in rx.finditer(card))
 
 
+def story_note(story, instead=""):
+    """The start of an animal's story, for the note. A story also tells the past ("I was adopted in 2009 and came back");
+    when its start would be read as "taken", the note is the other text. What a story says about today is judged by TODAY."""
+    note = (story or "")[:140]
+    return instead if not_offered("", note) else note
+
+
 # ages that a shelter gives as one word, in the wording of the dog list (species.zh() turns it into this run's wording)
 AGE_WORDS = {
     **dict.fromkeys(("baby", "puppy", "kitten", "pup", "welpe", "jungtier", "kätzchen", "bébé", "chiot", "chaton", "szczeniak", "kociak",

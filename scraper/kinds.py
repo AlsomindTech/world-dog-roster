@@ -139,6 +139,9 @@ KINDS = {
 }
 GROUPS = {"small": "small", "bird": "bird", "reptile": "reptile", "fish": "fish", "horse": "horse", "farm": "farm"}  # group -> its general kind
 GENERAL = ("bird", "reptile", "small", "farm", "other", "")  # kinds that only say the group, or nothing
+# The kinds on the list: the ones that many people keep. Animals of every other kind are read but not listed; to show more,
+# add the kind here.
+LISTED = ("rabbit", "guinea_pig", "hamster", "parrot", "songbird", "turtle", "horse")
 WORDS = {k: re.compile(v[2], re.I) for k, v in KINDS.items() if v[2]}
 # breed names that mean a kind only when they stand where the breed is written ("Rex" is also a common name)
 BREEDS = {
@@ -155,6 +158,11 @@ DOG_OR_CAT = re.compile(
     r"hauskatze|europäisch\s+kurzhaar|chiens?|chiots?|chats?|chatons?|perr[oa]s?|cachorros?|gat[oa]s?|gatitos?|can[ei]|cuccioli|gatt[oi]|"
     r"psy|pies|kot(?:ka|y)?|kociak\w*|honden?|katten?|kat|hvalpe?|killinger?|labrador\w*|german\s+shepherd|schäferhund\w*|"
     r"(?:pit\s*bull|yorkshire|jack\s+russell|staffordshire)\w*|terriers?|chihuahuas?)\b|犬|猫|貓|狗|개\b|고양이", re.I)
+
+
+def listed(rec):
+    """Whether this animal's kind is on the list (an organisation, tier 3, has no kind)."""
+    return rec.get("tier") == 3 or rec.get("kind") in LISTED
 
 
 def names(kind):
@@ -274,7 +282,7 @@ def settle(f, recs, before):
     out, opened = [], 0
     for r in recs:
         k = r.get("kind") or ""
-        if k in GENERAL and r.get("tier") != 3 and r.get("list") != "help":
+        if k in GENERAL and k != "farm" and r.get("tier") != 3 and r.get("list") != "help":  # no kind of the group "farm" is listed
             known = (before.get(r["id"]) or {}).get("kind") or ""
             if known not in GENERAL:
                 k = known

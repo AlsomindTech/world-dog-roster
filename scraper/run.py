@@ -66,7 +66,7 @@ OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
                  "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi",
-                 "spca_hk", "spca_sg", "mickaboo", "bunnyjackpot", "rabbitrescue_ca", "white_rabbit"]
+                 "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca"]
 if CAT:
     SOURCES = CAT_SOURCES
 if OTHER:
@@ -131,6 +131,8 @@ def main():
     except Exception:
         prev_version = None
     fresh = prev_version != STATE_VERSION
+    if OTHER:  # a kind taken off the list (kinds.LISTED) does not count as animals that left
+        prev = {k: v for k, v in prev.items() if kinds.listed(v)}
     prev_all = prev  # used to keep a failed source's records and the sources not read in this run
     if fresh:
         print(f"state version {prev_version} -> {STATE_VERSION}: starting fresh, no change events this run", flush=True)
@@ -161,10 +163,14 @@ def main():
             max_upd = getattr(mod, "MAX_UPDATE_AGE_DAYS", None)
             oldest_upd = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=max_upd)).isoformat() if max_upd else ""
             too_old = 0
+            not_listed = collections.Counter()  # animals of kinds that are not on the list of other animals
             for r in recs:
                 if r["id"] in ids:
                     continue
                 ids.add(r["id"])
+                if OTHER and not kinds.listed(r):
+                    not_listed[r["kind"]] += 1
+                    continue
                 if max_age and (len((r.get("since") or "")[:10]) < 10 or r["since"][:10] < oldest):
                     too_old += 1
                     aged_out.add(r["id"])
@@ -206,6 +212,7 @@ def main():
                 rep["not_offered_by_words"] = by_words
             if OTHER:
                 rep["kinds"] = dict(collections.Counter(r["kind"] for r in ok_recs).most_common())
+                rep["kinds_not_listed"] = dict(not_listed.most_common())
                 rep["pages_opened_for_kind"] = opened
             src_report.append(rep)
             print(f"[{name}] {len(ok_recs)} {pick('dogs', 'cats', 'other animals')} in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
