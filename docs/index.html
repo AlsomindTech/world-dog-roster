@@ -133,6 +133,7 @@ dialog::backdrop{background:rgba(24,33,43,.45)}
     <button role="tab" id="t-help" aria-selected="false"></button>
   </div>
   <select id="cc" aria-label="Country"></select>
+  <select id="kind" aria-label="Kind of animal" hidden></select>
   <span class="count" id="count"></span>
 </div>
 
@@ -299,9 +300,13 @@ const T4 = {
  it: {dirH:'Contatti e donazioni', dirNote:'Contatti e pagine per le donazioni di intere organizzazioni. L’elenco cresce ogni giorno e mostra solo organizzazioni con il sito aggiornato nell’ultimo anno.', dRescue:'Rifugi e associazioni', dWelfare:'Protezione animali', dContact:'Contatti', dDonate:'Dona', dSite:'Sito', dFounded:'Fondata nel {n}', dCount:'{n} organizzazioni', dEmpty:'Nessun dato per questo paese. L’elenco cresce ogni giorno.'}
 };
 for (const k in T4) Object.assign(T[k], T4[k]);
-// the same page serves the dog list (/) and the cat list (/cat/); each reads its own data folder
-const CAT = /\/cat(\/|\/index\.html)?$/.test(location.pathname);
-const KINDS = {'zh-TW':['狗','貓'], en:['Dogs','Cats'], ja:['犬','猫'], de:['Hunde','Katzen'], fr:['Chiens','Chats'], pl:['Psy','Koty'], es:['Perros','Gatos'], it:['Cani','Gatti']};
+const NOT_READ = {'zh-TW':'今天沒有讀到，暫不顯示', en:'could not be read today, hidden for now', ja:'本日は読み込めず、非表示にしています', de:'heute nicht lesbar, vorerst ausgeblendet',
+  fr:'illisible aujourd’hui, masqué pour l’instant', pl:'dziś nie udało się odczytać, tymczasowo ukryte', es:'hoy no se pudo leer, oculto por ahora', it:'oggi non leggibile, nascosto per ora'};
+// the same page serves the dog list (/), the cat list (/cat/) and the list of all other animals (/other/); each reads its own data folder
+const LIST = (location.pathname.match(/\/(cat|other)(?:\/|\/index\.html)?$/) || [])[1] || 'dog';
+const UP = LIST === 'dog' ? '' : '../';
+const LISTS = {'zh-TW':['狗','貓','其他動物'], en:['Dogs','Cats','Other animals'], ja:['犬','猫','その他の動物'], de:['Hunde','Katzen','Andere Tiere'],
+  fr:['Chiens','Chats','Autres animaux'], pl:['Psy','Koty','Inne zwierzęta'], es:['Perros','Gatos','Otros animales'], it:['Cani','Gatti','Altri animali']};
 const T5 = {  // words that are different on the cat page
  'zh-TW': {h1:'全球等待認養與需要幫助的貓', total:'隻貓在名單上', note:'名單每天自動從下列網站整理，只列出原網站目前仍刊登的貓。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。',
    stale:'名單超過 30 小時沒有更新。為了不列出可能已被認養或已離世的貓，暫停顯示，等下次更新完成再顯示。', maker:'這份名單由 cleonap 製作與維護。cleonap 是 Alsomind Tech 經營的線上紀念服務。', cleoFoot:'cleonap：線上紀念服務'},
@@ -332,10 +337,36 @@ const T5 = {  // words that are different on the cat page
    stale:'L’elenco non viene aggiornato da più di 30 ore. Per non mostrare gatti che potrebbero essere stati adottati o essere morti, è nascosto fino al prossimo aggiornamento.',
    maker:'Questo elenco è realizzato e curato da cleonap, un servizio di memoriali online gestito da Alsomind Tech.', cleoFoot:'cleonap: servizio di memoriali online'},
 };
-if (CAT) {
-  for (const k in T5) Object.assign(T[k], T5[k]);
-  document.title = 'cleonap · world cat roster'; document.getElementById('brandSub').textContent = 'world cat roster';
-}
+const T6 = {  // words that are different on the page of the other animals
+ 'zh-TW': {h1:'全球等待認養的兔子、鳥、馬與其他動物', total:'隻動物在名單上', kindAll:'全部動物',
+   note:'名單每天自動從下列網站整理，只列出原網站目前仍刊登的動物。照片與內容屬於原網站；認養或捐款前，請直接向原單位確認。',
+   stale:'名單超過 30 小時沒有更新。為了不列出可能已被認養或已離世的動物，暫停顯示，等下次更新完成再顯示。'},
+ en: {h1:'Rabbits, birds, horses and other animals worldwide waiting for a home', total:'animals on the list', kindAll:'All kinds', count:'{n} animals', empty:'No animals listed for this country right now.',
+   note:'The list is rebuilt every day from the websites listed here and only shows animals that are still posted there. Photos and text belong to the original websites; please check with the original organisation before adopting or donating.',
+   stale:'The list has not been updated for more than 30 hours. So that no animal is shown that may have been adopted or has died, the list is hidden until the next update.'},
+ ja: {h1:'世界で里親を待つウサギ、鳥、馬などの動物たち', total:'匹が掲載中', kindAll:'すべての動物', count:'{n} 匹',
+   note:'このリストは掲載元のサイトから毎日自動で作成し、現在も掲載中の動物だけを表示しています。写真と内容の権利は掲載元にあります。里親や寄付の前に、掲載元の団体へ直接ご確認ください。',
+   stale:'名簿が30時間以上更新されていません。譲渡済みや亡くなった動物を表示しないよう、次の更新まで表示を止めています。'},
+ de: {h1:'Kaninchen, Vögel, Pferde und andere Tiere weltweit, die ein Zuhause suchen', total:'Tiere auf der Liste', kindAll:'Alle Tierarten', count:'{n} Tiere',
+   note:'Die Liste wird täglich aus den hier genannten Websites erstellt und zeigt nur Tiere, die dort noch eingetragen sind. Fotos und Texte gehören den Original-Websites; bitte klären Sie Adoption oder Spenden direkt mit der Organisation.',
+   stale:'Die Liste wurde seit mehr als 30 Stunden nicht aktualisiert. Damit kein Tier erscheint, das vermittelt oder gestorben sein könnte, wird sie bis zur nächsten Aktualisierung ausgeblendet.'},
+ fr: {h1:'Lapins, oiseaux, chevaux et autres animaux du monde entier attendent un foyer', total:'animaux sur la liste', kindAll:'Toutes les espèces', count:'{n} animaux', empty:'Aucun animal pour ce pays en ce moment.',
+   note:'La liste est reconstruite chaque jour à partir des sites indiqués ici et ne montre que les animaux encore publiés. Photos et textes appartiennent aux sites d’origine ; vérifiez auprès de l’organisation avant d’adopter ou de donner.',
+   stale:'La liste n’a pas été mise à jour depuis plus de 30 heures. Pour ne montrer aucun animal qui pourrait avoir été adopté ou être mort, elle est masquée jusqu’à la prochaine mise à jour.'},
+ pl: {h1:'Króliki, ptaki, konie i inne zwierzęta z całego świata czekające na dom', total:'zwierząt na liście', kindAll:'Wszystkie gatunki', count:'{n} zwierząt', empty:'Brak zwierząt z tego kraju.',
+   note:'Lista jest codziennie tworzona z podanych tu stron i pokazuje tylko zwierzęta, które nadal są tam ogłoszone. Zdjęcia i teksty należą do stron źródłowych; przed adopcją lub darowizną skontaktuj się bezpośrednio z organizacją.',
+   stale:'Lista nie była aktualizowana od ponad 30 godzin. Aby nie pokazywać zwierząt, które mogły zostać adoptowane lub umrzeć, jest ukryta do następnej aktualizacji.'},
+ es: {h1:'Conejos, aves, caballos y otros animales de todo el mundo que esperan un hogar', total:'animales en la lista', kindAll:'Todas las especies', count:'{n} animales', empty:'No hay animales de este país ahora.',
+   note:'La lista se rehace cada día con los sitios indicados aquí y solo muestra animales que siguen publicados. Las fotos y los textos pertenecen a los sitios originales; antes de adoptar o donar, confírmalo con la organización.',
+   stale:'La lista no se ha actualizado en más de 30 horas. Para no mostrar animales que puedan haber sido adoptados o haber muerto, se oculta hasta la próxima actualización.'},
+ it: {h1:'Conigli, uccelli, cavalli e altri animali in tutto il mondo in cerca di casa', total:'animali in elenco', kindAll:'Tutte le specie', count:'{n} animali', empty:'Nessun animale per questo paese al momento.',
+   note:'L’elenco viene ricostruito ogni giorno dai siti indicati qui e mostra solo gli animali ancora pubblicati. Foto e testi appartengono ai siti originali; prima di adottare o donare, verifica direttamente con l’organizzazione.',
+   stale:'L’elenco non viene aggiornato da più di 30 ore. Per non mostrare animali che potrebbero essere stati adottati o essere morti, è nascosto fino al prossimo aggiornamento.'},
+};
+const ROSTER = {dog:'world dog roster', cat:'world cat roster', other:'world animal roster'}[LIST];
+if (LIST === 'cat') for (const k in T5) Object.assign(T[k], T5[k]);
+if (LIST === 'other') for (const k in T6) Object.assign(T[k], {maker:T5[k].maker, cleoFoot:T5[k].cleoFoot}, T6[k]);
+if (LIST !== 'dog') { document.title = 'cleonap · ' + ROSTER; document.getElementById('brandSub').textContent = ROSTER; }
 
 // links to cleonap say where on this site they were clicked, so cleonap's statistics can count them
 const cleo = where => 'https://cleonap.com/?utm_source=world-dog-roster&utm_medium=referral&utm_campaign=dog-roster&utm_content=' + where;
@@ -359,7 +390,7 @@ const PER = 60;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D = {rows:null, kind:'rescue', cc:'', shown:30};
-const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0, broken:new Set(), bad:null};
+const S = {lang:'en', tab:'adopt', cc:null, sum:null, cache:{}, help:null, dict:{}, shown:PER, tok:0, readme:null, opened:0, lastSent:0, broken:new Set(), bad:null, kinds:{}, kind:''};
 const t = (k, n) => String((T[S.lang] || T.en)[k] ?? T.en[k]).replace('{n}', n ?? '').replace('{d}', n ?? '');
 const fmt = n => Number(n).toLocaleString(S.lang);
 let regionNames = null;
@@ -376,12 +407,14 @@ function age(s){
   if (!m || (!m[1] && !m[2])) return tr(s);
   return (AGE_FMT[S.lang] || AGE_FMT.en)(+m[1] || 0, +m[2] || 0);
 }
-const daysSince = s => { const d = Date.parse(s); return isNaN(d) ? null : Math.max(0, Math.round((Date.now() - d) / 864e5)); };
+const daysSince = s => { if (String(s || '').length < 10) return null; const d = Date.parse(s); return isNaN(d) ? null : Math.max(0, Math.round((Date.now() - d) / 864e5)); };
 function money(need){
   if (!need || typeof need !== 'object') return '';
   const f = n => new Intl.NumberFormat(S.lang, {style:'currency', currency:need.cur || 'USD', maximumFractionDigits:0}).format(n);
   return `${t('goal')} ${f(need.goal)} · ${f(need.raised)} ${t('raised')}`;
 }
+
+const kindName = k => (S.kinds[k] || {})[S.lang] || (S.kinds[k] || {}).en || '';
 
 function card(d){
   const img = d.photo ? `<img src="${esc(d.thumb || d.photo)}" ${d.thumb ? `data-full="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
@@ -392,7 +425,8 @@ function card(d){
     label = t('adoptedOn', new Date(d.adopted_on + 'T00:00:00').toLocaleDateString(S.lang, {month:'short', day:'numeric'}));
   } else if (S.tab === 'help') label = t('needHelp');
   else { const n = daysSince(d.since); if (n != null && n > 0 && d.src !== 'jmty' && d.src !== 'rescueme') label = t('waiting', fmt(n)); }
-  const basic = [tr(d.breed), tr(d.sex), age(d.age)].filter(Boolean).join(' · ');
+  const kind = d.kind ? kindName(d.kind) : '', breed = tr(d.breed);
+  const basic = [kind, breed.toLowerCase() === kind.toLowerCase() ? '' : breed, tr(d.sex), age(d.age)].filter(Boolean).join(' · ');
   const where = [d.place, country(d.cc)].filter(Boolean).join(' · ');
   const note = tr(d.note);
   const ref = d.link_kind === 'shelter' && d.ref ? `${t('ref')} ${d.ref}` : '';
@@ -413,9 +447,8 @@ function card(d){
 
 async function loadCountry(cc){
   if (S.cache[cc]) return S.cache[cc];
-  const c = S.sum.countries.find(x => x.cc === cc);
   const rows = [];
-  for (const fn of (c ? c.files : [])) rows.push(...await getJSON('data/c/' + fn));
+  for (const fn of S.sum.countries.filter(x => cc === 'ALL' || x.cc === cc).flatMap(x => x.files)) rows.push(...await getJSON('data/c/' + fn));
   // dogs marked adopted by the daily run (adopted_on) stay for a while with a label; other non-waiting dogs are hidden
   return (S.cache[cc] = rows.filter(d => !['reserved','maybe'].includes(d.status) && (d.status !== 'adopted' || d.adopted_on) && seenToday(d)));
 }
@@ -446,15 +479,15 @@ function countries(){
     for (const d of S.help || []) by[d.cc || 'XX'] = (by[d.cc || 'XX'] || 0) + 1;
     return Object.entries(by).sort((a,b) => b[1] - a[1]);
   }
-  return S.sum.countries.map(c => [c.cc, c.count]);
+  return S.sum.countries.filter(c => c.count).map(c => [c.cc, c.count]);
 }
 function fillCountries(){
-  const list = countries();
-  if (!list.some(([cc]) => cc === S.cc)) {
+  const list = countries(), all = S.tab === 'help' || LIST === 'other';  // short lists can be shown for all countries at once
+  if (!list.some(([cc]) => cc === S.cc) && !(all && S.cc === 'ALL')) {
     const want = preferredCountry();
-    S.cc = list.some(([cc]) => cc === want) ? want : (list[0] || ['ALL'])[0];
+    S.cc = list.some(([cc]) => cc === want) ? want : LIST === 'other' ? 'ALL' : (list[0] || ['ALL'])[0];
   }
-  $('cc').innerHTML = (S.tab === 'help' ? `<option value="ALL">${esc(t('all'))}</option>` : '') +
+  $('cc').innerHTML = (all ? `<option value="ALL">${esc(t('all'))}</option>` : '') +
     list.map(([cc,n]) => `<option value="${esc(cc)}">${esc(country(cc))}${/^(zh|ja)/.test(S.lang) ? '（' + fmt(n) + '）' : ' (' + fmt(n) + ')'}</option>`).join('');
   $('cc').value = S.cc;
 }
@@ -469,6 +502,17 @@ function preferredCountry(){
   return HOME[S.lang] || 'US';
 }
 
+// the choice of kinds (rabbit, parrot, horse ...) on the page of the other animals: the kinds among the rows, the most common first
+function fillKinds(rows){
+  const by = {};
+  for (const d of rows) by[d.kind] = (by[d.kind] || 0) + 1;
+  if (!by[S.kind]) S.kind = '';
+  const num = n => /^(zh|ja)/.test(S.lang) ? '（' + fmt(n) + '）' : ' (' + fmt(n) + ')';
+  $('kind').innerHTML = `<option value="">${esc(t('kindAll') + num(rows.length))}</option>` +
+    Object.keys(by).filter(kindName).sort((a, b) => by[b] - by[a]).map(k => `<option value="${esc(k)}">${esc(kindName(k) + num(by[k]))}</option>`).join('');
+  $('kind').value = S.kind; $('kind').hidden = false;
+}
+
 async function render(){
   const tok = ++S.tok;
   $('list').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
@@ -479,6 +523,7 @@ async function render(){
     else { fillCountries(); rows = await loadCountry(S.cc); }
   } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   if (tok !== S.tok) return;
+  if (LIST === 'other') { fillKinds(rows); if (S.kind) rows = rows.filter(d => d.kind === S.kind); }
   $('count').textContent = t('count', fmt(rows.length));
   if (!rows.length) { $('list').innerHTML = `<p class="empty">${esc(t(dataStale() ? 'stale' : 'empty'))}</p>`; return; }
   // dogs whose photo did not open in this browser go to the end of the list
@@ -489,8 +534,8 @@ async function render(){
 
 function texts(){
   document.documentElement.lang = S.lang === 'zh-TW' ? 'zh-Hant' : S.lang;
-  const kd = KINDS[S.lang] || KINDS.en, home = CAT ? '../' : './';
-  $('kinds').innerHTML = `<a href="${home}"${CAT ? '' : ' aria-current="page"'}>${esc(kd[0])}</a><a href="${home}cat/"${CAT ? ' aria-current="page"' : ''}>${esc(kd[1])}</a>`;
+  $('kinds').innerHTML = ['dog', 'cat', 'other'].map((k, i) =>
+    `<a href="${UP || './'}${k === 'dog' ? '' : k + '/'}"${k === LIST ? ' aria-current="page"' : ''}>${esc((LISTS[S.lang] || LISTS.en)[i])}</a>`).join('');
   $('h1').textContent = t('h1'); $('totalLabel').textContent = t('total');
   $('contact').textContent = t('contact'); $('sponsor').textContent = t('sponsor');
   $('t-adopt').textContent = t('adopt'); $('t-help').textContent = t('help'); $('more').textContent = t('more');
@@ -558,7 +603,7 @@ function blocksHTML(blocks){
 }
 async function loadReadme(){
   if (S.readme !== null) return S.readme;
-  for (const u of ['README.md', 'https://raw.githubusercontent.com/AlsomindTech/world-dog-roster/main/' + (CAT ? 'docs/README.cat.md' : 'README.md')]) {
+  for (const u of ['README.md', 'https://raw.githubusercontent.com/AlsomindTech/world-dog-roster/main/' + (LIST === 'dog' ? 'README.md' : `docs/README.${LIST}.md`)]) {
     try { const r = await fetch(u, {cache:'no-cache'}); if (r.ok) return (S.readme = await r.text()); } catch (e) {}
   }
   return (S.readme = '');
@@ -573,13 +618,13 @@ async function renderSources(){
   $('sList').innerHTML = rows.map(x => {
     const cc = (x.countries || []).filter(c => c !== 'XX');
     const where = cc.slice(0, 3).map(country).join('、') + (cc.length > 3 ? ' ' + t('moreC', cc.length - 3) : '');
-    const meta = [where, lists[x.list] || '', t('count', fmt(x.count || 0))].filter(Boolean).join(' · ');
+    const meta = [where, lists[x.list] || '', !x.ok || badSources().has(x.id) ? NOT_READ[S.lang] : t('count', fmt(x.count || 0))].filter(Boolean).join(' · ');
     return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name.replace(/（.*?）/g, ''))}</a><span class="meta">${esc(meta)}</span></li>`;
   }).join('');
 }
 /* ---- contact and donation directory (data/directory.json, built up by scraper/directory.py) ---- */
 async function renderDir(){
-  if (D.rows === null) { try { D.rows = (await fetch((CAT ? '../' : '') + 'data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
+  if (D.rows === null) { try { D.rows = (await fetch(UP + 'data/directory.json', {cache:'no-cache'}).then(r => r.json())).filter(d => d.active); } catch (e) { D.rows = []; } }
   $('dirH').textContent = t('dirH'); $('dirNote').textContent = t('dirNote');
   $('d-rescue').textContent = t('dRescue'); $('d-welfare').textContent = t('dWelfare');
   $('d-rescue').setAttribute('aria-selected', D.kind === 'rescue'); $('d-welfare').setAttribute('aria-selected', D.kind === 'welfare');
@@ -621,14 +666,14 @@ async function sendForm(e){
   $('cSend').disabled = true; st.className = 'msg'; st.textContent = t('cSending');
   try {
     const r = await fetch(FORM_URL, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
-      body: JSON.stringify({name, email, message, _replyto: email, _subject: (CAT ? 'world cat roster：' : 'world dog roster：') + (name || email),
+      body: JSON.stringify({name, email, message, _replyto: email, _subject: ROSTER + '：' + (name || email),
         _template: 'table', _blacklist: BLOCK_WORDS, page: location.href, language: S.lang})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
     st.className = 'msg ok'; st.textContent = t('cSent'); f.reset(); S.lastSent = Date.now();
   } catch (err) {
     // tell the visitor what happened and give a way that always works: their own email program
-    const mail = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('world dog roster：' + (name || email)) +
+    const mail = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent(ROSTER + '：' + (name || email)) +
       '&body=' + encodeURIComponent(message + (name ? '\n\n' + name : ''));
     st.className = 'msg bad';
     st.innerHTML = `${esc(t('cFail', SUPPORT))}<span class="why">${esc(String(err.message || err))}</span>` +
@@ -671,6 +716,7 @@ document.addEventListener('error', e => {
 $('lang').innerHTML = LANGS.map(([c,n]) => `<option value="${c}">${n}</option>`).join('');
 $('lang').onchange = e => setLang(e.target.value, false);
 $('cc').onchange = e => { S.cc = e.target.value; S.shown = PER; render(); };
+$('kind').onchange = e => { S.kind = e.target.value; S.shown = PER; render(); };
 for (const tab of ['adopt','help']) $('t-' + tab).onclick = () => {
   S.tab = tab; S.shown = PER;
   for (const x of ['adopt','help']) $('t-' + x).setAttribute('aria-selected', String(x === tab));
@@ -693,6 +739,7 @@ document.querySelector('.brand').onclick = e => {
 
 (async () => {
   S.lang = startLang();
+  if (LIST === 'other') try { for (const k of await getJSON('data/kinds.json')) S.kinds[k.kind] = k.names; } catch (e) {}
   try { S.sum = await getJSON('data/summary.json'); } catch (e) { $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
   route();
   await setLang(S.lang, false);
