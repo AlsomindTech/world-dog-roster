@@ -2,8 +2,8 @@
 there, not on the list. Used by the daily check in run.py and by discover.py.
 
 A page also tells the animal's story, and a story uses the same words in another sense ("a little reserved", "he was adopted
-as a puppy and came back"). So a single word counts only as a label, a short text of its own near the animal's name, and a
-phrase only at the beginning of a text. Links are left out: they lead to other animals.
+as a puppy and came back"). So a word or phrase about the past counts only as a label, a short text of its own near the
+animal's name; a phrase about today counts at the beginning of any text. Links are left out: they lead to other animals.
 """
 import re
 import time
@@ -14,11 +14,11 @@ from bs4 import BeautifulSoup
 from bs4.element import PreformattedString  # comments and the like
 
 from scraper.common import Fetcher
-from scraper.words import DEAD, DEAD_LABEL, PHRASES, SINGLE
+from scraper.words import DEAD, DEAD_LABEL, PAST, SINGLE, TODAY
 
 FRAME = ("nav", "header", "footer", "form", "aside")
 WORD = re.compile(SINGLE, re.I)
-PHRASE = re.compile(PHRASES, re.I | re.M)
+PAST_LABEL = re.compile(PAST, re.I | re.M)
 RIGHTS = re.compile(r"rights?\s+reserved|droits?\s+r[ée]serv|derechos\s+reservados|diritti\s+riservati", re.I)
 BEFORE, AFTER = 4, 420  # texts read before the name; characters read after it
 
@@ -68,10 +68,10 @@ def says_taken(html_text, name):
     for x in near_name(html_text, name):
         if RIGHTS.search(x):
             continue
-        m = WORD.search(x)
+        m = WORD.search(x) or PAST_LABEL.search(x)
         if m and len(x) <= len(m.group(0)) + 14:
             return x
-        m = PHRASE.search(x[:140]) or DEAD.search(x[:140])
+        m = TODAY.search(x[:140]) or DEAD.search(x[:140])
         if m:
             return " ".join(x[max(0, m.start() - 30):m.end() + 30].split())
         if len(x) <= 25 and DEAD_LABEL.match(x):

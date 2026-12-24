@@ -145,9 +145,9 @@ def own_pages(rows):
     shown = {}
 
     def one_site(part):
-        g, out = Fetcher(delay=1.0, timeout=25), []
+        g, out, bad, t0 = Fetcher(delay=1.0, timeout=25), [], 0, time.time()
         for src, name, link in part:
-            if out_of_time():
+            if out_of_time() or bad >= 6 or time.time() - t0 > 400:
                 break
             row = {"src": src, "name": name, "link": link}
             try:
@@ -158,6 +158,7 @@ def own_pages(rows):
                     row["near"] = ownpage.near_name(r.text, name)
             except Exception as e:
                 row["error"] = f"{type(e).__name__}: {str(e)[:80]}"
+            bad = bad + 1 if row.get("says") is None else 0
             out.append(row)
         return out
 

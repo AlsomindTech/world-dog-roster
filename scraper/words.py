@@ -12,8 +12,8 @@ SINGLE = (
     r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
     r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
     r"\b(foglalt|örökbe\s*fogadták)\b|\bréservée?s\b|\breservée?s?\b|\breservees?\b|[(*]\s*r[ée]serv[ée]e?s?\s*[)*]")
-# phrases that say it wherever they stand
-PHRASES = (
+# phrases that are also used in an animal's story ("he was adopted once and came back", "we hope that she finds a home")
+PAST = (
     r"決定の報告|譲渡決定|里親決定|譲渡済|譲渡予定|(?:里親(?:さん|様|さま)?|家族|ご縁)が?(?:決まりました|決定)|商談中|입양\s*(?:완료|확정|예정|진행\s*중)|"
     r"(?:^|[\s【\[(（｜|：:])已(?:被)?(?:認養|領養|送養|出養)(?=$|[\s】\])）｜|！!])|(?:送養|領養|認養)成功|成功(?:送養|領養|認養)|已有人(?:認養|領養|預約|預定)|"
     r"^\W*re-?homed\b|\b(?:potential|new|forever)\s+home\s+(?:has\s+been\s+)?found\b|"
@@ -25,8 +25,14 @@ PHRASES = (
     r"\bznalaz[łl]a?\s+(?:już\s+)?(?:nowy\s+|swój\s+|kochający\s+)?dom\b|\bw\s+nowym\s+domu\b|\bhar\s+(?:fundet|fået)\s+(?:et\s+)?(?:nyt\s+)?hjem\b|"
     r"\bhar\s+(?:hittat|fått)\s+(?:ett\s+)?(?:nytt\s+)?hem\b|gazdára\s+talált|(?:家族|お家|おうち|里親(?:さん|様|さま)?)が見つかりました|卒業(?:しました|決定)|"
     r"가족을\s*찾았|입양\s*갔|找到(?:了)?(?:新)?家了|已找到(?:新)?(?:家|主人)|"
-    r"\bhas\s+(?:now\s+)?been\s+(?:adopted|re-?homed|reserved)\b|\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|\b(?:wurde|ist)\s+(?:bereits\s+|schon\s+)?(?:vermittelt|reserviert)\s*[!.]|"
+    r"\bhas\s+(?:now\s+)?been\s+(?:adopted|re-?homed|reserved)\b|\b(?:wurde|ist)\s+(?:bereits\s+|schon\s+)?(?:vermittelt|reserviert)\s*[!.]|"
     r"\ba\s+été\s+(?:adoptée?|réservée?)\b|\bha\s+sido\s+adoptad[oa]\b|\bè\s+stat[oa]\s+adottat[oa]\b|\bzostał[ao]?\s+(?:już\s+)?adoptowan\w*|"
+    # on trial in a new home
+    r"\bzur\s+probe\b|probewohn\w*|\bute\s+på\s+prov\b|\bpå\s+prøve\b|\bop\s+proef\b|\bproefplaatsing\b|"
+    r"トライアル(?:中|予定|決定)|お試し(?:中|予定|飼育中)|お見合い予定|試養中")
+# phrases about today, wherever they stand
+NOW = (
+    r"\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|"
     # adoption in progress, promised to somebody
     r"\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\badopt(?:ion)?\s*pend(?:ing)?\b|\badoption\s+en\s+cours\b|en\s+cours\s+d.\s?adoption|"
     r"en\s+(?:proceso|tr[áa]mites?)\s+de\s+adopci[óo]n|in\s+(?:fase|corso)\s+di\s+adozione|\bw\s+trakcie\s+adopcji\b|\badopcja\s+w\s+toku\b|"
@@ -34,9 +40,6 @@ PHRASES = (
     r"\b(?:feste|konkrete|ernsthafte)\s+interessent(?:en|in)?\b|\bhat\s+(?:bereits\s+|schon\s+)?(?:einen?\s+)?interessent(?:en|in)?\b|"
     r"\binteressent(?:en|in)?\s+vorhanden\b|\b(?:anfrage|bewerbungs?)n?[-\s]*stopp\b|\b(?:voldoende|genoeg)\s+(?:kandidaten|aanvragen|reacties)\b|\bnicht\s+(?:mehr\s+)?bewerben\b|\b(?:nicht|keine)\s+(?:anfragen\s+|bewerbungen\s+)?mehr\s+anfragen\b|"
     r"\bfoster\s+likely\s+to\s+adopt\b|\bapplications?\s+(?:are\s+)?(?:now\s+)?closed\b|"
-    # on trial in a new home
-    r"\bzur\s+probe\b|probewohn\w*|\bute\s+på\s+prov\b|\bpå\s+prøve\b|\bop\s+proef\b|\bproefplaatsing\b|"
-    r"トライアル(?:中|予定|決定)|お試し(?:中|予定|飼育中)|お見合い予定|試養中|"
     # the shelter does not offer it, or has stopped looking for a home for now
     r"募集(?:を|は)?(?:一旦|一時)?(?:停止|終了|中止)|(?:応募|受付)(?:を|は)?(?:一旦|一時)?(?:停止|終了)|新規のご?希望は受け付けておりません|譲渡希望者あり|"
     r"未開放(?:認養|領養|送養)|(?:暫停|停止)(?:開放)?(?:認養|送養|領養)|不開放(?:認養|送養|領養)|不送養|입양\s*불가|"
@@ -49,7 +52,8 @@ PHRASES = (
     r"\bnie\s+do\s+adopcji\b|dożywotni\w*\s+(?:dt\b|dom\w*\s+tymczasow)|\bddt\b|"
     r"\bniet\s+(?:meer\s+)?(?:beschikbaar|adopteerbaar|ter\s+adoptie)\b|\bnog\s+niet\s+(?:beschikbaar|adopteerbaar)\b|"
     r"\bno\s+(?:est[áa]\s+)?(?:disponible|adoptable|en\s+adopci[óo]n)\b|\bnon\s+(?:ancora\s+|più\s+)?(?:adottabile|disponibile|in\s+adozione)\b")
-GONE = re.compile(SINGLE + "|" + PHRASES, re.I | re.M)
+TODAY = re.compile(NOW, re.I | re.M)
+GONE = re.compile("|".join((SINGLE, PAST, NOW)), re.I | re.M)
 # the shelter looks only for people who pay for the animal's care, not for a new home (often because it has one, and only the
 # medical costs go on): it goes to the help list
 SPONSOR = re.compile(r"\bnur\s+pat(?:\*|:|_)?(?:innen|en)\b|\bfreut\s+sich\s+weiterhin\s+über\s+pat", re.I)

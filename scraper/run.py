@@ -147,7 +147,7 @@ def main():
             finally:
                 f.share = False
             ok_recs, ids = [], set()
-            kind = getattr(mod, "LIST", "adopt")
+            kind = "help" if getattr(mod, "LIST", "") == "help" else "adopt"
             by_words = check_words(recs) if kind != "help" else 0
             for r in recs:  # "Adult", "Erwachsen" ... in the wording that is translated for the page
                 if (r.get("age") or "").lower() in AGE_WORDS:
@@ -222,7 +222,7 @@ def main():
                 v["stale"] = True
                 current[k] = v
             src_report.append({"id": name, "name": getattr(mod, "NAME", name), "url": getattr(mod, "URL", ""),
-                               "list": getattr(mod, "LIST", "adopt"), "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
+                               "list": "help" if getattr(mod, "LIST", "") == "help" else "adopt", "ok": False, "count": len(kept), "error": f"{type(e).__name__}: {str(e)[:300]}",
                                "seconds": round(time.time() - t0),
                                "extra": json.loads(json.dumps(getattr(mod, "EXTRA", None) or {}, default=str))})
             print(f"[{name}] FAILED, kept {len(kept)} from previous run: {e}", flush=True)
@@ -513,6 +513,11 @@ def is_picture(g):
     return head.startswith(PICTURE_START) or (head[:4] == b"RIFF" and head[8:12] == b"WEBP") or head[4:8] == b"ftyp"
 
 
+def own_page_rule(source):
+    """A source file's OWN_PAGES: True = every own page is opened every day, False = its own pages are not judged, None = not said."""
+    return getattr(importlib.import_module(f"scraper.sources.{source}"), "OWN_PAGES", None)
+
+
 def spot_check(f, current, src_report, read_now):
     """Open up to SPOT_N random dogs' own pages and photos per source read today. Returns {source: result}."""
     out = {}
@@ -534,7 +539,8 @@ def spot_check(f, current, src_report, read_now):
                 page_n += 1
                 if g.status_code == 200 and not ownpage.to_front_page(r["link"], g.url):
                     pages += 1
-                    says = ownpage.read(g, r["link"], r.get("name")) if r["status"] in ("listed", "available") and r.get("list") != "help" else ""
+                    ask = r["status"] in ("listed", "available") and r.get("list") != "help" and own_page_rule(rep["id"]) is not False
+                    says = ownpage.read(g, r["link"], r.get("name")) if ask else ""
                     if says:
                         r["status"] = "reserved"
                         taken.append(says[:80])
@@ -592,7 +598,7 @@ def own_pages(current, src_report, read_now):
             rep["label_on_own_page"] = TODAY
         elif before.get(rep["id"], "") >= recent:
             rep["label_on_own_page"] = before[rep["id"]]
-        if getattr(importlib.import_module(f"scraper.sources.{rep['id']}"), "OWN_PAGES", False):
+        if own_page_rule(rep["id"]):
             sure.add(rep["id"])
         elif not rep.get("label_on_own_page"):
             continue
