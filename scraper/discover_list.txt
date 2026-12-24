@@ -1,5 +1,9 @@
-# round 42: why the Singapore list was empty in the 16:07 update
-sg_all	https://spca.org.sg/services/adoption/
-sg_dog	https://spca.org.sg/services/adoption/?sam_type=dog&sam_sort=name&paged=1
-sg_dog2	https://spca.org.sg/services/adoption/?sam_type=dog
-sg_cat	https://spca.org.sg/services/adoption/?sam_type=cats&sam_sort=name&paged=1
+# round 43: photos that a browser in Taiwan did not show; and the Singapore list
+p_cal	https://g.petango.com/photos/1997/d57f9848-9d48-438e-9ffe-84a047a327fe.jpg
+p_cal2	https://g.petango.com/photos/1997/1148e450-20dd-4f80-a686-62f3aaf29865.jpg
+p_tor	https://g.petango.com/photos/1686/23fddf06-4141-4719-9264-f3386ecf4c90.jpg
+p_mon	https://g.petango.com/photos/2260/cc182822-00bc-4a3b-99bb-1293e5f7ba3c.jpg
+p_poz	https://schronisko.com/wp-content/uploads/2026/11/1-340x340.jpg
+p_azy	https://azyl.torun.pl/wp-content/uploads/2026/12/Venom.jpg
+p_azy2	https://azyl.torun.pl/wp-content/uploads/2026/12/Lacaille.jpg
+p_sg	https://spca.org.sg/services/adoption/?sam_type=dog&sam_sort=name&paged=1
