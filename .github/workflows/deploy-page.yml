@@ -29,12 +29,7 @@ jobs:
           mkdir -p site
           git fetch --depth=1 origin state
           git archive --format=tar FETCH_HEAD | tar -x -C site
-          cp docs/index.html site/index.html
-          cp README.md site/README.md  # shown on the sources page
-          mkdir -p site/cat
-          cp docs/index.html site/cat/index.html  # the same page; it shows the cat list at /cat/
-          cp docs/README.cat.md site/cat/README.md
-          touch site/.nojekyll
+          bash scraper/add_page.sh
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

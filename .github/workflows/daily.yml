@@ -19,8 +19,8 @@ on:
       animal:
         description: "Which list to update"
         type: choice
-        options: [both, dogs, cats]
-        default: both
+        options: [all, dogs, cats, others]
+        default: all
   push:
     branches: [main]
     paths: ["run_now.txt"]   # editing this file starts a run of the sources listed in it
@@ -75,44 +75,40 @@ jobs:
           print(','.join(x['id'] for x in s.get('sources', []) if not x.get('ok') and not str(x.get('error', '')).startswith('PermissionError')))
           " "$1" 2>/dev/null || true
           }
-          go=1
-          only=""
-          cat_go=1    # the cat list: the same program and the same rules, kept in its own folder
-          cat_only=""
-          if [ "$EVENT" = "schedule" ]; then
-            today=$(TZ=Asia/Taipei date +%F)
-            last=$(python3 -c "import json; print(json.load(open('site/data/summary.json')).get('full_run', ''))" 2>/dev/null || true)
-            if [ "$last" = "$today" ]; then
-              # today's update is done; a source that could not be read (site slow or down, not a robots.txt refusal)
-              # is tried again at the back-up times, alone
-              only=$(failed site/data/summary.json)
-              if [ -z "$only" ]; then go=0; echo "every source was already read today ($today); nothing to do"
-              else echo "today's update is done; trying again the sources that could not be read: $only"; fi
+          today=$(TZ=Asia/Taipei date +%F)
+          any=0
+          more=0   # a list other than the dogs is read in this run
+          for list in dog cat other; do   # the same program and the same rules; every list in its own folder
+            data=site/data/summary.json
+            if [ $list != dog ]; then data=site/$list/data/summary.json; fi
+            go=1
+            only=""
+            if [ "$EVENT" = "schedule" ]; then
+              last=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1])).get('full_run', ''))" "$data" 2>/dev/null || true)
+              if [ "$last" = "$today" ]; then
+                # today's update is done; a source that could not be read (site slow or down, not a robots.txt refusal)
+                # is tried again at the back-up times, alone
+                only=$(failed "$data")
+                if [ -z "$only" ]; then go=0; echo "$list: every source was already read today ($today); nothing to do"
+                else echo "$list: today's update is done; trying again the sources that could not be read: $only"; fi
+              fi
             fi
-            last=$(python3 -c "import json; print(json.load(open('site/cat/data/summary.json')).get('full_run', ''))" 2>/dev/null || true)
-            if [ "$last" = "$today" ]; then
-              cat_only=$(failed site/cat/data/summary.json)
-              if [ -z "$cat_only" ]; then cat_go=0; echo "cats: every source was already read today"
-              else echo "cats: trying again: $cat_only"; fi
-            fi
-          fi
-          if [ "$ANIMAL" = "cats" ]; then go=0; fi
-          if [ "$ANIMAL" = "dogs" ]; then cat_go=0; fi
-          any=0; if [ $go = 1 ] || [ $cat_go = 1 ]; then any=1; fi
+            case "$ANIMAL" in ""|all|"${list}s") ;; *) go=0 ;; esac
+            if [ $go = 1 ]; then any=1; if [ $list != dog ]; then more=1; fi; fi
+            echo "${list}_go=$go" >> "$GITHUB_OUTPUT"
+            echo "${list}_only=$only" >> "$GITHUB_OUTPUT"
+          done
           echo "any=$any" >> "$GITHUB_OUTPUT"
-          echo "cat_go=$cat_go" >> "$GITHUB_OUTPUT"
-          echo "cat_only=$cat_only" >> "$GITHUB_OUTPUT"
-          echo "go=$go" >> "$GITHUB_OUTPUT"
-          echo "only=$only" >> "$GITHUB_OUTPUT"
+          echo "more=$more" >> "$GITHUB_OUTPUT"
 
       - name: Fetch all sources and compare
-        if: steps.gate.outputs.go == '1'
+        if: steps.gate.outputs.dog_go == '1'
         env:
           ONLY_INPUT: ${{ github.event.inputs.only }}
-          RETRY: ${{ steps.gate.outputs.only }}
+          RETRY: ${{ steps.gate.outputs.dog_only }}
           EVENT: ${{ github.event_name }}
           SITE_DIR: site
-          SHARED_PAGES: /tmp/shared-pages  # pages with both dogs and cats, for the cat step below
+          SHARED_PAGES: /tmp/shared-pages  # pages that hold several kinds of animals, kept for the steps below
         run: |
           ONLY_SOURCES="${ONLY_INPUT:-$RETRY}"
           if [ "$EVENT" = "push" ]; then ONLY_SOURCES=$(grep -v '^#' run_now.txt | tr -d ' \n'); fi
@@ -120,7 +116,7 @@ jobs:
           ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
 
       - name: Grow the contact and donation list of organisations
-        if: steps.gate.outputs.go == '1'
+        if: steps.gate.outputs.dog_go == '1'
         continue-on-error: true
         timeout-minutes: 40
         env:
@@ -136,32 +132,52 @@ jobs:
           restore-keys: quickmt-models-
 
       - name: Translate new text (free open-source models, no AI service)
-        if: steps.gate.outputs.go == '1'
+        if: steps.gate.outputs.dog_go == '1'
         id: tr
         continue-on-error: true
         timeout-minutes: 45
         env:
           SITE_DIR: site
-          TRANSLATE_SECONDS: "2100"
+          # a run of a few sources is published soon; the rest is translated by the daily run
+          TRANSLATE_SECONDS: ${{ (github.event.inputs.only != '' || steps.gate.outputs.dog_only != '') && '300' || '2100' }}
         run: |
           status=0
           python scraper/translate.py || status=$?
           if [ -f ~/.cache/quickmt-models/.new ]; then rm ~/.cache/quickmt-models/.new; echo "new=1" >> "$GITHUB_OUTPUT"; fi
           exit $status
 
-      # The cat list. Its steps cannot stop or change the dog list: they come after it, write only in site/cat, and
-      # when they fail, yesterday's cat files are put back (the cat page hides them when they are too old).
-      - name: Keep a copy of yesterday's cat list
-        if: steps.gate.outputs.cat_go == '1'
+      # The dogs are published at once: reading the other lists takes one to two hours more. When this fails, the last
+      # step of the job publishes them with the rest.
+      - name: Publish the dogs before the other lists are read
+        if: steps.gate.outputs.dog_go == '1' && steps.gate.outputs.more == '1'
+        id: early
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p site/cat
-          cp -a site/cat /tmp/cat-before
+          bash scraper/add_page.sh
+          bash scraper/save_state.sh
 
-      - name: Cats - fetch all sources and compare
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.early.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: github-pages-dogs
+          path: site
+
+      - uses: actions/deploy-pages@v4
+        if: steps.early.outcome == 'success'
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-dogs
+
+      # The lists of the cats and of all other animals: the same program with SPECIES set. scraper/list.sh reads, compares
+      # and translates one list, writes only in its own folder and puts yesterday's files back when the reading fails.
+      - name: Cats
         if: steps.gate.outputs.cat_go == '1'
         id: cats
         continue-on-error: true
-        timeout-minutes: 100
+        timeout-minutes: 150
         env:
           SPECIES: cat
           SITE_DIR: site
@@ -169,64 +185,42 @@ jobs:
           ONLY_INPUT: ${{ github.event.inputs.only }}
           RETRY: ${{ steps.gate.outputs.cat_only }}
           EVENT: ${{ github.event_name }}
-        run: |
-          ONLY_SOURCES="${ONLY_INPUT:-$RETRY}"
-          if [ "$EVENT" = "push" ]; then ONLY_SOURCES=$(grep -v '^#' run_now.txt | tr -d ' \n'); fi
-          echo "cat sources this run: ${ONLY_SOURCES:-all}"
-          ONLY_SOURCES="$ONLY_SOURCES" python scraper/run.py
-
-      - name: Cats - put yesterday's list back when the reading failed
-        if: steps.gate.outputs.cat_go == '1' && steps.cats.outcome != 'success'
-        run: |
-          rm -rf site/cat
-          cp -a /tmp/cat-before site/cat
-
-      - name: Cats - translate new text
-        if: steps.gate.outputs.cat_go == '1' && steps.cats.outcome == 'success'
-        id: trcat
-        continue-on-error: true
-        timeout-minutes: 45
-        env:
-          SPECIES: cat
-          SITE_DIR: site
+          READ_MINUTES: "100"
+          TRANSLATE_MINUTES: "45"
           TRANSLATE_SECONDS: "2100"
-        run: |
-          status=0
-          python scraper/translate.py || status=$?
-          if [ -f ~/.cache/quickmt-models/.new ]; then rm ~/.cache/quickmt-models/.new; echo "new=1" >> "$GITHUB_OUTPUT"; fi
-          exit $status
+        run: bash scraper/list.sh
+
+      - name: Other animals
+        if: steps.gate.outputs.other_go == '1'
+        id: others
+        continue-on-error: true
+        timeout-minutes: 90
+        env:
+          SPECIES: other
+          SITE_DIR: site
+          SHARED_PAGES: /tmp/shared-pages
+          ONLY_INPUT: ${{ github.event.inputs.only }}
+          RETRY: ${{ steps.gate.outputs.other_only }}
+          EVENT: ${{ github.event_name }}
+          READ_MINUTES: "60"
+          TRANSLATE_MINUTES: "25"
+          TRANSLATE_SECONDS: "1200"
+        run: bash scraper/list.sh
 
       - name: Keep newly downloaded models for the next runs
-        if: steps.tr.outputs.new == '1' || steps.trcat.outputs.new == '1'
+        if: steps.tr.outputs.new == '1' || steps.cats.outputs.new == '1' || steps.others.outputs.new == '1'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/quickmt-models
           key: quickmt-models-${{ github.run_id }}
 
-      - name: Add the page
-        if: steps.gate.outputs.any == '1'
-        run: |
-          cp docs/index.html site/index.html
-          cp README.md site/README.md  # shown on the sources page
-          mkdir -p site/cat
-          cp docs/index.html site/cat/index.html  # the same page; it shows the cat list at /cat/
-          cp docs/README.cat.md site/cat/README.md
-          touch site/.nojekyll
-
-      - name: Save today's data to the state branch
+      - name: Add the page and save today's data to the state branch
         if: steps.gate.outputs.any == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cd site
-          rm -rf .git
-          git init -q -b state
-          git config user.name "dog-roster-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "data $(date -u +%F)"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" state
-          rm -rf .git
+          bash scraper/add_page.sh
+          bash scraper/save_state.sh
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.gate.outputs.any == '1'
