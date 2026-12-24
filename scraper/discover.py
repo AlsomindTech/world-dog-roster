@@ -141,8 +141,10 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
         continue
     key, url = raw.split(None, 1)
     url = url.strip()
-    if key == "species":  # which animal the "source" lines below are read for (dog when not given)
+    if key == "species":  # which animals the "source" lines below are read for: dog (when not given), cat or other
         os.environ["SPECIES"] = url
+        for m in [m for m in sys.modules if m.startswith("scraper.") and m != "scraper.common"]:
+            del sys.modules[m]  # the readers are loaded again for these animals
         continue
     if key == "source":  # run one source reader the way the daily run does
         import importlib
@@ -151,15 +153,24 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
             mod = importlib.import_module(f"scraper.sources.{url}")
             f.share = bool(getattr(mod, "SHARED", False))
             recs = mod.fetch(f)
+            from scraper.species import OTHER, SPECIES
+            from scraper.words import not_offered
+            taken = [x["id"] for x in recs if not_offered(x.get("name"), x.get("note"))]
+            opened, count = 0, {}
+            if OTHER:
+                import collections
+                from scraper import kinds
+                recs, opened = kinds.settle(f, recs, {})
+                count = dict(collections.Counter(x["kind"] for x in recs).most_common())
             photo = [x for x in recs if x.get("photo")]
             helps = sum(1 for x in photo if x.get("list") == "help")
             newest = max((x.get("since") or "" for x in photo), default="")
-            log(f"OK   source {url}: {len(photo)} dogs with photo (help list {helps}, adoption {len(photo) - helps}) "
+            log(f"OK   {SPECIES} source {url}: {len(photo)} animals with photo (help list {helps}, adoption {len(photo) - helps}) "
                 f"no photo {len(recs) - len(photo)} newest={newest or '-'} {time.time() - t:.0f}s "
-                f"extra={getattr(mod, 'EXTRA', {})} e.g. {[(x['name'], (x.get('photo') or '')[:70]) for x in recs[:2]]}")
+                f"extra={getattr(mod, 'EXTRA', {})} kinds={count} opened={opened} taken_by_words={len(taken)} e.g. {[(x['name'], (x.get('photo') or '')[:70]) for x in recs[:2]]}")
             os.makedirs(f"{OUT}/sources", exist_ok=True)
             import json
-            with open(f"{OUT}/sources/{url}.json", "w", encoding="utf-8") as fh:
+            with open(f"{OUT}/sources/{SPECIES}_{url}.json", "w", encoding="utf-8") as fh:
                 json.dump(recs, fh, ensure_ascii=False, indent=0)
         except Exception as e:
             log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]}")
