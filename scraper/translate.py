@@ -81,6 +81,13 @@ FIXED = {
                            "Mieszka w schronisku na stałe; szuka stałych darczyńców",
                            "Vive en el refugio a largo plazo; busca padrinos mensuales",
                            "Vive al rifugio a lungo termine; cerca sostenitori mensili"],
+    "緊急": ["緊急", "Urgent", "緊急", "Dringend", "Urgent", "Pilne", "Urgente", "Urgente"],
+    "可與小孩同住": ["可與小孩同住", "Good with children", "子どもと暮らせます", "Verträglich mit Kindern", "S’entend avec les enfants",
+               "Dobry dla dzieci", "Compatible con niños", "Va d’accordo con i bambini"],
+    "可與狗同住": ["可與狗同住", "Good with dogs", "犬と暮らせます", "Verträglich mit Hunden", "S’entend avec les chiens",
+              "Dogaduje się z psami", "Compatible con perros", "Va d’accordo con i cani"],
+    "可與貓同住": ["可與貓同住", "Good with cats", "猫と暮らせます", "Verträglich mit Katzen", "S’entend avec les chats",
+              "Dogaduje się z kotami", "Compatible con gatos", "Va d’accordo con i gatti"],
     "徵求認養家庭或中途": ["徵求認養家庭或中途", "Looking for an adoptive or foster home", "里親または一時預かりを募集",
                   "Sucht ein Zuhause oder eine Pflegestelle", "Cherche une famille adoptive ou d'accueil",
                   "Szuka domu stałego lub tymczasowego", "Busca hogar de adopción o de acogida",
@@ -274,12 +281,63 @@ CAT_BREEDS = [
     ["阿比西尼亞貓", "Abyssinian", "アビシニアン", "Abessinier", "Abyssin", "Kot abisyński", "Abisinio", "Abissino"],
     ["孟買貓", "Bombay", "ボンベイ", "Bombay", "Bombay", "Bombay", "Bombay", "Bombay"],
 ]
+# rabbit breeds and the species of birds and reptiles that the sources write most often
+OTHER_BREEDS = [
+    ["荷蘭侏儒兔", "Netherland Dwarf", "ネザーランドドワーフ", "Farbenzwerg", "Nain de couleur", "Karzełek", "Enano holandés", "Nano colorato"],
+    ["侏儒兔", "Dwarf rabbit", "小型ウサギ", "Zwergkaninchen", "Lapin nain", "Królik miniaturka", "Conejo enano", "Coniglio nano", "Nain", "Miniaturka"],
+    ["垂耳兔", "Lop", "ロップイヤー", "Widderkaninchen", "Bélier", "Baran", "Belier", "Ariete", "Widder", "Lapin bélier", "Lop Eared", "Belier Lop",
+     "うさぎ（ロップイヤー）"],
+    ["迷你垂耳兔", "Mini Lop", "ミニロップ", "Zwergwidder", "Nain bélier", "Baranek", "Mini lop", "Ariete nano", "Holland Lop"],
+    ["獅子兔", "Lionhead", "ライオンラビット", "Löwenkopfkaninchen", "Tête de lion", "Lewek", "Cabeza de león", "Testa di leone", "Löwenköpfchen",
+     "Lapin tête de lion", "Tete de lion", "獅子兔系"],
+    ["安哥拉兔", "Angora", "アンゴラ", "Angorakaninchen", "Angora", "Angora", "Angora", "Angora", "Angora-English", "English Angora", "Angora anglais"],
+    ["侏儒安哥拉兔", "Dwarf Angora", "ドワーフアンゴラ", "Zwergangora", "Nain angora", "Angora miniaturowa", "Angora enano", "Angora nano"],
+    ["雷克斯兔", "Rex", "レッキス", "Rexkaninchen", "Rex", "Rex", "Rex", "Rex", "Kaninchen, Rex"],
+    ["迷你雷克斯兔", "Mini Rex", "ミニレッキス", "Zwergrex", "Nain rex", "Mini rex", "Mini rex", "Mini rex"],
+    ["法蘭德斯巨兔", "Flemish Giant", "フレミッシュジャイアント", "Deutsche Riesen", "Géant des Flandres", "Olbrzym belgijski", "Gigante de Flandes",
+     "Gigante delle Fiandre", "Riesenkaninchen"],
+    ["花巨兔", "Checkered Giant", "チェッカードジャイアント", "Deutsche Riesenschecken", "Géant papillon français", "Olbrzym srokacz", "Gigante mariposa",
+     "Gigante pezzata", "Geant papillon francais"],
+    ["紐西蘭兔", "New Zealand rabbit", "ニュージーランドホワイト", "Neuseeländer", "Néo-Zélandais", "Nowozelandzki", "Neozelandés", "Nuova Zelanda",
+     "New Zealand", "New Zealand,New Zealand", "New Zealand White", "紐西蘭大白兔", "紐西蘭白兔"],
+    ["道奇兔", "Dutch rabbit", "ダッチ", "Holländer", "Hollandais", "Holenderski", "Holandés", "Olandese", "Dutch"],
+    ["勃根地黃兔", "Burgundy Fawn", "ブルゴーニュ・フォーン", "Burgunder", "Fauve de Bourgogne", "Burgundzki", "Leonado de Borgoña", "Fulva di Borgogna"],
+    ["比利時野兔", "Belgian Hare", "ベルジアンヘア", "Hasenkaninchen", "Lièvre belge", "Zajęczak", "Liebre belga", "Lepre belga"],
+    ["虎皮鸚鵡", "Budgerigar", "セキセイインコ", "Wellensittich", "Perruche ondulée", "Papużka falista", "Periquito", "Cocorita", "Wellensittiche", "Budgie"],
+    ["玄鳳鸚鵡", "Cockatiel", "オカメインコ", "Nymphensittich", "Calopsitte", "Nimfa", "Ninfa", "Calopsite", "Nymphensittiche"],
+    ["愛情鳥", "Lovebird", "ラブバード", "Agaporniden", "Inséparable", "Nierozłączka", "Agapornis", "Inseparabile", "Agapornid", "Lovebird,Lovebird",
+     "Peach-faced Lovebird", "コザクラインコ", "ボタンインコ"],
+    ["環頸鸚鵡", "Rose-ringed Parakeet", "ワカケホンセイインコ", "Halsbandsittich", "Perruche à collier", "Aleksandretta obrożna", "Cotorra de Kramer",
+     "Parrocchetto dal collare"],
+    ["非洲灰鸚鵡", "African Grey", "ヨウム", "Graupapagei", "Gris du Gabon", "Żako", "Loro gris africano", "Pappagallo cenerino", "Congo African Grey"],
+    ["亞馬遜鸚鵡", "Amazon parrot", "ボウシインコ", "Amazone", "Amazone", "Amazonka", "Amazona", "Amazzone", "Amazonen"],
+    ["鳳頭鸚鵡", "Cockatoo", "オウム", "Kakadu", "Cacatoès", "Kakadu", "Cacatúa", "Cacatua"],
+    ["金剛鸚鵡", "Macaw", "コンゴウインコ", "Ara", "Ara", "Ara", "Guacamayo", "Ara"],
+    ["和尚鸚鵡", "Quaker Parakeet", "オキナインコ", "Mönchssittich", "Conure veuve", "Mnicha nizinna", "Cotorra argentina", "Parrocchetto monaco",
+     "Monk Parakeet"],
+    ["金絲雀", "Canary", "カナリア", "Kanarienvogel", "Canari", "Kanarek", "Canario", "Canarino", "Kanarien Vögel"],
+    ["斑胸草雀", "Zebra finch", "キンカチョウ", "Zebrafink", "Diamant mandarin", "Zeberka", "Diamante mandarín", "Diamantino mandarino", "Zebrafinken"],
+    ["陸龜", "Tortoise", "リクガメ", "Landschildkröte", "Tortue terrestre", "Żółw lądowy", "Tortuga de tierra", "Testuggine"],
+    ["赫曼陸龜", "Hermann’s tortoise", "ヘルマンリクガメ", "Griechische Landschildkröte", "Tortue d’Hermann", "Żółw grecki", "Tortuga mediterránea",
+     "Testuggine di Hermann"],
+    ["水龜", "Water turtle", "水棲ガメ", "Wasserschildkröte", "Tortue aquatique", "Żółw wodny", "Tortuga de agua", "Tartaruga d’acqua"],
+    ["紅耳龜", "Red-eared slider", "ミシシッピアカミミガメ", "Rotwangen-Schmuckschildkröte", "Tortue de Floride", "Żółw czerwonolicy", "Galápago de Florida",
+     "Tartaruga dalle orecchie rosse", "Turtle / Redeared Slider", "Redeared Slider"],
+    ["玉米蛇", "Corn snake", "コーンスネーク", "Kornnatter", "Serpent des blés", "Wąż zbożowy", "Serpiente del maíz", "Serpente del grano"],
+    ["球蟒", "Ball python", "ボールパイソン", "Königspython", "Python royal", "Pyton królewski", "Pitón real", "Pitone reale"],
+    ["紅尾蚺", "Boa constrictor", "ボアコンストリクター", "Boa constrictor", "Boa constricteur", "Boa dusiciel", "Boa constrictora", "Boa constrictor"],
+]
+CAT_BREEDS[1] += ["Poils courts", "Chat domestique"]
+CAT_BREEDS[3] += ["Poils longs"]
+BREEDS[0] += ["Chien croise", "Chien croisé", "Chien croisé petit", "Chien croisé moyen", "Chien croisé grand"]
 if CAT:
     BREEDS = CAT_BREEDS
 if OTHER:  # many sources write only the kind where the breed stands: "Rabbit", "Kaninchen", "Cochon d'Inde"
     BREEDS = [BREEDS[0]] + [names + sorted({part for n in names for part in re.split(r"\s*(?:/|・|、)\s*", n) if len(part) > 1} - set(names))
                             for kind, (_, names, _) in KINDS.items() if kind not in ("other", "farm", "small")]
-MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|ミックス|混種|混)$", re.I)
+    BREEDS[0] = BREEDS[0] + ["混種兔", "混種家兔", "混種米克斯", "米克斯"]
+    BREEDS += OTHER_BREEDS
+MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|mischling|ミックス|混種|混)$", re.I)
 MIX_FMT = ["{}混種", "{} mix", "{}ミックス", "{}-Mix", "{} croisé", "{} (mieszaniec)", "{} (mestizo)", "{} (meticcio)"]
 
 

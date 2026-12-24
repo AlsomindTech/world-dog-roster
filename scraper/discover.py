@@ -134,16 +134,17 @@ def list_links(text, url):
     return [u for u, _ in sorted(found.items(), key=lambda kv: -kv[1])]
 
 
-def own_pages(rows, workers=8):
-    """rows: [(source, name, address)]. Opens the pages, sources side by side, the pages of one source one after another."""
+def own_pages(rows):
+    """rows: [(source, name, address)]. Opens the pages and saves what they say next to the animal's name (own.json)."""
     import json
     from concurrent.futures import ThreadPoolExecutor
-    from scraper.ownpage import near_name, says_taken
+    from scraper import ownpage
     by = {}
     for src, name, link in rows:
         by.setdefault(urlparse(link).netloc, []).append((src, name, link))
+    shown = {}
 
-    def read(part):
+    def one_site(part):
         g, out = Fetcher(delay=1.0, timeout=25), []
         for src, name, link in part:
             if out_of_time():
@@ -151,17 +152,17 @@ def own_pages(rows, workers=8):
             row = {"src": src, "name": name, "link": link}
             try:
                 r = g.get(link, timeout=25, retries=0)
-                if "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
-                    r.encoding = "utf-8"
-                row.update({"status": r.status_code, "final": r.url if r.url != link else "", "says": says_taken(r.text, name),
-                            "near": near_name(r.text, name)})
+                row.update({"status": r.status_code, "says": ownpage.read(r, link, name)})
+                shown[src] = shown.get(src, 0) + 1
+                if row["says"] or shown[src] <= 3:  # the texts of a few pages per source, to read them
+                    row["near"] = ownpage.near_name(r.text, name)
             except Exception as e:
                 row["error"] = f"{type(e).__name__}: {str(e)[:80]}"
             out.append(row)
         return out
 
-    with ThreadPoolExecutor(workers) as pool:
-        done = [x for part in pool.map(read, by.values()) for x in part]
+    with ThreadPoolExecutor(24) as pool:
+        done = [x for part in pool.map(one_site, sorted(by.values(), key=len, reverse=True)) for x in part]
     fn = f"{OUT}/own.json"
     if os.path.exists(fn):
         done = json.load(open(fn, encoding="utf-8")) + done

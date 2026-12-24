@@ -7,22 +7,26 @@ itself are here: "he was found when his owner died" or "looking for someone inte
 """
 import re
 
-GONE = re.compile(
-    # adopted / reserved
+# single words: on a card they are a label; inside a sentence they can mean something else ("a little reserved")
+SINGLE = (
     r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
     r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
-    r"\b(foglalt|örökbe\s*fogadták)\b|\bréservée?s\b|\breservée?s?\b|\breservees?\b|[(*]\s*r[ée]serv[ée]e?s?\s*[)*]|"
+    r"\b(foglalt|örökbe\s*fogadták)\b|\bréservée?s\b|\breservée?s?\b|\breservees?\b|[(*]\s*r[ée]serv[ée]e?s?\s*[)*]")
+# phrases that say it wherever they stand
+PHRASES = (
     r"決定の報告|譲渡決定|里親決定|譲渡済|譲渡予定|(?:里親(?:さん|様|さま)?|家族|ご縁)が?(?:決まりました|決定)|商談中|입양\s*(?:완료|확정|예정|진행\s*중)|"
     r"(?:^|[\s【\[(（｜|：:])已(?:被)?(?:認養|領養|送養|出養)(?=$|[\s】\])）｜|！!])|(?:送養|領養|認養)成功|成功(?:送養|領養|認養)|已有人(?:認養|領養|預約|預定)|"
     r"^\W*re-?homed\b|\b(?:potential|new|forever)\s+home\s+(?:has\s+been\s+)?found\b|"
     # "has found a home / a family"
-    r"\b(?:a|à|ai|ont)\s+trouv(?:é|e|er|ée|és|ées)\s+(?:sa|ma|leurs?|une|la)\s+(?:nouvelle\s+|belle\s+)?(?:famille|maison)\b|"
+    r"\b(?:a|à|ai|ont)\s+trouv(?:é|e|er|ée|és|ées)\s+(?:sa|ma|leurs?|une|la)\s+(?:nouvelle\s+|belle\s+)?(?:famille(?!\s+d.accueil)|maison)\b|"
     r"\bfound\s+(?:his|her|their|its|my)\s+(?:new\s+|for?ever\s+|furever\s+)*(?:home|family)\b|(?<!kein\s)\bzuhause\s+gefunden\b|"
     r"\bheeft\s+(?:een|zijn|haar)\s+(?:nieuwe?\s+|warme?\s+|gouden\s+)?(?:thuis|mandje|gezin|familie)\s+gevonden\b|"
     r"\bha\s+encontrado\s+(?:un\s+|su\s+)?(?:hogar|familia)\b|\bya\s+tiene\s+(?:hogar|familia|casa)\b|\bha\s+trovato\s+(?:casa|famiglia)\b|"
     r"\bznalaz[łl]a?\s+(?:już\s+)?(?:nowy\s+|swój\s+|kochający\s+)?dom\b|\bw\s+nowym\s+domu\b|\bhar\s+(?:fundet|fået)\s+(?:et\s+)?(?:nyt\s+)?hjem\b|"
     r"\bhar\s+(?:hittat|fått)\s+(?:ett\s+)?(?:nytt\s+)?hem\b|gazdára\s+talált|(?:家族|お家|おうち|里親(?:さん|様|さま)?)が見つかりました|卒業(?:しました|決定)|"
     r"가족을\s*찾았|입양\s*갔|找到(?:了)?(?:新)?家了|已找到(?:新)?(?:家|主人)|"
+    r"\bhas\s+(?:now\s+)?been\s+(?:adopted|re-?homed|reserved)\b|\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|\b(?:wurde|ist)\s+(?:bereits\s+|schon\s+)?(?:vermittelt|reserviert)\s*[!.]|"
+    r"\ba\s+été\s+(?:adoptée?|réservée?)\b|\bha\s+sido\s+adoptad[oa]\b|\bè\s+stat[oa]\s+adottat[oa]\b|\bzostał[ao]?\s+(?:już\s+)?adoptowan\w*|"
     # adoption in progress, promised to somebody
     r"\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\badopt(?:ion)?\s*pend(?:ing)?\b|\badoption\s+en\s+cours\b|en\s+cours\s+d.\s?adoption|"
     r"en\s+(?:proceso|tr[áa]mites?)\s+de\s+adopci[óo]n|in\s+(?:fase|corso)\s+di\s+adozione|\bw\s+trakcie\s+adopcji\b|\badopcja\s+w\s+toku\b|"
@@ -44,10 +48,11 @@ GONE = re.compile(
     r"\b(?:plus|pas\s+encore|pas)\s+(?:disponible|adoptable|à\s+l.adoption)\b|\bnon\s+(?:disponible|adoptable)\b|"
     r"\bnie\s+do\s+adopcji\b|dożywotni\w*\s+(?:dt\b|dom\w*\s+tymczasow)|\bddt\b|"
     r"\bniet\s+(?:meer\s+)?(?:beschikbaar|adopteerbaar|ter\s+adoptie)\b|\bnog\s+niet\s+(?:beschikbaar|adopteerbaar)\b|"
-    r"\bno\s+(?:est[áa]\s+)?(?:disponible|adoptable|en\s+adopci[óo]n)\b|\bnon\s+(?:ancora\s+|più\s+)?(?:adottabile|disponibile|in\s+adozione)\b",
-    re.I | re.M)
-# the shelter looks only for people who pay for the animal's care, not for a new home: it goes to the help list
-SPONSOR = re.compile(r"\bnur\s+pat(?:\*|:|_)?(?:innen|en)\b", re.I)
+    r"\bno\s+(?:est[áa]\s+)?(?:disponible|adoptable|en\s+adopci[óo]n)\b|\bnon\s+(?:ancora\s+|più\s+)?(?:adottabile|disponibile|in\s+adozione)\b")
+GONE = re.compile(SINGLE + "|" + PHRASES, re.I | re.M)
+# the shelter looks only for people who pay for the animal's care, not for a new home (often because it has one, and only the
+# medical costs go on): it goes to the help list
+SPONSOR = re.compile(r"\bnur\s+pat(?:\*|:|_)?(?:innen|en)\b|\bfreut\s+sich\s+weiterhin\s+über\s+pat", re.I)
 # an animal that died: words that only mean that, anywhere on the card; or a short label that says only "died"
 # (a whole sentence is not used for single words, because "his owner died" is a common reason an animal comes in)
 DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel|tęczow\w*\s+most|虹の橋|永眠|"

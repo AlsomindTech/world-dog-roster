@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scraper import kinds  # noqa: E402
+from scraper import kinds, ownpage  # noqa: E402
 from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
@@ -252,6 +252,7 @@ def main():
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
     spot = spot_check(f, current, src_report, set(names))
+    own_pages(current, src_report, set(names))
 
     # ---- levels: 1 = single dog with photo, 2 = single dog without photo, 3 = organisation ----
     for v in current.values():
@@ -293,6 +294,11 @@ def main():
             overlap += 1
     if overlap:
         print(f"help list: dropped {overlap} dogs that are also listed for adoption", flush=True)
+
+    left = collections.Counter(r.get("src") for r in list(current.values()) + list(help_recs.values()) if r.get("status") != "adopted")
+    for rep in src_report:
+        if rep.get("ok"):
+            rep["count"] = left[rep["id"]]  # the animals that are really on the lists
 
     # ---- compare with previous run ----
     # prev = yesterday's adoption list as shown on the page (the "old list")
@@ -507,12 +513,6 @@ def is_picture(g):
     return head.startswith(PICTURE_START) or (head[:4] == b"RIFF" and head[8:12] == b"WEBP") or head[4:8] == b"ftyp"
 
 
-def went_to_front_page(link, final):
-    """True when a dog's own address led to the site's front page: the site took the dog's page away."""
-    a, b = urlparse(link).path.rstrip("/"), urlparse(final).path.rstrip("/")
-    return a != b and (b == "" or re.fullmatch(r"/[a-z]{2}(?:[-_][A-Za-z]{2})?", b) is not None)
-
-
 def spot_check(f, current, src_report, read_now):
     """Open up to SPOT_N random dogs' own pages and photos per source read today. Returns {source: result}."""
     out = {}
@@ -524,6 +524,7 @@ def spot_check(f, current, src_report, read_now):
                 and r.get("tier") != 3 and (r.get("link") or r.get("photo"))]
         sample = rnd.sample(recs, min(SPOT_N, len(recs)))
         pages = page_n = photos = photo_n = 0
+        taken = []  # labels on the animals' own pages that say what the list did not: reserved, not for adoption ...
         why = []  # what went wrong with each page or photo that did not open, to find the cause
         for r in sample:
             try:
@@ -531,10 +532,16 @@ def spot_check(f, current, src_report, read_now):
                     raise PermissionError("no page for this dog")  # nothing to open; not counted
                 g = f.get(r["link"], timeout=40, retries=1)
                 page_n += 1
-                if g.status_code == 200 and not went_to_front_page(r["link"], g.url):
+                if g.status_code == 200 and not ownpage.to_front_page(r["link"], g.url):
                     pages += 1
+                    says = ownpage.read(g, r["link"], r.get("name")) if r["status"] in ("listed", "available") and r.get("list") != "help" else ""
+                    if says:
+                        r["status"] = "reserved"
+                        taken.append(says[:80])
                 else:
                     why.append(f"page {g.status_code}" + (" front page" if g.status_code == 200 else ""))
+                    if g.status_code in (200, 404, 410) and r["status"] in ("listed", "available"):
+                        r["status"] = "reserved"  # its own page does not exist any more
             except PermissionError:
                 pass  # the site asks programs not to open this page; not counted
             except Exception as e:
@@ -555,10 +562,67 @@ def spot_check(f, current, src_report, read_now):
                "passed": (page_n == 0 or pages >= 0.75 * page_n) and (photo_n == 0 or photos >= 0.75 * photo_n)}
         if why:
             res["why"] = why[:8]
+        if taken:
+            res["says_not_offered"] = taken
         rep["spot_check"] = res
         out[rep["id"]] = res
         print(f"[spot check] {rep['id']}: pages {res['pages']}, photos {res['photos']}", flush=True)
     return out
+
+
+OWN_MAX = 700  # the most own pages of one source that are opened in a day
+
+
+def own_pages(current, src_report, read_now):
+    """Some shelters write "reserved" or "not for adoption" only on the animal's own page. For those sources every animal's
+    page is opened, every day: the ones marked OWN_PAGES = True, and the ones where such a label was found in the last
+    30 days (the daily spot check opens a few pages of every source, so a new case shows up by itself). An animal whose page
+    says that it is not offered, does not exist or cannot be read is taken off the list."""
+    try:
+        with open(os.path.join(DOCS, "summary.json"), encoding="utf-8") as fh:
+            before = {x["id"]: x.get("label_on_own_page") or "" for x in json.load(fh)["sources"]}
+    except Exception:
+        before = {}
+    recent = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=30)).isoformat()
+    reps, sure = {}, set()
+    for rep in src_report:
+        if not rep.get("ok") or rep["id"] not in read_now:
+            continue
+        if (rep.get("spot_check") or {}).get("says_not_offered"):
+            rep["label_on_own_page"] = TODAY
+        elif before.get(rep["id"], "") >= recent:
+            rep["label_on_own_page"] = before[rep["id"]]
+        if getattr(importlib.import_module(f"scraper.sources.{rep['id']}"), "OWN_PAGES", False):
+            sure.add(rep["id"])
+        elif not rep.get("label_on_own_page"):
+            continue
+        reps[rep["id"]] = rep
+    rows = {}
+    for k, r in current.items():
+        if (r.get("src") in reps and r.get("checked") == TODAY and r.get("status") in ("listed", "available") and r.get("tier") != 3
+                and r.get("list") != "help" and r.get("link") and r.get("link_kind") != "shelter"):
+            rows.setdefault(r["src"], []).append((k, r.get("name") or "", r["link"]))
+    for sid in [sid for sid, v in rows.items() if len(v) > OWN_MAX]:  # a posting site with thousands of animals: only the daily sample
+        print(f"[own pages] {sid}: {len(rows.pop(sid))} animals, too many to open every day", flush=True)
+    if not rows:
+        return
+    t0, found = time.time(), ownpage.open_pages([x for v in rows.values() for x in v])
+    for sid, part in rows.items():
+        says = {k: found.get(k) for k, _, _ in part}
+        labels = collections.Counter(v[:60] for v in says.values() if v and v != "page gone")
+        unread = [k for k, v in says.items() if v is None]
+        # a page that could not be read: the animal is hidden today where such labels are common, else it stays
+        hide_unread = sid in sure or sum(labels.values()) >= 0.05 * len(part)
+        for k, v in says.items():
+            if v or (v is None and hide_unread):
+                current[k]["status"] = "reserved"
+        if labels:
+            reps[sid]["label_on_own_page"] = TODAY
+        reps[sid]["own_pages"] = {"opened": len(part) - len(unread), "say_not_offered": sum(labels.values()),
+                                  "page_gone": sum(v == "page gone" for v in says.values()), "not_read": len(unread),
+                                  "labels": dict(labels.most_common(8))}
+        print(f"[own pages] {sid}: {reps[sid]['own_pages']}", flush=True)
+    print(f"own pages: {sum(map(len, rows.values()))} asked in {time.time() - t0:.0f}s", flush=True)
 
 
 GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind", "ref", "contact", "org", "place",

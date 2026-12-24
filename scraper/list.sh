@@ -13,6 +13,7 @@ only="${ONLY_INPUT:-}"
 if [ -z "$only" ]; then only="${RETRY:-}"; fi
 if [ "${EVENT:-}" = "push" ]; then only=$(grep -v '^#' run_now.txt | tr -d ' \n'); fi
 echo "$SPECIES - sources this run: ${only:-all}"
+if [ -n "$only" ]; then export TRANSLATE_SECONDS=300; fi  # a run of a few sources is published soon; the rest is translated by the daily run
 if ! ONLY_SOURCES="$only" timeout "${READ_MINUTES:-100}m" python scraper/run.py; then
   echo "::error::$SPECIES: the reading failed; yesterday's list is put back"
   rm -rf "$dir"
