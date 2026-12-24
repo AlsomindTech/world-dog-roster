@@ -3,15 +3,18 @@
 Each card has the dog's own page, a photo, breed, sex, birth year and the day the dog came in.
 """
 from scraper.sources import cardlist
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "Veeweyde（比利時 布魯塞爾、圖爾奈）"
 URL = pick("https://www.veeweyde.be/nos-chiens/",
-           "https://www.veeweyde.be/nos-chats/")
+           "https://www.veeweyde.be/nos-chats/",
+           "https://www.veeweyde.be/nos-rongeurs/")
 COMPLETE = True
 EXTRA = {}
 HREF = r"veeweyde\.be/adoption/[^/]+/?$"
-LISTS = (("Bruxelles", URL), ("Tournai", "https://www.veeweyde.be/le-refuge-de-veeweyde-tournai/" + pick("nos-chiens/", "nos-chats/")))
+LISTS = (("Bruxelles", URL), ("Tournai", "https://www.veeweyde.be/le-refuge-de-veeweyde-tournai/" + pick("nos-chiens/", "nos-chats/", "")))
+if OTHER:  # small animals are listed for Brussels only
+    LISTS = LISTS[:1]
 
 
 def fetch(f):
@@ -23,6 +26,6 @@ def fetch(f):
                 seen.add(r["link"])
                 recs.append(r)
         EXTRA[place] = len(part)
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs
