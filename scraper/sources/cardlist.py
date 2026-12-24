@@ -10,8 +10,10 @@ import hashlib
 import re
 from urllib.parse import parse_qsl, urljoin, urlparse, unquote
 
+from scraper import kinds
 from scraper.common import cards, clean
-from scraper.species import CAT as CATS
+from scraper.species import CAT as CATS, OTHER
+from scraper.words import DEAD, DEAD_LABEL, GONE  # the words for: adopted, reserved, promised, on trial, paused, dead
 
 MALE = re.compile(r"\b(rüde|ruede|männlich|mâle|male|macho|maschio|samiec|reu|hane|han|kan|hím)\b|オス|♂|수컷|"
                   r"\bpies\s*\(on\)",
@@ -34,21 +36,11 @@ SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depu
                    r"(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})", re.I)
 DATE_ONLY = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})$")
 BREED_LABEL = re.compile(r"^(rasse|race|rasa|raza|razza|ras|breed|犬種|품종)\s*[:：]?\s*(.*)$", re.I)
-GONE = re.compile(r"\b(reserviert|vermittelt|adoptiert|adopté|adoptée|réservé|réservée|zarezerwowan\w*|adoptowan\w*|"
-                  r"adoptad[oa]|reservad[oa]|adottat[oa]|prenotat[oa]|gereserveerd|geadopteerd|geplaatst|adopted|reserved)\b|"
-                  r"\b(foglalt|örökbe\s*fogadták)\b|\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\bzur\s+probe\b|probewohn\w*|"
-                  r"\badopt(?:ion)?\s*pend(?:ing)?\b|en\s+cours\s+d.\s?adoption|\bréservée?s\b|\breservée?s?\b|\breservees?\b|[(*]\s*r[ée]serv[ée]e?s?\s*[)*]|"
-                  r"決定の報告|譲渡決定|里親決定|譲渡済|입양\s*(완료|확정)", re.I)
-# a dog that died: words that only mean that, anywhere on the card; or a short label that says only "died"
-# (a whole sentence is not used for single words, because "his owner died" is a common reason a dog comes in)
-DEAD = re.compile(r"regenbogenbrücke|rainbow\s+bridge|pont\s+de\s+l'arc-en-ciel|tęczow\w*\s+most|虹の橋|永眠|"
-                  r"무지개\s*다리|\bR\.\s?I\.\s?P\b|[†✝]", re.I)
-DEAD_LABEL = re.compile(r"^\W*(verstorben|gestorben|décédée?|zmarł[ao]?|nie żyje|fallecid[oa]|decedut[oa]|overleden|död|død|"
-                        r"elhunyt|deceased|died|passed away|in memoriam|死亡|亡くなりました|사망)\W*$", re.I)
 if CATS:  # words that say the sex only in a cat's case
     MALE = re.compile(MALE.pattern + r"|\b(kater|matou|kocur\w*|gatto|gato)\b|雄|男の子|\bhankatt", re.I)
     FEMALE = re.compile(FEMALE.pattern + r"|\b(kotka|kocica|chatte|gatta|gata|kätzin|poes)\b|雌|女の子|\bhonkatt", re.I)
-    CAT_GONE = re.compile(r"トライアル決定|トライアル中|卒業ねこ|譲渡希望者あり|お試し飼育中|\bbokad\b|\btingad\b", re.I)
+    CAT_GONE = re.compile(r"卒業ねこ|\bbokad\b|\btingad\b", re.I)
+SEARCH_FIELDS = "select, input[type=checkbox], input[type=radio], input[type=search], input[type=text]"
 HEAD = ("h1", "h2", "h3", "h4", "h5", "h6", "strong", "b")
 NAME_CLASS = re.compile(r"(^|[-_ ])(name|title|header|heading|nom|nazwa|nombre|nome|naam|hogoken_name)([-_ ]|$)", re.I)
 SKIP_NAME = re.compile(r"^(mehr|weiterlesen|details?|voir|plus|ver|más|leggi|scopri|więcej|zobacz|詳細|자세히|adopt|"
@@ -107,6 +99,14 @@ def pick_name(c):
     return re.sub(r"[-_]+", " ", re.sub(r"\.\w+$", "", last)).strip().title()
 
 
+def kind_texts(c, name):
+    """The texts of a card that may say which kind of animal it is, the most telling first: its short lines, the words
+    of its address, the name, all of it."""
+    words = unquote(c["link"]).rstrip("/").rsplit("/", 1)[-1]
+    short = [x for x in c.get("strings") or [] if len(x) <= 80 and x not in name]
+    return short + [re.sub(r"[-_+?=.]+", " ", words), name, c.get("text") or ""]
+
+
 def facts(text, strings=(), date_is_since=False, date_is_born=False):
     """Sex, age, birth year, breed and the day the dog came in, as written on a card or a dog's page."""
     out = {}
@@ -149,23 +149,24 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False):
+            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False, given=""):
     """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
     name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26".
-    key_from_query: the dog pages differ only in the part after "?" (for example ?id=3312), so the id is made from it."""
+    key_from_query: the dog pages differ only in the part after "?" (for example ?id=3312), so the id is made from it.
+    given: other animals only, what the list is about (see species.lists)."""
     out = []
     tag = re.search(r"<base[^>]+href=[\"']([^\"']+)[\"']", html_text[:20000], re.I)
     if tag:  # the page says which address its relative links start from
         base = urljoin(base, tag.group(1))
-    for c in cards(html_text, base, href_re).values():
+    for c in cards(html_text, base, href_re, stop_at=SEARCH_FIELDS if OTHER else "").values():
         text = c.get("text") or ""
         if keep is not None and not keep(c):
             continue
         # the dog run leaves out cards that say cat; the cat run reads lists that hold cats only (a dog word on a
         # cat's card usually says whether the cat lives well with dogs)
-        if CAT.search(text) and not DOG.search(text) and not CATS:
+        if CAT.search(text) and not DOG.search(text) and not CATS and not OTHER:
             continue
-        if dogs_only_by_words and not (CAT if CATS else DOG).search(text):
+        if dogs_only_by_words and not OTHER and not (CAT if CATS else DOG).search(text):
             continue
         if GONE.search(text) or (CATS and CAT_GONE.search(text)):
             continue  # the shelter's own card says reserved or adopted: not offered any more
@@ -186,13 +187,27 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
                "photo": photo_of(c, base) or (photo_from(c) if photo_from else ""), "link": c["link"], "note": text[:100], "since": f.get("since", "")}
         if ref:
             rec["ref"] = ref
+        if OTHER:  # rabbit, parrot, tortoise ...; a card on a mixed list that only says dog or cat is left out
+            rec["kind"] = kinds.kind_of(kind_texts(c, name), given, rec["breed"])
+            if rec["kind"] in kinds.GENERAL and kinds.DOG_OR_CAT.search(text):
+                continue
         out.append(rec)
     return out
 
 
 def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw):
     """Read the first list page and, if page_url is given ({n} = page number, {m} = n-1 for lists counted from 0,
-    {o} = (n-1)*step and {e} = n*step for lists that count rows), the next pages until one adds nothing new."""
+    {o} = (n-1)*step and {e} = n*step for lists that count rows), the next pages until one adds nothing new.
+
+    first_url may be several lists of one shelter (species.lists, for other animals): they are read one after the other."""
+    if getattr(first_url, "lists", None):
+        recs, ids, pages = [], set(), 0
+        for url, about, further in first_url.lists:
+            part, n = read_pages(f, str(url), href_re, page_url=further, max_pages=max_pages, step=step, given=about, **kw)
+            pages += n
+            recs += [x for x in part if x["id"] not in ids]
+            ids |= {x["id"] for x in part}
+        return recs, pages
     seen, recs, n = set(), [], 1
     url = first_url
     while url and n <= max_pages:
@@ -200,7 +215,7 @@ def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw)
         if r.status_code == 404 and n > 1:
             break
         r.raise_for_status()
-        if CATS and "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
+        if (CATS or OTHER) and "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
             r.encoding = "utf-8"  # the server does not say it, the page does
         new = [x for x in records(r.text, r.url, href_re, **kw) if x["link"] not in seen]
         if not new:
