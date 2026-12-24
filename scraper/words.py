@@ -27,6 +27,8 @@ PAST = (
     r"가족을\s*찾았|입양\s*갔|找到(?:了)?(?:新)?家了|已找到(?:新)?(?:家|主人)|"
     r"\bhas\s+(?:now\s+)?been\s+(?:adopted|re-?homed|reserved)\b|\b(?:wurde|ist)\s+(?:bereits\s+|schon\s+)?(?:vermittelt|reserviert)\s*[!.]|"
     r"\ba\s+été\s+(?:adoptée?|réservée?)\b|\bha\s+sido\s+adoptad[oa]\b|\bè\s+stat[oa]\s+adottat[oa]\b|\bzostał[ao]?\s+(?:już\s+)?adoptowan\w*|"
+    # soon to be offered, being adopted (also: "will be discussed w trakcie adopcji", "spay coming soon")
+    r"\bcoming\s+soon\b|\bw\s+trakcie\s+adopcji\b|"
     # on trial in a new home
     r"\bzur\s+probe\b|probewohn\w*|\bute\s+på\s+prov\b|\bpå\s+prøve\b|\bop\s+proef\b|\bproefplaatsing\b|"
     r"トライアル(?:中|予定|決定)|お試し(?:中|予定|飼育中)|お見合い予定|試養中")
@@ -35,7 +37,7 @@ NOW = (
     r"\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|"
     # adoption in progress, promised to somebody
     r"\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\badopt(?:ion)?\s*pend(?:ing)?\b|\badoption\s+en\s+cours\b|en\s+cours\s+d.\s?adoption|"
-    r"en\s+(?:proceso|tr[áa]mites?)\s+de\s+adopci[óo]n|in\s+(?:fase|corso)\s+di\s+adozione|\bw\s+trakcie\s+adopcji\b|\badopcja\s+w\s+toku\b|"
+    r"en\s+(?:proceso|tr[áa]mites?)\s+de\s+adopci[óo]n|in\s+(?:fase|corso)\s+di\s+adozione|\badopcja\s+w\s+toku\b|"
     r"\bunder\s+negotiation\b|\bpå\s+vej\s+til\s+nyt\s+hjem\b|\boptie\s+(?:tot\s+)?\d|\b(?:in|onder)\s+optie\b|"
     r"\b(?:feste|konkrete|ernsthafte)\s+interessent(?:en|in)?\b|\bhat\s+(?:bereits\s+|schon\s+)?(?:einen?\s+)?interessent(?:en|in)?\b|"
     r"\binteressent(?:en|in)?\s+vorhanden\b|\b(?:anfrage|bewerbungs?)n?[-\s]*stopp\b|\b(?:voldoende|genoeg)\s+(?:kandidaten|aanvragen|reacties)\b|\bnicht\s+(?:mehr\s+)?bewerben\b|\b(?:nicht|keine)\s+(?:anfragen\s+|bewerbungen\s+)?mehr\s+anfragen\b|"
@@ -44,7 +46,7 @@ NOW = (
     r"募集(?:を|は)?(?:一旦|一時)?(?:停止|終了|中止)|(?:応募|受付)(?:を|は)?(?:一旦|一時)?(?:停止|終了)|新規のご?希望は受け付けておりません|譲渡希望者あり|"
     r"未開放(?:認養|領養|送養)|(?:暫停|停止)(?:開放)?(?:認養|送養|領養)|不開放(?:認養|送養|領養)|不送養|입양\s*불가|"
     r"\bnicht\s+(?:mehr\s+)?(?:frei\s+)?zur\s+vermittlung\b|\bnicht\s+(?:mehr\s+)?(?:zu\s+vermitteln|vermittelbar)\b|\bvermittlungsstopp\b|"
-    r"[(\[]\s*en\s+attente\b(?!\s+d.(?:une?\s+)?(?:famille|adoption|foyer))|[(\[]\s*en\s+famille\s*[)\]]|\bbient[oô]t\s+[àa]\s+l.adoption\b|\bcoming\s+soon\b|"
+    r"[(\[]\s*en\s+attente\b(?!\s+d.(?:une?\s+)?(?:famille|adoption|foyer))|[(\[]\s*en\s+famille\s*[)\]]|\bbient[oô]t\s+[àa]\s+l.adoption\b|"
     r"\bbald\s+(?:zur\s+vermittlung|vermittelbar)\b|\bbinnenkort\s+(?:ter\s+adoptie|beschikbaar|adopteerbaar)\b|\bwkrótce\s+do\s+adopcji\b|"
     r"\bpróximamente\s+en\s+adopci[óo]n\b|\bprossimamente\s+in\s+adozione\b|(?:まもなく|近日)(?:中に)?募集|"
     r"\bno\s+longer\s+available\b|\bnot\s+(?:yet\s+|currently\s+)?(?:available|ready)\s+for\s+adoption\b|\bnot\s+(?:yet|currently)\s+available\b|"

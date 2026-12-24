@@ -71,8 +71,11 @@ def says_taken(html_text, name):
         m = WORD.search(x) or PAST_LABEL.search(x)
         if m and len(x) <= len(m.group(0)) + 14:
             return x
-        m = TODAY.search(x[:140]) or DEAD.search(x[:140])
+        m = TODAY.search(x[:140])
         if m:
+            return " ".join(x[max(0, m.start() - 30):m.end() + 30].split())
+        m = DEAD.search(x)  # a page also tells which of the brothers and sisters died: the name must stand just before
+        if m and (len(x) <= len(m.group(0)) + 14 or name.lower() in x[max(0, m.start() - len(name) - 8):m.start()].lower()):
             return " ".join(x[max(0, m.start() - 30):m.end() + 30].split())
         if len(x) <= 25 and DEAD_LABEL.match(x):
             return x
