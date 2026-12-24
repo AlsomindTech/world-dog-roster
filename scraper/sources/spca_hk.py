@@ -12,7 +12,7 @@ from scraper import kinds
 from scraper.common import clean
 from scraper.sources import cardlist
 from scraper.species import OTHER, pick
-from scraper.words import not_offered
+from scraper.words import TODAY, not_offered, story_note
 
 NAME = "Hong Kong SPCA 香港愛護動物協會"
 URL = "https://www.spca.org.hk/adoption/animals-for-adoption/"
@@ -47,7 +47,7 @@ def list_cards(html_text, base, given=""):
 
 
 def add_page(rec, html_text):
-    """Fill in the record from the animal's own page. Returns its note (for example "temporary hold")."""
+    """Fill in the record from the animal's own page. Returns True when the page says that it is not offered now."""
     soup = BeautifulSoup(html_text, "lxml")
     notes = ""
     for label in soup.select(".info-box .info-label"):
@@ -64,8 +64,11 @@ def add_page(rec, html_text):
             if getattr(x, "name", None) == "hr":
                 break
             words.append(x.get_text(" ") if hasattr(x, "get_text") else str(x))
-        rec["note"] = clean(" ".join(words))[:140]
-    return notes
+        story = clean(" ".join(words))
+        rec["note"] = story_note(story)
+        if TODAY.search(story):
+            return True
+    return bool(re.search(r"\bhold\b(?!\s*w)", notes, re.I))  # "temporary hold"; "hold w PN 123" only names a companion
 
 
 def fetch(f):
@@ -86,7 +89,7 @@ def fetch(f):
         except Exception:
             failed += 1  # not known whether it is on hold: left out today
             continue
-        if re.search(r"\bhold\b(?!\s*w)", add_page(rec, r.text), re.I) or not_offered(rec["name"], rec["note"]):
+        if add_page(rec, r.text) or not_offered(rec["name"]):
             held += 1
             continue
         recs.append(rec)

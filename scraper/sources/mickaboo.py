@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 from scraper import kinds
 from scraper.common import clean
-from scraper.words import not_offered
+from scraper.words import TODAY, not_offered, story_note
 
 NAME = "Mickaboo Companion Bird Rescue（美國 加州，鳥類救援）"
 URL = "https://mickaboo.org/birds"
@@ -78,14 +78,14 @@ def fetch(f):
             continue
         facts, state, story = page
         states[state or "not written"] += 1
-        if not_offered(name, state):
+        if not_offered(name, state) or TODAY.search(story):  # "I'm not available for adoption at this time"
             continue
         sort = "" if sort == "Unclassified" else sort
         health = facts.get("Health Status", "")
         recs.append({"id": f"us-mickaboo-{num}", "cc": "US", "name": name[:60], "breed": " – ".join(x for x in (species, sort) if x and x != "Other Rare"),
                      "sex": SEX.get(facts.get("Sex", ""), "未標示"), "age": "", "place": "California", "org": "Mickaboo Companion Bird Rescue", "status": "listed",
                      "photo": "https://mickaboo.org" + photo.replace("/thumbs/", "/full/") if photo else "", "link": link, "ref": num,
-                     "note": (story or (f"Health: {health}" if health else ""))[:140],
+                     "note": story_note(story, f"Health: {health}" if health else ""),
                      "kind": kinds.kind_of([species, sort, name], "bird", species)})
     EXTRA.update({"listed": len(found), "hospice": len(hospice), "states": dict(states.most_common(12)), "page_not_read": failed})
     if failed > len(found) * 0.3:
