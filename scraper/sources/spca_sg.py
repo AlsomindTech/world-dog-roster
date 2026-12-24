@@ -72,5 +72,5 @@ def fetch(f):
                 break
     EXTRA["listed"] = listed
     if not listed and not OTHER:
-        raise RuntimeError("no animals parsed")
+        raise RuntimeError("no animals parsed; the page says: " + clean(BeautifulSoup(r.text, "lxml").get_text(" "))[:160])
     return list(recs.values())
