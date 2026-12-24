@@ -34,7 +34,7 @@ from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
-from scraper.words import SPONSOR, not_offered  # noqa: E402
+from scraper.words import AGE_WORDS, SPONSOR, not_offered  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -149,6 +149,9 @@ def main():
             ok_recs, ids = [], set()
             kind = getattr(mod, "LIST", "adopt")
             by_words = check_words(recs) if kind != "help" else 0
+            for r in recs:  # "Adult", "Erwachsen" ... in the wording that is translated for the page
+                if (r.get("age") or "").lower() in AGE_WORDS:
+                    r["age"] = zh(AGE_WORDS[r["age"].lower()])
             opened = 0
             if OTHER:  # learn the kind of the animals whose card does not say it
                 recs, opened = kinds.settle(f, recs, prev_all)
@@ -584,7 +587,7 @@ if OTHER:
     FIELD_NOTES["stage"] = "幼年 young / 成年 adult / 老年 senior；原網站只寫幼年、成年、老年時照它，寫歲數的不推算（各種動物的壽命不同）"
     FIELD_NOTES["breed_std"] = "種類的標準英文名（原網站只寫種類時才給）"
     FIELD_NOTES["breed"] = "原網站寫的品種或種類"
-STAGE = {"幼年": "young", "成年": "adult", "老年": "senior",
+STAGE = {"幼年": "young", "成年": "adult", "老年": "senior", "年輕": "adult",
          "幼貓": "kitten", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
 
 

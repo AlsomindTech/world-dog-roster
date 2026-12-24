@@ -104,6 +104,7 @@ if CAT:  # the words that are different for a cat
                     "Femelle (stérilisée)", "Kotka (wysterylizowana)", "Hembra (esterilizada)", "Femmina (sterilizzata)"],
         "成貓": ["成貓", "Adult", "成猫", "Erwachsen", "Adulte", "Dorosły", "Adulto", "Adulto"],
         "幼貓": ["幼貓", "Kitten", "子猫", "Kätzchen", "Chaton", "Kociak", "Gatito", "Gattino"],
+        "年輕": ["年輕", "Young", "若い", "Jung", "Jeune", "Młody", "Joven", "Giovane"],
         "老貓": ["老貓", "Senior", "シニア猫", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
     })
     for k in ("成犬", "幼犬", "老犬", "青年犬", "混種犬", "園區長住狗，徵求每月助養（您認我養）"):
@@ -118,6 +119,7 @@ if OTHER:  # rabbits, birds, tortoises, horses ...
                     "Samica (wysterylizowana)", "Hembra (esterilizada)", "Femmina (sterilizzata)"],
         "成年": ["成年", "Adult", "成体", "Erwachsen", "Adulte", "Dorosły", "Adulto", "Adulto"],
         "幼年": ["幼年", "Young", "子ども", "Jungtier", "Jeune", "Młody", "Cría", "Cucciolo"],
+        "年輕": ["年輕", "Young", "若い", "Jung", "Jeune", "Młody", "Joven", "Giovane"],
         "老年": ["老年", "Senior", "シニア", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
     })
     for k in ("成犬", "幼犬", "老犬", "青年犬", "混種犬", "園區長住狗，徵求每月助養（您認我養）"):

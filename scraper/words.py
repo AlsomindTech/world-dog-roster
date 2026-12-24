@@ -69,3 +69,14 @@ def not_offered(name, card=""):
         return True
     end = len(card) - 12 if len(card) >= CUT else len(card)
     return any(m.end() <= end for rx in (GONE, DEAD) for m in rx.finditer(card))
+
+
+# ages that a shelter gives as one word, in the wording of the dog list (species.zh() turns it into this run's wording)
+AGE_WORDS = {
+    **dict.fromkeys(("baby", "puppy", "kitten", "pup", "welpe", "jungtier", "kätzchen", "bébé", "chiot", "chaton", "szczeniak", "kociak",
+                     "cachorro", "cucciolo", "gattino"), "幼犬"),
+    **dict.fromkeys(("young", "young adult", "jung", "jeune", "młody", "młoda", "joven", "giovane"), "青年犬"),
+    **dict.fromkeys(("adult", "adulte", "erwachsen", "dorosły", "dorosła", "adulto", "adulta"), "成犬"),
+    **dict.fromkeys(("senior", "sénior", "mayor", "anziano", "anziana"), "老犬"),
+    **dict.fromkeys(("unknown", "unbekannt", "inconnu", "noage", "no age"), ""),
+}

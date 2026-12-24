@@ -43,9 +43,9 @@ def lists(*rows):
 def zh(text):
     """The Chinese wording written for the dog list, for this run's animals."""
     if CAT:
-        return text.replace("狗", "貓").replace("幼犬", "幼貓").replace("成犬", "成貓").replace("老犬", "老貓")
+        return text.replace("狗", "貓").replace("幼犬", "幼貓").replace("成犬", "成貓").replace("老犬", "老貓").replace("青年犬", "年輕")
     if OTHER:
-        return text.replace("狗", "動物").replace("幼犬", "幼年").replace("成犬", "成年").replace("老犬", "老年")
+        return text.replace("狗", "動物").replace("幼犬", "幼年").replace("成犬", "成年").replace("老犬", "老年").replace("青年犬", "年輕")
     return text
 
 
