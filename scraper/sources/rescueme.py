@@ -96,6 +96,8 @@ def fetch(f):
                 slug = urlparse(url).hostname.split(".")[0] + "/" + slug
                 for x in got:  # the breed only says "Pet Bird" or "Small Mammal"; the name often says which
                     x["kind"] = kinds.kind_of([x["name"], x["breed"]], about)
+                    if x["breed"] in ("Pet Bird", "Farm Animal", "Small Mammal", "Reptile/Amphibian"):
+                        x["breed"] = ""
             if len(got) >= PAGE_CAP:
                 capped.append(slug)
             else:
