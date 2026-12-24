@@ -18,7 +18,8 @@ import time
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scraper.species import CAT, site_dir  # noqa: E402
+from scraper.kinds import KINDS  # noqa: E402
+from scraper.species import CAT, OTHER, site_dir  # noqa: E402
 
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or "site")
 DATA = os.path.join(site_dir(SITE), "data")
@@ -104,6 +105,20 @@ if CAT:  # the words that are different for a cat
         "成貓": ["成貓", "Adult", "成猫", "Erwachsen", "Adulte", "Dorosły", "Adulto", "Adulto"],
         "幼貓": ["幼貓", "Kitten", "子猫", "Kätzchen", "Chaton", "Kociak", "Gatito", "Gattino"],
         "老貓": ["老貓", "Senior", "シニア猫", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
+    })
+    for k in ("成犬", "幼犬", "老犬", "青年犬", "混種犬", "園區長住狗，徵求每月助養（您認我養）"):
+        FIXED.pop(k, None)
+if OTHER:  # rabbits, birds, tortoises, horses ...
+    FIXED.update({
+        "公": ["公", "Male", "オス", "Männlich", "Mâle", "Samiec", "Macho", "Maschio"],
+        "母": ["母", "Female", "メス", "Weiblich", "Femelle", "Samica", "Hembra", "Femmina"],
+        "公（已結紮）": ["公（已結紮）", "Male (neutered)", "オス（去勢済み）", "Männlich (kastriert)", "Mâle (castré)",
+                    "Samiec (wykastrowany)", "Macho (castrado)", "Maschio (castrato)"],
+        "母（已結紮）": ["母（已結紮）", "Female (spayed)", "メス（避妊済み）", "Weiblich (kastriert)", "Femelle (stérilisée)",
+                    "Samica (wysterylizowana)", "Hembra (esterilizada)", "Femmina (sterilizzata)"],
+        "成年": ["成年", "Adult", "成体", "Erwachsen", "Adulte", "Dorosły", "Adulto", "Adulto"],
+        "幼年": ["幼年", "Young", "子ども", "Jungtier", "Jeune", "Młody", "Cría", "Cucciolo"],
+        "老年": ["老年", "Senior", "シニア", "Senior", "Senior", "Senior", "Mayor", "Anziano"],
     })
     for k in ("成犬", "幼犬", "老犬", "青年犬", "混種犬", "園區長住狗，徵求每月助養（您認我養）"):
         FIXED.pop(k, None)
@@ -259,6 +274,9 @@ CAT_BREEDS = [
 ]
 if CAT:
     BREEDS = CAT_BREEDS
+if OTHER:  # many sources write only the kind where the breed stands: "Rabbit", "Kaninchen", "Cochon d'Inde"
+    BREEDS = [BREEDS[0]] + [names + sorted({part for n in names for part in re.split(r"\s*(?:/|・|、)\s*", n) if len(part) > 1} - set(names))
+                            for kind, (_, names, _) in KINDS.items() if kind not in ("other", "farm", "small")]
 MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|ミックス|混種|混)$", re.I)
 MIX_FMT = ["{}混種", "{} mix", "{}ミックス", "{}-Mix", "{} croisé", "{} (mieszaniec)", "{} (mestizo)", "{} (meticcio)"]
 
@@ -373,7 +391,7 @@ def collect():
 
 # The sources page shows parts of README.md (the project description on GitHub). These rules must stay the
 # same as readmeBlocks()/readmeParts()/inline() in docs/index.html, so the page finds the translations.
-README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", *(["docs", "README.cat.md"] if CAT else ["README.md"]))
+README = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", *(["docs", "README.cat.md"] if CAT else ["docs", "README.other.md"] if OTHER else ["README.md"]))
 LINK = re.compile(r"(https?://[^\s（）()，。]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
 
 

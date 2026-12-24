@@ -11,7 +11,9 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/orgs.json               level 3: organisations (no single-dog data)
   data/game/                   files for other programs: only records confirmed valid (see manifest.json)
   state/first_seen.tsv         id -> first and last day seen
-With SPECIES=cat the same program makes the cat list, under SITE_DIR/cat/ (see species.py).
+With SPECIES=cat the same program makes the cat list, under SITE_DIR/cat/, and with SPECIES=other the list of all other
+animals (rabbits, birds, tortoises, horses ...), under SITE_DIR/other/ (see species.py); that one also has
+  data/kinds.json              the kinds of animals on the list: their names in the page languages and how many of each
 """
 import collections
 import datetime as dt
@@ -27,10 +29,12 @@ from urllib.parse import urlparse
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scraper import kinds  # noqa: E402
 from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
-from scraper.species import CAT, pick, site_dir, zh  # noqa: E402
+from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
+from scraper.words import not_offered  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -49,15 +53,22 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "save_the_dogs",
            "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue", "birmingham_dogs",
            "edch", "woodgreen", "secondechance", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
-           "omusubi", "orgs"]
+           "omusubi", "tbb_basel", "montreal_spca", "orgs"]
 # the sources that also have cats, and the ones that have only cats
 CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
                "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
                "adopteereendier", "sanscollier", "veeweyde", "utrecht", "dyrenes", "spa_lyon", "bardot", "secondechance", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "malaga",
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
-               "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic"]
+               "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca"]
+# the sources that also have other animals, and the ones that have only other animals
+OTHER_SOURCES = ["taiwan_moa", "loverabbit", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
+                 "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
+                 "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
+                 "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi"]
 if CAT:
     SOURCES = CAT_SOURCES
+if OTHER:
+    SOURCES = OTHER_SOURCES
 ONLY = [s for s in os.environ.get("ONLY_SOURCES", "").split(",") if s]
 if ONLY:  # a list written for both runs: each run reads the ones it has
     ONLY = [s for s in ONLY if s in SOURCES] or ["none"]
@@ -93,7 +104,7 @@ def load_seen():
 
 def main():
     if ONLY == ["none"]:
-        print(f"none of the sources asked for is in the {pick('dog', 'cat')} list; nothing to do")
+        print(f"none of the sources asked for is in the {pick('dog', 'cat', 'other-animal')} list; nothing to do")
         return
     prev = load_prev()
     seen = load_seen()
@@ -121,6 +132,15 @@ def main():
                 f.share = False
             ok_recs, ids = [], set()
             kind = getattr(mod, "LIST", "adopt")
+            by_words = 0  # the name or card says it is taken, promised, on trial or paused, whatever the reader made of it
+            for r in recs:
+                if (r.get("status") in ("listed", "available") and r.get("tier") != 3 and kind != "help"
+                        and r.get("list") != "help" and not_offered(r.get("name"), r.get("note"))):
+                    r["status"] = "reserved"
+                    by_words += 1
+            opened = 0
+            if OTHER:  # learn the kind of the animals whose card does not say it
+                recs, opened = kinds.settle(f, recs, prev_all)
             max_age = getattr(mod, "MAX_AGE_DAYS", None)  # posting boards: old posts are not counted as valid
             oldest = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=max_age)).isoformat() if max_age else ""
             # sources that give each dog's last change date: a dog whose record has not changed for this long is
@@ -150,6 +170,8 @@ def main():
             before = sum(1 for v in prev.values() if v.get("src") == name)
             if not fresh and before >= 50 and len(ids) < before * 0.5:  # judged on everything read, before date limits
                 raise RuntimeError(f"count fell from {before} to {len(ids)}; treated as a failed read")
+            if OTHER and before >= 5 and not ids:  # short lists: they may be empty for a time, but not from one day to the next
+                raise RuntimeError(f"no animal read, {before} the day before; treated as a failed read")
             for r in ok_recs:
                 current[r["id"]] = r
             t1 = [r for r in ok_recs if r["tier"] == 1]
@@ -167,8 +189,13 @@ def main():
             extra = getattr(mod, "EXTRA", None)
             if extra:
                 rep["extra"] = json.loads(json.dumps(extra, default=str))
+            if by_words:
+                rep["not_offered_by_words"] = by_words
+            if OTHER:
+                rep["kinds"] = dict(collections.Counter(r["kind"] for r in ok_recs).most_common())
+                rep["pages_opened_for_kind"] = opened
             src_report.append(rep)
-            print(f"[{name}] {len(ok_recs)} {pick('dogs', 'cats')} in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
+            print(f"[{name}] {len(ok_recs)} {pick('dogs', 'cats', 'other animals')} in {time.time()-t0:.0f}s complete={rep['complete']}", flush=True)
         except Exception as e:
             traceback.print_exc()
             # keep the previous records of a failed source, so they do not count as 'left' — but only dogs seen on
@@ -403,6 +430,8 @@ def main():
         "requests": f.count,
         "state_version": STATE_VERSION,
     }
+    if OTHER:
+        summary["kinds"] = write_kinds([r for r in current.values() if r.get("status") != "adopted"])
     with open(os.path.join(DOCS, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, indent=1)
 
@@ -429,6 +458,15 @@ def main():
 
 SPOT_N = 8
 PICTURE_START = (b"\xff\xd8\xff", b"\x89PNG", b"GIF8")  # first bytes of JPEG, PNG and GIF files
+
+
+def write_kinds(recs):
+    """The kinds of animals on the list, the most common first, for the page's choice of kinds; {kind: number}."""
+    count = collections.Counter(r.get("kind") or "other" for r in recs)
+    rows = [{"kind": k, "group": kinds.KINDS[k][0], "count": n, "names": kinds.names(k)} for k, n in count.most_common()]
+    with open(os.path.join(DOCS, "kinds.json"), "w", encoding="utf-8") as fh:
+        json.dump(rows, fh, ensure_ascii=False, separators=(",", ":"))
+    return dict(count.most_common())
 
 
 def is_picture(g):
@@ -501,6 +539,8 @@ GAME_FIELDS = ("id", "tier", "list", "cc", "name", "photo", "link", "link_kind",
                "sex", "sex_code", "neutered", "age", "age_months", "stage", "breed", "breed_std", "mix", "color", "size",
                "status", "need", "note", "since", "first", "checked", "src", "adopted_on", "adopted_proof",
                "intake", "found", "story", "name_placeholder", "name_text", "photos", "updated")
+if OTHER:
+    GAME_FIELDS += ("kind",)
 SCHEMA = 2  # raise when a field of the data files for other programs changes meaning or is removed
 FIELD_NOTES = {
     "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
@@ -523,7 +563,13 @@ FIELD_NOTES = {
     "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
     "adopted_on": "（adopted.json）確認被認養的日期", "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
 }
-STAGE = {"幼貓": "kitten", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
+if OTHER:
+    FIELD_NOTES["kind"] = "動物的種類（rabbit 兔子、guinea_pig 天竺鼠、parrot 鸚鵡、turtle 龜、horse 馬…，全部的代號與各語言名稱在 data/kinds.json）；看不出來時是 other"
+    FIELD_NOTES["stage"] = "幼年 young / 成年 adult / 老年 senior；原網站只寫幼年、成年、老年時照它，寫歲數的不推算（各種動物的壽命不同）"
+    FIELD_NOTES["breed_std"] = "種類的標準英文名（原網站只寫種類時才給）"
+    FIELD_NOTES["breed"] = "原網站寫的品種或種類"
+STAGE = {"幼年": "young", "成年": "adult", "老年": "senior",
+         "幼貓": "kitten", "成貓": "adult", "老貓": "senior", "幼犬": "puppy", "青年犬": "adult", "成犬": "adult", "老犬": "senior"}
 
 
 def age_months(text):
@@ -553,14 +599,14 @@ def derived(r):
     if months is not None:
         out["age_months"] = months
     stage = STAGE.get((r.get("age") or "").strip())
-    if not stage and months is not None:
+    if not stage and months is not None and not OTHER:
         stage = pick("puppy", "kitten") if months < 12 else ("adult" if months < 84 else "senior")
     if stage:
         out["stage"] = stage
     std, mix = breed_info(r.get("breed"))
     if std:
         out["breed_std"] = std
-    if mix is not None:
+    if mix is not None and not (OTHER and std):  # for the other animals the table holds kinds, not breeds
         out["mix"] = mix
     return out
 
@@ -595,7 +641,8 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                     "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
                     "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
                     pick("個人刊登平台與募款平台（ジモティー、Rescue Me、CUDDLY）只收刊登 180 天內的；台灣流浪動物救援協會只收 365 天內的個案",
-                         "個人刊登平台與募款平台（Rescue Me、CUDDLY）只收刊登 180 天內的"),
+                         "個人刊登平台與募款平台（Rescue Me、CUDDLY）只收刊登 180 天內的",
+                         "個人刊登平台（Rescue Me）只收刊登 180 天內的"),
                     "農業部資料：這隻狗的資料或照片一年內沒有任何異動就不列入（欄位 updated）",
                     "只用狗的原網站；只轉載別的網站內容的彙整網站不用",
                     "每個來源每天隨機打開 8 隻狗的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
@@ -604,10 +651,13 @@ def write_game(tier1, tier2, tier3, src_report, spot):
                 ]],
                 "levels": {k: zh(v) for k, v in {"1": "單隻狗＋照片", "2": "單隻狗、沒有照片（只放在這裡，名冊網頁不顯示）",
                                                  "3": "組織（沒有單隻狗的資料）"}.items()},
-                "fields": {k: zh(v).replace("puppy", pick("puppy", "kitten")) for k, v in FIELD_NOTES.items()},
+                "fields": {k: zh(v).replace("puppy", pick("puppy", "kitten", "puppy")) for k, v in FIELD_NOTES.items()},
                 "excluded_sources_today": sorted(bad_src), "files": {}}
     if CAT:
         manifest["species"] = "cat"
+    if OTHER:
+        manifest["species"] = "other"
+        manifest["kinds"] = {k: v[1][0] for k, v in kinds.KINDS.items()}
     sample_pool = {}
     for tier, recs in (("1", tier1), ("2", tier2)):
         by_cc = {}

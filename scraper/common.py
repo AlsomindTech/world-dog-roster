@@ -148,8 +148,15 @@ GENERIC = __import__("re").compile(
     r"adopt me|meet me|click here|reserved|new)$", __import__("re").I)
 
 
-def cards(html_text, base, href_re, max_up=5):
+ALONE = 1200
+
+
+def cards(html_text, base, href_re, max_up=5, stop_at=""):
     """Find listing cards: links whose address matches href_re, each with its nearest picture.
+
+    stop_at: a CSS selector for things that are not part of a card (the page's search fields); a card's block never grows
+    over them. Needed for short lists: with one card on the page there is no next card to stop at, so then the block also
+    does not grow over more than ALONE characters of text (the menu of the site).
 
     Returns {link: {"link", "img", "text", "title", "node"}} in page order.
     """
@@ -159,6 +166,7 @@ def cards(html_text, base, href_re, max_up=5):
     soup = BeautifulSoup(html_text, "lxml")
     rx = re.compile(href_re)
     found = {}
+    alone = bool(stop_at) and len({x for x in (urljoin(base, a["href"].strip()).split("#")[0] for a in soup.find_all("a", href=True)) if rx.search(x)}) == 1
     for a in soup.find_all("a", href=True):
         link = urljoin(base, a["href"].strip()).split("#")[0]
         if not rx.search(link):
@@ -177,7 +185,9 @@ def cards(html_text, base, href_re, max_up=5):
         while node.parent is not None and up < max_up:
             parent = node.parent
             links = {urljoin(base, x["href"].strip()).split("#")[0] for x in parent.find_all("a", href=True)}
-            if len({l for l in links if rx.search(l)}) > 1:
+            if len({l for l in links if rx.search(l)}) > 1 or (stop_at and parent.select_one(stop_at)):
+                break
+            if alone and len(clean(parent.get_text(" "))) > ALONE:
                 break
             node, up = parent, up + 1
         if c["node"] is None or len(str(node)) > len(str(c["node"])):
