@@ -27,8 +27,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
   actions: write
 
 concurrency:
@@ -39,9 +37,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -146,30 +141,18 @@ jobs:
           if [ -f ~/.cache/quickmt-models/.new ]; then rm ~/.cache/quickmt-models/.new; echo "new=1" >> "$GITHUB_OUTPUT"; fi
           exit $status
 
-      # The dogs are published at once: reading the other lists takes one to two hours more. When this fails, the last
-      # step of the job publishes them with the rest.
+      # The dogs are published at once: reading the other lists takes one to two hours more. When this fails, they are
+      # published with the rest at the end.
       - name: Publish the dogs before the other lists are read
         if: steps.gate.outputs.dog_go == '1' && steps.gate.outputs.more == '1'
-        id: early
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           bash scraper/add_page.sh
           bash scraper/save_state.sh
-
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.early.outcome == 'success'
-        continue-on-error: true
-        with:
-          name: github-pages-dogs
-          path: site
-
-      - uses: actions/deploy-pages@v4
-        if: steps.early.outcome == 'success'
-        continue-on-error: true
-        with:
-          artifact_name: github-pages-dogs
+          bash scraper/publish.sh
 
       # The lists of the cats and of all other animals: the same program with SPECIES set. scraper/list.sh reads, compares
       # and translates one list, writes only in its own folder and puts yesterday's files back when the reading fails.
@@ -222,14 +205,11 @@ jobs:
           bash scraper/add_page.sh
           bash scraper/save_state.sh
 
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.gate.outputs.any == '1'
-        with:
-          path: site
-
-      - id: deploy
-        if: steps.gate.outputs.any == '1'
-        uses: actions/deploy-pages@v4
+      - name: Publish when the page does not show the saved data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scraper/publish.sh check
 
       - name: Keep the daily schedule switched on
         if: always()

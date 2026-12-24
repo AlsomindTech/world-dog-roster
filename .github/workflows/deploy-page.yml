@@ -1,6 +1,7 @@
 name: deploy-page
 
-# Re-publish the page right away when only the page file changes, using the latest saved data.
+# Publishes the page with the latest saved data (the state branch): when a page file changes, and when the daily workflow
+# has saved new data (scraper/publish.sh starts it).
 on:
   workflow_dispatch:
   push:
@@ -14,7 +15,7 @@ permissions:
 
 concurrency:
   group: deploy-page
-  cancel-in-progress: true
+  cancel-in-progress: false  # a publication that has begun is finished; of those that wait, only the newest runs
 
 jobs:
   deploy:
