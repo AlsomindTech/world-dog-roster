@@ -34,7 +34,7 @@ from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
-from scraper.words import not_offered  # noqa: E402
+from scraper.words import SPONSOR, not_offered  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -61,7 +61,7 @@ CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingco
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
                "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca"]
 # the sources that also have other animals, and the ones that have only other animals
-OTHER_SOURCES = ["taiwan_moa", "loverabbit", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
+OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
                  "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi"]
@@ -102,6 +102,22 @@ def load_seen():
     return seen
 
 
+def check_words(recs):
+    """Marks as reserved the animals whose name or card says that they are adopted, promised, on trial, paused or dead,
+    whatever the reader of the source made of them; an animal for which the shelter only looks for sponsors goes to the
+    help list. Returns how many were marked as reserved."""
+    n = 0
+    for r in recs:
+        if r.get("status") not in ("listed", "available") or r.get("tier") == 3 or r.get("list") == "help":
+            continue
+        if not_offered(r.get("name"), r.get("note")):
+            r["status"] = "reserved"
+            n += 1
+        elif SPONSOR.search(f"{r.get('name') or ''} {r.get('note') or ''}"):
+            r["list"], r["status"] = "help", "help"
+    return n
+
+
 def main():
     if ONLY == ["none"]:
         print(f"none of the sources asked for is in the {pick('dog', 'cat', 'other-animal')} list; nothing to do")
@@ -132,12 +148,7 @@ def main():
                 f.share = False
             ok_recs, ids = [], set()
             kind = getattr(mod, "LIST", "adopt")
-            by_words = 0  # the name or card says it is taken, promised, on trial or paused, whatever the reader made of it
-            for r in recs:
-                if (r.get("status") in ("listed", "available") and r.get("tier") != 3 and kind != "help"
-                        and r.get("list") != "help" and not_offered(r.get("name"), r.get("note"))):
-                    r["status"] = "reserved"
-                    by_words += 1
+            by_words = check_words(recs) if kind != "help" else 0
             opened = 0
             if OTHER:  # learn the kind of the animals whose card does not say it
                 recs, opened = kinds.settle(f, recs, prev_all)
@@ -218,7 +229,7 @@ def main():
     carried = 0
     for k, v in prev_all.items():
         if v.get("src") in SOURCES and v.get("src") not in read_now and k not in current:
-            current[k] = v
+            current[k] = dict(v)
             carried += 1
     if carried:
         print(f"kept {carried} records of sources not read in this run", flush=True)
@@ -230,6 +241,11 @@ def main():
         for sid in sorted({v.get("src") for v in prev_all.values()} - read_now):
             if sid in old_rep and sid in SOURCES:  # sources no longer used are not reported
                 src_report.append(old_rep[sid])
+
+    # records kept from an earlier run are checked too, so a word learned today works at once for every source
+    n = check_words(current.values())
+    if n:
+        print(f"{n} kept records say on their card that they are not offered (any more): taken off the list", flush=True)
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
     spot = spot_check(f, current, src_report, set(names))

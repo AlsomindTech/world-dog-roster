@@ -53,7 +53,7 @@ KINDS = {
               r"\btop(?:o|i|olin\w*)\b|\bmysz\w*|\bmui(?:s|zen)\b|\w*mus\b(?<!hippopotamus)|\begér\w*|ハツカネズミ|マウス|생쥐|小白鼠|白老鼠|小鼠"),
     "parrot": ("bird", ["鸚鵡", "Parrot / parakeet", "インコ・オウム", "Papagei / Sittich", "Perroquet / perruche", "Papuga",
                         "Loro / periquito", "Pappagallo"],
-               r"parrots?\b|parrotlets?|parakeets?|budg(?:ie|erigar)s?|cockatiels?|cockatoos?|macaws?|conures?|love\s?birds?|quakers?\b|"
+               r"parrots?\b|parrotlets?|parakeets?|budg(?:ie|erigar|ee|y)s?\b|cockatiels?|cockatoos?|macaws?|conures?|love\s?birds?|quakers?\b|"
                r"\bcaiques?\b|\blor(?:y|ies|ikeets?)\b|rosellas?\b|kakariki\w*|\bamazon(?:s|es?|en|a|as)?\b|eclectus|african\s+gr[ea]y|"
                r"\w*papagei\w*|\w*sittich\w*|\w*kakadus?\b|\w*brustaras?\b|\baras?\b|unzertrennlich\w*|agapornid\w*|agaponid\w*|agapornis|"
                r"perroquets?|perruches?|cacato[eè]s|inséparables?|calopsittes?|\bloros?\b|periquitos?|cotorras?|cacat[uú]as?|\bninfas?\b|"
@@ -63,7 +63,7 @@ KINDS = {
     "songbird": ("bird", ["金絲雀、文鳥等小型鳥", "Canary / finch", "カナリア・文鳥", "Kanarienvogel / Fink", "Canari / mandarin",
                           "Kanarek / zeberka", "Canario / diamante", "Canarino / diamantino"],
                  r"canar(?:y|ies)\b|\bfinch(?:es)?\b|java\s+sparrows?|kanarienv\w*|\w*fink(?:en|es?)?\b|\bcanaris?\b|diamants?\s+mandarin\w*|"
-                 r"canarios?\b|canarin\w*|kanarien\s+v[öo]gel|\w*amadinen?\b|kanar(?:ek|k)\w*|kanariefug\w*|zeberk\w*|\w*vink(?:en)?\b|カナリア|文鳥|ブンチョウ|十姉妹|"
+                 r"canarios?\b|canarin\w*|kanarien\s+v[öo]gel|\w*aman?dines?n?\b|kanar(?:ek|k|ie)\w*|zeberk\w*|\w*vink(?:en)?\b|カナリア|文鳥|ブンチョウ|十姉妹|"
                  r"ジュウシマツ|キンカチョウ|コキンチョウ|카나리아|문조|金絲雀|白文鳥|十姊妹"),
     "pigeon": ("bird", ["鴿子", "Pigeon / dove", "ハト", "Taube", "Pigeon", "Gołąb", "Paloma", "Piccione"],
                r"pigeons?\b|\bdoves?\b|\w*tauben?\b|colombes?\b|tourterelles?|\bpalomas?\b|\btórtolas?\b|\bpiccion[ei]\b|tortor[ae]\b|"
@@ -142,6 +142,8 @@ GENERAL = ("bird", "reptile", "small", "farm", "other", "")  # kinds that only s
 WORDS = {k: re.compile(v[2], re.I) for k, v in KINDS.items() if v[2]}
 # breed names that mean a kind only when they stand where the breed is written ("Rex" is also a common name)
 BREEDS = {
+    "parrot": re.compile(r"\bsenegal\b|\bmeyer.?s\b|\bjardine.?s\b|poicephalus|\bpionus\b|ring\s?necks?\b|lineolated|\blinnies?\b|\bbourke.?s\b|"
+                         r"alexandrine|red[-\s]bellied|\bderbyan\b|\bindian\s+ring", re.I),
     "rabbit": re.compile(r"\brex\b|holländer|\bangora\b|new\s+zealand|\bdutch\b|\bhotot\b|hermelin|californian|riesenscheck\w*|kleinscheck\w*|"
                          r"\bhimalayan\b|\bsatin\b|\bpolish\b|\bharlequin\b|\bbelgian\s+hare\b", re.I),
     "guinea_pig": re.compile(r"rosetten?\b|glatthaar|abyssinian|peru(?:vian|aner)|\bsheltie\b|\bcrested\b|\btexel\b|smooth\s+(?:hair|coat)|rough\s+coat|"
@@ -179,10 +181,9 @@ def group_in(text):
 
 
 def breed_kind(breed, group=""):
-    if group in ("", "small"):
-        for kind, rx in BREEDS.items():
-            if rx.search(breed or ""):
-                return kind
+    for kind, rx in BREEDS.items():
+        if group in ("", KINDS[kind][0]) and rx.search(breed or ""):
+            return kind
     return ""
 
 
@@ -214,27 +215,43 @@ def kind_of(texts, given="", breed=""):
 
 # the line of an animal's own page that names its kind or breed: "Especie Cabra", "Tierart: Deutsche Riesen", "Race Marsvin"
 LABEL = re.compile(r"\b(?:Especie|Tierart|Species|Animal\s+type|Gatunek|Soort|Art|Rasse|Race|Rasa|Raza|Razza|Ras|Breed(?:\s+and\s+Colouring)?|Type)\b"
-                   r"\s*:?\s+(.{2,70})|(?:種\s*類|品種|種別)\s*[:：]?\s*(.{1,30})")
+                   r"\s*:?\s+(?=(.{2,70}))|(?:種\s*類|品種|種別)\s*[:：]?\s*(?=(.{1,30}))")
+FRAME = ["script", "style", "noscript", "nav", "header", "footer", "form", "aside", "select", "template", "title"]
+
+
+def labelled(text, group=""):
+    """(kind, the values) of the lines of a page that name the kind or breed ("Species Small&Furry ... Breed Hamster")."""
+    values = []
+    for m in LABEL.finditer(text):
+        value = m.group(1) or m.group(2)
+        cut = LABEL.search(value)  # the next label ends this one's value
+        value = value[:cut.start()] if cut else value
+        k = find(value[:40], group) or breed_kind(value[:25], group)
+        if k:
+            return k, values
+        values.append(value[:25])
+    return "", values
 
 
 def from_page(html_text, name="", given=""):
     """(kind, says_dog_or_cat) from an animal's own page: the line that names the kind or breed, else the text about the
     animal, from its name on. Menus, forms and the rest of the site's frame are left out."""
+    group = given if given in GROUPS else ""
     soup = BeautifulSoup(html_text, "lxml")
     about = [m.get("content") or "" for m in soup.find_all("meta") if (m.get("name") or m.get("property")) in ("description", "og:description")]
-    for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "form", "aside", "select", "template", "title"]):
+    for tag in soup(["script", "style", "noscript", "select", "form", "template", "title"]):
         tag.decompose()
-    lines = [" ".join(x.split()) for x in soup.stripped_strings]
-    text = " ".join(lines)
-    group = given if given in GROUPS else ""
-    labelled = ""
-    for m in LABEL.finditer(text):
-        value = m.group(1) or m.group(2)
-        k = find(value[:40], group) or breed_kind(value[:25], group)
-        if k:
-            return k, False
-        labelled += " " + value[:25]
-    if DOG_OR_CAT.search(labelled):
+    whole = " ".join(" ".join(x.split()) for x in soup.stripped_strings)
+    for tag in soup(FRAME):
+        tag.decompose()
+    text = " ".join(" ".join(x.split()) for x in soup.stripped_strings)
+    k, values = labelled(text, group)
+    if not k and len(text) < 300:  # a page whose tags are not closed: what follows the menu counts as the menu
+        text = whole
+        k, values = labelled(text, group)
+    if k:
+        return k, False
+    if DOG_OR_CAT.search(" ".join(values)):
         return "", True
     # else the text about the animal: the stretches that start with its name, in the order of the page
     starts = [m.start() for m in re.finditer(re.escape(name), text)] if name else []
@@ -257,7 +274,7 @@ def settle(f, recs, before):
     out, opened = [], 0
     for r in recs:
         k = r.get("kind") or ""
-        if k in GENERAL and r.get("tier") != 3:
+        if k in GENERAL and r.get("tier") != 3 and r.get("list") != "help":
             known = (before.get(r["id"]) or {}).get("kind") or ""
             if known not in GENERAL:
                 k = known

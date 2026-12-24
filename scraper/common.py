@@ -154,9 +154,10 @@ ALONE = 1200
 def cards(html_text, base, href_re, max_up=5, stop_at=""):
     """Find listing cards: links whose address matches href_re, each with its nearest picture.
 
+    With one card on the page there is no next card to stop at, so then the block does not grow over more than ALONE
+    characters of text (the menu or the introduction of the site).
     stop_at: a CSS selector for things that are not part of a card (the page's search fields); a card's block never grows
-    over them. Needed for short lists: with one card on the page there is no next card to stop at, so then the block also
-    does not grow over more than ALONE characters of text (the menu of the site).
+    over them. Used for the short lists of other animals.
 
     Returns {link: {"link", "img", "text", "title", "node"}} in page order.
     """
@@ -166,7 +167,7 @@ def cards(html_text, base, href_re, max_up=5, stop_at=""):
     soup = BeautifulSoup(html_text, "lxml")
     rx = re.compile(href_re)
     found = {}
-    alone = bool(stop_at) and len({x for x in (urljoin(base, a["href"].strip()).split("#")[0] for a in soup.find_all("a", href=True)) if rx.search(x)}) == 1
+    alone = len({x for x in (urljoin(base, a["href"].strip()).split("#")[0] for a in soup.find_all("a", href=True)) if rx.search(x)}) == 1
     for a in soup.find_all("a", href=True):
         link = urljoin(base, a["href"].strip()).split("#")[0]
         if not rx.search(link):
