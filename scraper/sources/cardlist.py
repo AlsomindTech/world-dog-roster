@@ -138,8 +138,13 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
     else:
         out["sex"] = "未標示"
     m = AGE.search(text)
+    under = re.search(r"(?<!\d)\d{1,2}\s*[歳才]\s*未[満滿]", text)
     if m:
-        out["age"] = clean(m.group(0))
+        first = re.search(r"(?<!\d)(\d{1,2})\s*[-–~〜～]\s*$", text[:m.start()])  # "1-3才", "2 - 3 Jahre"
+        whole = first is not None and int(first.group(1)) < float(re.match(r"\d+", m.group(0)).group(0))
+        out["age"] = clean((first.group(0) if whole else "") + m.group(0))
+    elif under:
+        out["age"] = clean(under.group(0))
     b = BORN.search(text)
     if b and not out.get("born"):
         out["born"] = b.group(1)
