@@ -50,6 +50,7 @@ def remember(card):
 def fetch(f):
     recs, pages = cardlist.read_pages(f, URL, HREF, page_url=PAGE_URL, cc="FR", org='Seconde Chance（收容所刊登）', place='France', idp="fr-secondechance", keep=remember, max_pages=pick(80, 500, 80))
     for r in recs:
+        r["name"] = re.sub(r"^\[à l.adoption\]\s*", "", r["name"], flags=re.I) or r["name"]
         m = WHO.search(TEXTS.get(r["link"], ""))
         if m:
             r["org"] = m.group(1).strip()[:80]

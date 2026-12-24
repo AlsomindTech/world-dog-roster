@@ -25,10 +25,12 @@ CAT = re.compile(r"\b(katze|kater|chat|chatte|chaton|gato|gata|gatto|gatta|kot|k
                  r"猫|고양이", re.I)
 DOG = re.compile(r"\b(hund|hündin|rüde|chien|chienne|perro|perra|cane|cagna|pies|suczka|hond|dog|puppy|welpe|chiot|"
                  r"cachorro|cucciolo|szczeni|kutya|kölyök)\w*|犬|개|강아지", re.I)
-AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|éves|év|"
-                 r"歳|才|살|세)\b"
+AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|éves|év)\b"
+                 r"|(\d{1,2})\s*(?:歳|才|歲|살|세)(?!\s*未)"  # "5才11ヶ月": no space after the unit
                  r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|hónapos|hónap|か月|ヶ月|개월)",
                  re.I)
+AND_MONTHS = re.compile(r"\s*(?:,|&|and|und|en|et|y|e|i|og|och)?\s*\d{1,2}\s*(?:months?|mos?|maand(?:en)?|mois|monate?n?|miesi\w+|mies|meses|mes|mesi|mese|"
+                        r"måneder|måned|månader|månad|mdr)\b|\s*\d{1,2}\s*[かヶカヵケ]月|\s*\d{1,2}\s*개월", re.I)  # "3 jaar en 4 maand", "3 years, 4 months"
 BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e|\(e\))?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
                   r"[\s:]*(?:am|le|el|il|w|in)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
 SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depuis|w schronisku od|przyjęt\w* dnia|desde|"
@@ -142,7 +144,8 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
     if m:
         first = re.search(r"(?<!\d)(\d{1,2})\s*[-–~〜～]\s*$", text[:m.start()])  # "1-3才", "2 - 3 Jahre"
         whole = first is not None and int(first.group(1)) < float(re.match(r"\d+", m.group(0)).group(0))
-        out["age"] = clean((first.group(0) if whole else "") + m.group(0))
+        more = AND_MONTHS.match(text[m.end():]) if m.group(1) or m.group(3) else None
+        out["age"] = clean((first.group(0) if whole else "") + m.group(0) + (more.group(0) if more and not whole else ""))
     elif under:
         out["age"] = clean(under.group(0))
     b = BORN.search(text)
