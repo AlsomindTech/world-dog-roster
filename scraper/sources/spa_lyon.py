@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from scraper.common import clean, img_url
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "SPA de Lyon et du Sud-Est（法國 里昂）"
 URL = "https://www.spa-lyon.org/les-animaux/les-animaux-a-brignais/"
@@ -31,8 +31,8 @@ def parse(html_text, base, place):
     out = []
     for item in soup.select("div.grid-item"):
         classes = item.get("class") or []
-        if pick("chien", "chat") not in classes:
-            continue  # cats and other animals are left out
+        if ("chien" in classes or "chat" in classes) if OTHER else pick("chien", "chat") not in classes:
+            continue  # only this run's animals
         leg = item.select_one("p.legende")
         if leg is None:
             continue
@@ -65,6 +65,6 @@ def fetch(f):
         part = parse(r.text, r.url, place)
         EXTRA[place] = len(part)
         recs += part
-    if not recs:
+    if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs

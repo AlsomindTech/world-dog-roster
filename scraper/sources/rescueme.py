@@ -1,18 +1,26 @@
-"""United States (plus a few other countries): Rescue Me! dog listings, one page per state.
+"""United States (plus a few other countries): Rescue Me! dog listings, one page per state. Cats have their own address, and
+in the run for other animals rabbits, birds, horses, farm animals, small mammals and reptiles have theirs (its lists of wild
+animals and wild birds are not read).
 
 robots.txt on dog.rescueme.org allows all crawlers except one named bot.
 Each state page lists every current dog post with name, sex, breed, place and photo.
 """
 import re
+from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup
 
+from scraper import kinds
 from scraper.common import clean
-from scraper.species import pick
+from scraper.species import OTHER, pick
 
 NAME = "Rescue Me!（美國各州，個人與救援團體刊登）"
 URL = pick("https://dog.rescueme.org/",
-           "https://cat.rescueme.org/")
+           "https://cat.rescueme.org/",
+           "https://rabbit.rescueme.org/")
+LISTS = pick(((URL, ""),), ((URL, ""),),
+             ((URL, "rabbit"), ("https://bird.rescueme.org/", "bird"), ("https://horse.rescueme.org/", "horse"), ("https://farmanimal.rescueme.org/", ""),
+              ("https://rodent.rescueme.org/", "small"), ("https://reptile.rescueme.org/", "reptile")))
 MAX_AGE_DAYS = 180  # posts older than this are not counted as valid
 COMPLETE = True
 EXTRA = {}
@@ -28,7 +36,7 @@ STATES = [
     "SouthCarolina", "SouthDakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
     "WestVirginia", "Wisconsin", "Wyoming", "PuertoRico",
 ]
-OTHER = {"Canada": "CA", "UnitedKingdom": "GB", "Mexico": "MX", "Australia": "AU", "Ireland": "IE"}
+ABROAD = {"Canada": "CA", "UnitedKingdom": "GB", "Mexico": "MX", "Australia": "AU", "Ireland": "IE"}
 
 
 # posters often write in the name that the animal has found a home or is promised to someone
@@ -75,15 +83,19 @@ def fetch(f):
     EXTRA.clear()
     COMPLETE_SCOPES.clear()
     recs, seen, failed, missing, capped = [], set(), [], [], []
-    pages = [(s, "US") for s in STATES] + list(OTHER.items())
-    for slug, cc in pages:
+    pages = [(url, about, s, cc) for url, about in LISTS for s, cc in [(s, "US") for s in STATES] + list(ABROAD.items())]
+    for url, about, slug, cc in pages:
         try:
-            r = f.get(f"{URL}{slug}", timeout=90)
+            r = f.get(f"{url}{slug}", timeout=90)
             if r.status_code == 404:
                 missing.append(slug)
                 continue
             r.raise_for_status()
             got = parse(r.text, cc)
+            if OTHER:
+                slug = urlparse(url).hostname.split(".")[0] + "/" + slug
+                for x in got:  # the breed only says "Pet Bird" or "Small Mammal"; the name often says which
+                    x["kind"] = kinds.kind_of([x["name"], x["breed"]], about)
             if len(got) >= PAGE_CAP:
                 capped.append(slug)
             else:
@@ -99,5 +111,5 @@ def fetch(f):
     EXTRA["missing"] = missing
     EXTRA["capped_at_250"] = capped
     if not recs:
-        raise RuntimeError("no dogs parsed")
+        raise RuntimeError("no animals parsed")
     return recs

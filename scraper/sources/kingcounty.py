@@ -5,9 +5,11 @@ Each dog's own page is its PetHarbor page (the shelter's adoption system), built
 as Montgomery County. Street addresses in the data (where a lost or found animal was seen) are not read.
 """
 import datetime as dt
-from scraper.species import pick
 
-NAME = "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的" + pick("狗", "貓") + "）"
+from scraper import kinds
+from scraper.species import OTHER, pick
+
+NAME = "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的" + pick("狗", "貓", "其他動物") + "）"
 URL = "https://kingcounty.gov/en/dept/executive-services/animals-pets-pests/regional-animal-services"
 DATA_URL = "https://data.kingcounty.gov/d/yaai-7frk"
 API = "https://data.kingcounty.gov/resource/yaai-7frk.json?$limit=5000&record_type=ADOPTABLE"
@@ -35,7 +37,9 @@ def fetch(f):
     r.raise_for_status()
     out = []
     for x in r.json():
-        if (x.get("record_type") or "").upper() != "ADOPTABLE" or (x.get("animal_type") or "").strip().lower() not in pick(("dog",), ("cat", "barn cat")):
+        about = (x.get("animal_type") or "").strip().lower()
+        if (x.get("record_type") or "").upper() != "ADOPTABLE" or (about in ("dog", "cat", "barn cat", "") if OTHER
+                                                                   else about not in pick(("dog",), ("cat", "barn cat"))):
             continue
         aid = (x.get("animal_id") or "").strip()
         if not aid:
@@ -63,7 +67,8 @@ def fetch(f):
             "ref": aid,
             "note": f"編號 {aid}",
             "since": since,
+            **({"kind": kinds.kind_of([x.get("animal_breed") or "", about])} if OTHER else {}),
         })
-    if not out:
+    if not out and not OTHER:
         raise RuntimeError("no adoptable dogs in the open data")
     return out

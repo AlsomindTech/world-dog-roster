@@ -1,6 +1,8 @@
 """US: Montgomery County (Maryland) open data 'Adoptable Pets' (updated every two hours)."""
 import datetime as dt
-from scraper.species import pick
+
+from scraper import kinds
+from scraper.species import OTHER, pick
 
 NAME = "Montgomery County, MD 政府公開資料 Adoptable Pets"
 URL = "https://www.montgomerycountymd.gov/animal-services-adoption-center/"  # the shelter; dogs come from the open data below
@@ -30,7 +32,8 @@ def fetch(f):
     r.raise_for_status()
     out = []
     for x in r.json():
-        if (x.get("animaltype") or "").upper() != pick("DOG", "CAT"):
+        about = (x.get("animaltype") or "").upper()
+        if about in ("DOG", "CAT") if OTHER else about != pick("DOG", "CAT"):
             continue
         aid = x.get("animalid", "")
         photo = x.get("url") or ""
@@ -59,5 +62,6 @@ def fetch(f):
             "ref": aid,
             "note": f"編號 {aid}",
             "since": since,
+            **({"kind": kinds.kind_of([x.get("breed") or ""], "bird" if about == "BIRD" else "", x.get("breed") or "")} if OTHER else {}),
         })
     return out

@@ -8,7 +8,9 @@ import base64
 import collections
 import re
 from urllib.parse import quote
-from scraper.species import pick
+
+from scraper import kinds
+from scraper.species import OTHER, pick
 
 NAME = "農業部 動物認領養公開資料（全台公立收容所）"
 URL = "https://data.gov.tw/dataset/85903"
@@ -18,7 +20,7 @@ SHARED = True  # dogs and cats are on the same pages: read once for both
 MAX_UPDATE_AGE_DAYS = 365  # a dog whose record (data or photo) has not changed for a year is not shown
 
 SEX = {"M": "公", "F": "母"}
-AGE = {"CHILD": pick("幼犬", "幼貓"), "ADULT": pick("成犬", "成貓")}
+AGE = {"CHILD": pick("幼犬", "幼貓", "幼年"), "ADULT": pick("成犬", "成貓", "成年")}
 SIZE = {"SMALL": "小型", "MEDIUM": "中型", "BIG": "大型"}
 STATUS = {"OPEN": "available", "ADOPTED": "adopted"}
 
@@ -121,7 +123,7 @@ def fetch(f):
     learned = {k: v.most_common(1)[0][0] for k, v in seen.items()}
     out = []
     for x in rows:
-        if x.get("animal_kind") != pick("狗", "貓"):
+        if x.get("animal_kind") in ("狗", "貓") if OTHER else x.get("animal_kind") != pick("狗", "貓"):
             continue
         status = STATUS.get(x.get("animal_status"))
         if not status:
@@ -173,5 +175,6 @@ def fetch(f):
             "story": story,  # open government data: attribute the Ministry of Agriculture when shown
             "name_placeholder": True,  # the source has no name field: name is colour + breed
             "name_text": name_in(story),
+            **({"kind": kinds.kind_of([variety, story], "", variety)} if OTHER else {}),
         })
     return out
