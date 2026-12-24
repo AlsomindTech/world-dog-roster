@@ -1,14 +1,5 @@
-# round 41: why Edinburgh (cats) and the Irish NSPCA showed nothing today; the changed readers
-z_edch_c	https://edch.org.uk/cats/cats-for-adoption/
-z_nspca_c	https://nspca.ie/adopt-a-pet/adopt-a-cat/
-z_nspca_s	https://nspca.ie/adopt-a-pet/adopt-a-small-animal/
-z_nspca_h	https://nspca.ie/adopt-a-pet/adopt-a-equine/
-species	cat
-source	edch
-source	cat_nspca
-source	chibawan
-source	adopteereendier
-species	other
-source	cat_nspca
-source	adopteereendier
-source	secondechance
+# round 42: why the Singapore list was empty in the 16:07 update
+sg_all	https://spca.org.sg/services/adoption/
+sg_dog	https://spca.org.sg/services/adoption/?sam_type=dog&sam_sort=name&paged=1
+sg_dog2	https://spca.org.sg/services/adoption/?sam_type=dog
+sg_cat	https://spca.org.sg/services/adoption/?sam_type=cats&sam_sort=name&paged=1
