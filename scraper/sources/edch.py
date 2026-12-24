@@ -15,8 +15,9 @@ HREF = r"edch\.org\.uk/pet/[^/]+/?$"
 
 
 def fetch(f):
+    cardlist.TAKEN.clear()
     recs, pages = cardlist.read_pages(f, URL, HREF, cc="GB", org='Edinburgh Dog and Cat Home', place='Edinburgh', idp="gb-edch")
     EXTRA["pages"] = pages
-    if not recs:
+    if not recs and not cardlist.TAKEN:  # some days every cat on the page is marked "adopted"
         raise RuntimeError("no dogs parsed")
     return recs

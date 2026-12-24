@@ -20,6 +20,19 @@ EXTRA = {}
 SEX = {"Male": "公", "Female": "母"}
 
 
+def breed(species, sort):
+    """"Cockatiel – Pied"; the rescue's own groups are written as the species they hold."""
+    if species.startswith("Conures of"):  # a wild flock of San Francisco: "Cherry Head/hybrid: SF Flock"
+        species, sort = "Conure", sort.split("/")[0]
+    if species == "Parakeet" and "Budgie" in sort:
+        species, sort = "Budgerigar", sort.replace("Budgie", "").strip()
+    if species == "Finch/Canary":  # the kind says "canary / finch" already
+        species, sort = ("Canary", "") if sort == "Canary" else ("", "" if sort == "Finch" else sort)
+    if species == "Other Rare":
+        species = ""
+    return " – ".join(x for x in (species, "" if sort in ("Unclassified", "Standard", "Unknown") else sort) if x)
+
+
 def list_birds(html_text):
     """{number: (name, sort, species, photo)} of one list page."""
     out = {}
@@ -80,9 +93,8 @@ def fetch(f):
         states[state or "not written"] += 1
         if not_offered(name, state) or TODAY.search(story):  # "I'm not available for adoption at this time"
             continue
-        sort = "" if sort == "Unclassified" else sort
         health = facts.get("Health Status", "")
-        recs.append({"id": f"us-mickaboo-{num}", "cc": "US", "name": name[:60], "breed": " – ".join(x for x in (species, sort) if x and x != "Other Rare"),
+        recs.append({"id": f"us-mickaboo-{num}", "cc": "US", "name": name[:60], "breed": breed(species, sort),
                      "sex": SEX.get(facts.get("Sex", ""), "未標示"), "age": "", "place": "California", "org": "Mickaboo Companion Bird Rescue", "status": "listed",
                      "photo": "https://mickaboo.org" + photo.replace("/thumbs/", "/full/") if photo else "", "link": link, "ref": num,
                      "note": story_note(story, f"Health: {health}" if health else ""),

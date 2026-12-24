@@ -177,6 +177,7 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
         if dogs_only_by_words and not OTHER and not (CAT if CATS else DOG).search(text):
             continue
         if GONE.search(text) or (CATS and CAT_GONE.search(text)):
+            TAKEN.add(c["link"])
             continue  # the shelter's own card says reserved or adopted: not offered any more
         if DEAD.search(text) or any(DEAD_LABEL.match(x) for x in (c.get("strings") or []) if len(x) <= 25):
             continue  # the shelter's own card says the dog died
@@ -201,6 +202,9 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
                 continue
         out.append(rec)
     return out
+
+
+TAKEN = set()  # the cards left out because they say reserved or adopted; a list of only such cards was read well
 
 
 def read_pages(f, first_url, href_re, page_url=None, max_pages=30, step=0, **kw):
