@@ -301,6 +301,9 @@ OTHER_BREEDS = [
     ["紐西蘭兔", "New Zealand rabbit", "ニュージーランドホワイト", "Neuseeländer", "Néo-Zélandais", "Nowozelandzki", "Neozelandés", "Nuova Zelanda",
      "New Zealand", "New Zealand,New Zealand", "New Zealand White", "紐西蘭大白兔", "紐西蘭白兔"],
     ["道奇兔", "Dutch rabbit", "ダッチ", "Holländer", "Hollandais", "Holenderski", "Holandés", "Olandese", "Dutch"],
+    ["斑點兔", "English Spot", "イングリッシュスポット", "Englische Schecke", "Lapin tacheté anglais", "Angielski srokacz", "Mariposa inglés", "Pezzata inglese"],
+    ["白兔", "White rabbit", "白うさぎ", "Weißes Kaninchen", "Lapin blanc", "Biały królik", "Conejo blanco", "Coniglio bianco"],
+    ["黑兔", "Black rabbit", "黒うさぎ", "Schwarzes Kaninchen", "Lapin noir", "Czarny królik", "Conejo negro", "Coniglio nero"],
     ["勃根地黃兔", "Burgundy Fawn", "ブルゴーニュ・フォーン", "Burgunder", "Fauve de Bourgogne", "Burgundzki", "Leonado de Borgoña", "Fulva di Borgogna"],
     ["比利時野兔", "Belgian Hare", "ベルジアンヘア", "Hasenkaninchen", "Lièvre belge", "Zajęczak", "Liebre belga", "Lepre belga"],
     ["虎皮鸚鵡", "Budgerigar", "セキセイインコ", "Wellensittich", "Perruche ondulée", "Papużka falista", "Periquito", "Cocorita", "Wellensittiche", "Budgie"],
@@ -308,13 +311,17 @@ OTHER_BREEDS = [
     ["愛情鳥", "Lovebird", "ラブバード", "Agaporniden", "Inséparable", "Nierozłączka", "Agapornis", "Inseparabile", "Agapornid", "Lovebird,Lovebird",
      "Peach-faced Lovebird", "コザクラインコ", "ボタンインコ"],
     ["環頸鸚鵡", "Rose-ringed Parakeet", "ワカケホンセイインコ", "Halsbandsittich", "Perruche à collier", "Aleksandretta obrożna", "Cotorra de Kramer",
-     "Parrocchetto dal collare"],
+     "Parrocchetto dal collare", "Ringneck", "Indian Ringneck"],
     ["非洲灰鸚鵡", "African Grey", "ヨウム", "Graupapagei", "Gris du Gabon", "Żako", "Loro gris africano", "Pappagallo cenerino", "Congo African Grey"],
-    ["亞馬遜鸚鵡", "Amazon parrot", "ボウシインコ", "Amazone", "Amazone", "Amazonka", "Amazona", "Amazzone", "Amazonen"],
+    ["亞馬遜鸚鵡", "Amazon parrot", "ボウシインコ", "Amazone", "Amazone", "Amazonka", "Amazona", "Amazzone", "Amazonen", "Amazon"],
     ["鳳頭鸚鵡", "Cockatoo", "オウム", "Kakadu", "Cacatoès", "Kakadu", "Cacatúa", "Cacatua"],
     ["金剛鸚鵡", "Macaw", "コンゴウインコ", "Ara", "Ara", "Ara", "Guacamayo", "Ara"],
     ["和尚鸚鵡", "Quaker Parakeet", "オキナインコ", "Mönchssittich", "Conure veuve", "Mnicha nizinna", "Cotorra argentina", "Parrocchetto monaco",
      "Monk Parakeet"],
+    ["錐尾鸚鵡", "Conure", "コニュア", "Keilschwanzsittich", "Conure", "Konura", "Conuro", "Conuro"],
+    ["太平洋鸚鵡", "Parrotlet", "マメルリハ", "Sperlingspapagei", "Toui", "Wróbliczka", "Forpus", "Forpus"],
+    ["折衷鸚鵡", "Eclectus parrot", "オオハナインコ", "Edelpapagei", "Grand éclectus", "Lora wielka", "Loro ecléctico", "Eclettico", "Eclectus"],
+    ["凱克鸚鵡", "Caique", "シロハラインコ・ズグロシロハラインコ", "Weißbauchpapagei", "Caïque", "Kaik", "Caique", "Caicco"],
     ["金絲雀", "Canary", "カナリア", "Kanarienvogel", "Canari", "Kanarek", "Canario", "Canarino", "Kanarien Vögel"],
     ["斑胸草雀", "Zebra finch", "キンカチョウ", "Zebrafink", "Diamant mandarin", "Zeberka", "Diamante mandarín", "Diamantino mandarino", "Zebrafinken"],
     ["陸龜", "Tortoise", "リクガメ", "Landschildkröte", "Tortue terrestre", "Żółw lądowy", "Tortuga de tierra", "Testuggine"],
@@ -361,6 +368,12 @@ def breed_names(text):
         base = BREED_KEY.get(_key(m.group(1)))
         if base and base[1] != "Mixed breed":
             return [MIX_FMT[i].format(base[i]) for i in range(8)]
+    if OTHER:  # "Cockatiel – Pied", "Umbrella Cockatoo": the species in every language, the variety as the shelter wrote it
+        m = re.fullmatch(r"(.+?) – (.+)", text.strip()) or re.fullmatch(r"([A-Z][\w&'’\- ]+?) ((?:African )?[A-Z][a-z]+)", text.strip())
+        base = m and (BREED_KEY.get(_key(m.group(1))) or BREED_KEY.get(_key(m.group(2))))
+        if base and base[1] != "Mixed breed":
+            sort = m.group(2) if BREED_KEY.get(_key(m.group(1))) else m.group(1)
+            return [f"{x}（{sort}）" if i in (0, 2) else text if i == 1 else f"{x} ({sort})" for i, x in enumerate(base[:8])]
     return None
 
 
@@ -629,6 +642,7 @@ class Engine:
             for x in (sentences(t) if t.strip() else []):
                 ids.append(i)
                 sents.append(fix_case(x, freq) if src == "en" else x)
+
         def run(chunk, **kw):
             toks = [x + ["</s>"] for x in src_sp.encode(chunk, out_type=str)]
             res = translator.translate_batch(toks, beam_size=4, max_batch_size=32, max_decoding_length=256,
@@ -650,6 +664,21 @@ class Engine:
                 print(f"    {src}-{dst}: {len(again)} copied sentences translated again", flush=True)
             except Exception as e:  # keep the first result rather than lose the language
                 print(f"    {src}-{dst}: second try failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
+        # sometimes a model does not find the end of a sentence and says one word over and over ("影片 影片 影片 ..."); such a
+        # sentence is translated again with repeating switched off, and what still repeats is cut
+        again = [k for k, (a, b) in enumerate(zip(sents, done)) if loops(a, b)]
+        try:
+            for i in range(0, len(again), 64):
+                part = again[i:i + 64]
+                for k, x in zip(part, run([sents[k] for k in part], no_repeat_ngram_size=3, repetition_penalty=1.2)):
+                    if x.strip() and not (dst in ("zh", "ja") and copied(sents[k], x)):
+                        done[k] = x
+            if again:
+                print(f"    {src}-{dst}: {len(again)} sentences that repeated one word translated again", flush=True)
+        except Exception as e:
+            print(f"    {src}-{dst}: try without repeating failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
+        for k in again:
+            done[k] = unloop(sents[k], done[k])
         joiner = "" if dst in ("zh", "ja") else " "
         out = [""] * len(texts)
         for i, x in zip(ids, done):
@@ -673,6 +702,30 @@ def copied(src, out):
     return any(tuple(b[i:i + n]) in grams for i in range(len(b) - n + 1))
 
 
+_SEP = r"[\s,，、。.·・|｜!！?？'’\"“”:：;；/‹›–—-]*"
+_CJK = r"\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3"
+# a word said four times or more, a phrase of 8 letters or more said three times or more; in Chinese and Japanese there
+# need not be a space between them
+LOOPS = [re.compile(rf"(?<![^\W\d_])((?=[\w ]*[^\W\d_])[^\W_][^\n]{{0,20}}?)(?:{_SEP}\1){{3,}}(?![^\W\d_])", re.I),
+         re.compile(rf"(?<![^\W\d_])([^\W\d_][^\n]{{7,80}}?)(?:{_SEP}\1){{2,}}(?![^\W\d_])", re.I),
+         re.compile(rf"([{_CJK}][^\n]{{0,20}}?)(?:{_SEP}\1){{3,}}"),
+         re.compile(rf"([{_CJK}][^\n]{{7,80}}?)(?:{_SEP}\1){{2,}}")]
+
+
+def loops(src, out):
+    """True when the translation repeats a word or phrase over and over, and the text itself does not."""
+    return any(rx.search(out or "") for rx in LOOPS) and not any(rx.search(src or "") for rx in LOOPS)
+
+
+def unloop(src, out):
+    """The translation up to the place where it begins to repeat itself; "" when that is only a small part of the text."""
+    if not loops(src, out):
+        return out
+    cut = out[:min(m.start() for rx in LOOPS for m in [rx.search(out)] if m)]
+    cut = re.sub(r"\s*[(（\[【][^)）\]】]{0,12}$", "", cut).strip(" ,，、·・|｜:：;；/‹›–—-")
+    return cut if len(re.findall(r"[^\W\d_]", cut)) >= len(re.findall(r"[^\W\d_]", src)) * (0.12 if re.search(f"[{_CJK}]", cut) else 0.35) else ""
+
+
 def ok(src, out):
     """Reject output that is empty, far longer than the source, or repeats itself."""
     if not out or len(out) > 6 * len(src) + 20:
@@ -689,9 +742,32 @@ def main():
     except Exception:
         cache = {}
     texts, breeds = collect()
-    todo = sorted(t for t in texts if t not in FIXED and any(l not in cache.get(t, {}) for l in LANGS))
+    repaired = 0
+    for t, v in cache.items():  # kept translations that repeat a word are cut at once and translated again when there is time
+        for lang in LANGS:
+            if v.get(lang) and v[lang] != t and loops(t, v[lang]):
+                v[lang] = unloop(t, v[lang])
+                v["redo"] = sorted(set(v.get("redo", [])) | {lang})
+                repaired += 1
+        if "en" in v.get("redo", ()):  # every other language was translated from the English one
+            v["redo"] = [x for x in LANGS if x != detect(t)]
+    if repaired:
+        print(f"{repaired} kept translations repeated a word: cut, to be translated again", flush=True)
+    todo = sorted(t for t in texts if t not in FIXED and (any(l not in cache.get(t, {}) for l in LANGS) or cache[t].get("redo")))
     todo.sort(key=lambda t: t in cache)  # text never translated first
     print(f"{len(texts)} texts, {len(todo)} need translation", flush=True)
+    def missing(t, lang):
+        return lang not in cache.get(t, {}) or lang in cache[t].get("redo", ())
+
+    def keep_new(ask, lang, res):
+        for t, x in zip(ask, res):
+            v = cache.setdefault(t, {})
+            v[lang] = x or v.get(lang, "")
+            if lang in v.get("redo", ()):
+                v["redo"] = [y for y in v["redo"] if y != lang]
+                if not v["redo"]:
+                    del v["redo"]
+
     eng = Engine()
     done = 0
     broken = {}
@@ -705,26 +781,26 @@ def main():
                     raise TimeoutError
                 batch = items[i:i + 256]
                 try:
-                    english = batch if src == "en" else eng.translate(CODE[src], "en", batch)
+                    if src != "en":
+                        ask = [t for t in batch if missing(t, "en")]
+                        keep_new(ask, "en", eng.translate(CODE[src], "en", ask))
                 except Exception as e:  # no model for this language: leave its text as written, go on with the rest
                     print(f"  {src} -> en skipped: {type(e).__name__}: {str(e)[:200]}", flush=True)
                     break
-                for t, e in zip(batch, english):
+                for t in batch:
                     cache.setdefault(t, {})[src] = t
-                    cache[t]["en"] = e
                 for lang in LANGS:
                     if lang in (src, "en") or lang in broken:
                         continue
                     if time.time() - t0 > TIME_LIMIT:
                         raise TimeoutError
+                    ask = [t for t in batch if missing(t, lang)]
                     try:
-                        res = eng.translate("en", CODE[lang], english)
+                        keep_new(ask, lang, eng.translate("en", CODE[lang], [cache[t].get("en") or "" for t in ask]))
                     except Exception as e:  # one bad model must not stop the other languages
                         broken[lang] = f"{type(e).__name__}: {str(e)[:300]}"
                         print(f"  {lang} skipped: {broken[lang]}", flush=True)
                         continue
-                    for t, x in zip(batch, res):
-                        cache[t][lang] = x
                 done += len(batch)
                 print(f"  {src}: {done}/{len(todo)} translated ({time.time() - t0:.0f}s)", flush=True)
     except TimeoutError:
