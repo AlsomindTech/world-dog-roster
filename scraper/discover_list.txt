@@ -1,63 +1,143 @@
-# round 33: the readers of the third list (all other animals), and two new shelters for dogs and cats
-species	dog
-source	tbb_basel
-source	montreal_spca
-species	cat
-source	tbb_basel
-source	montreal_spca
+# round 34: the changed readers of the third list, and what the animals' own pages say (every source, 5 animals each)
 species	other
 source	loverabbit
-source	secondechance
-source	adopteereendier
-source	tierheim_muenchen
-source	tierheim_hamburg
-source	tierheim_bremen
-source	tierheim_karlsruhe
-source	koeln_zollstock
-source	tierschutz_austria
-source	tirol
-source	salzburg
-source	berner_tierschutz
-source	tbb_basel
-source	veeweyde
-source	spa_lyon
-source	poznan
-source	wroclaw
+source	cuddly
 source	kroliki
-source	azyl_torun
-source	anaa
-source	woodgreen
-source	manytears
 source	worldhorsewelfare
-source	redwings
-source	cat_nspca
-source	austin_pets
 source	ebr_oregon
+source	tierheim_hamburg
 source	toronto_humane
-source	calgary_humane
 source	montreal_spca
-source	ottawa_humane
-source	cat_spca_nz
-source	sydney_dch
-source	ark
-source	cat_asahikawa
-source	tsubasa
-source	nagano
-source	kara
-source	gyeonggi
+source	woodgreen
+source	cat_nspca
 source	montgomery
-source	kingcounty
-source	dyrenes
-# pages that help to tell the kind, and possible further sources
-s_tor_1	https://www.torontohumanesociety.com/pets-details/?ID=2000133053
-s_mtl_1	https://www.spca.com/en/animal/basilic-smallfurry-2000495657/
-s_berlin	https://tierschutz-berlin.de/tiere/
-s_lr_1	https://www.loverabbit.org/products_detail/1630
-s_lr_2	https://www.loverabbit.org/products_detail/1372
-s_lr_3	https://www.loverabbit.org/products_detail/357
-s_lr_4	https://www.loverabbit.org/products_detail/39
-s_cud_r	https://v2-api.prod2.cuddlytechnology.com/api/v1/campaigns?species=rabbit
-s_cud_o	https://v2-api.prod2.cuddlytechnology.com/api/v1/campaigns?species=other
-s_cud_h	https://v2-api.prod2.cuddlytechnology.com/api/v1/campaigns?species=horse
-s_rm_post	https://post.rescueme.org/26-11-19-00390
-source	rescueme
+own	dog 5
+own	cat 5
+page_of	other adopteereendier|Zebravink groep 2|https://www.adopteereendier.be/overigedieren/volierevogels/139581/zebravink-groep-2
+page_of	other adopteereendier|Zilvervos|https://www.adopteereendier.be/konijnen-en-knaagdieren/konijn/131840/zilvervos
+page_of	other adopteereendier|Dubbelgeelkop amazone Oratrix|https://www.adopteereendier.be/overigedieren/volierevogels/135055/dubbelgeelkop-amazone-oratrix
+page_of	other adopteereendier|Po|https://www.adopteereendier.be/konijnen-en-knaagdieren/cavia/144884/po
+page_of	other anaa|GROUXO|https://www.anaaweb.org/en/animales/39680
+page_of	other anaa|CRISTOBAL|https://www.anaaweb.org/en/animales/41837
+page_of	other anaa|OTAS|https://www.anaaweb.org/en/animales/44634
+page_of	other anaa|JALEILLO|https://www.anaaweb.org/en/animales/42493
+page_of	other azyl_torun|Venom|https://azyl.torun.pl/kroliki-do-adopcji/venom/
+page_of	other azyl_torun|Angelo|https://azyl.torun.pl/kroliki-do-adopcji/angelo/
+page_of	other azyl_torun|Eddy|https://azyl.torun.pl/kroliki-do-adopcji/eddy/
+page_of	other azyl_torun|Arwena|https://azyl.torun.pl/kroliki-do-adopcji/arwena/
+page_of	other berner_tierschutz|Hamster|https://www.bernertierschutz.ch/tiere/hamster/
+page_of	other berner_tierschutz|Wellensittiche|https://www.bernertierschutz.ch/tiere/wellensittiche-rory-liru/
+page_of	other berner_tierschutz|Picasso, Monet & Toulouse|https://www.bernertierschutz.ch/tiere/rosellasittiche-picasso-monet-toulouse/
+page_of	other calgary_humane|Goose|https://www.calgaryhumane.ca/adopt/exotics/?id=2000497213
+page_of	other calgary_humane|Little Rascal|https://www.calgaryhumane.ca/adopt/exotics/?id=2000497221
+page_of	other calgary_humane|Atticus Finch|https://www.calgaryhumane.ca/adopt/exotics/?id=2000494612
+page_of	other calgary_humane|Speckles|https://www.calgaryhumane.ca/adopt/exotics/?id=2000479547
+page_of	other cat_nspca|Ant|https://nspca.ie/pet/ant/
+page_of	other cat_nspca|Ruth|https://nspca.ie/pet/ruth/
+page_of	other cat_nspca|Salt|https://nspca.ie/pet/salt-pepper/
+page_of	other cat_nspca|Percy|https://nspca.ie/pet/percy/
+page_of	other cat_spca_nz|Edam Sandler|https://www.spca.nz/adopt/animal/674065/rodent-edam-sandler-kerikeri
+page_of	other cat_spca_nz|Mistle Toes|https://www.spca.nz/adopt/animal/681120/rodent-mistle-toes-whanganui
+page_of	other cat_spca_nz|Mars|https://www.spca.nz/adopt/animal/674914/guinea-pig-mars-palmerston-north
+page_of	other cat_spca_nz|Miss Scarlet|https://www.spca.nz/adopt/animal/682466/guinea-pig-miss-scarlet-wellington
+page_of	other dyrenes|Vibse|https://www.dyrenesbeskyttelse.dk/adopter/fyns-internat/d-24450
+page_of	other dyrenes|Karrot|https://www.dyrenesbeskyttelse.dk/adopter/fyns-internat/d-21100
+page_of	other dyrenes|Thor|https://www.dyrenesbeskyttelse.dk/adopter/roskilde-internat/d-20129
+page_of	other dyrenes|White|https://www.dyrenesbeskyttelse.dk/adopter/nordjyllands-internat/d-26638
+page_of	other ebr_oregon|Skylar|https://www.ebroregon.org/available-birds/skylar
+page_of	other ebr_oregon|Jackson & Samuel|https://www.ebroregon.org/available-birds/jackson-samuel
+page_of	other ebr_oregon|Tiki Mango|https://www.ebroregon.org/available-birds/tiki-mango
+page_of	other ebr_oregon|Mimosa & Mai Tai|https://www.ebroregon.org/available-birds/mimosa-and-mai-tai
+page_of	other koeln_zollstock|Mausi und Chicco|https://www.tierheim-koeln-zollstock.de/tiervermittlung/voegel/?id=3225
+page_of	other koeln_zollstock|4 Meerschweinchen|https://www.tierheim-koeln-zollstock.de/tiervermittlung/kleintiere/?id=3262
+page_of	other koeln_zollstock|verschiedene Wellensittiche *Beispiel Foto*|https://www.tierheim-koeln-zollstock.de/tiervermittlung/voegel/?id=2005
+page_of	other koeln_zollstock|Kanarien Vögel|https://www.tierheim-koeln-zollstock.de/tiervermittlung/voegel/?id=3213
+page_of	other kroliki|Tamaryszek|https://www.kroliki.net/pl/adopcje/lista/3046-tamaryszek
+page_of	other kroliki|Hieronim|https://www.kroliki.net/pl/adopcje/lista/3030-hieronim
+page_of	other kroliki|Spectre|https://www.kroliki.net/pl/adopcje/lista/3055-spectre
+page_of	other kroliki|Feyra|https://www.kroliki.net/pl/adopcje/lista/3041-feyra
+page_of	other montreal_spca|Rudolph|https://www.spca.com/en/animal/rudolph-smallfurry-2000523997/
+page_of	other montreal_spca|Persil|https://www.spca.com/en/animal/persil-smallfurry-2000495658/
+page_of	other montreal_spca|Coriandre|https://www.spca.com/en/animal/coriandre-smallfurry-2000495662/
+page_of	other montreal_spca|Maeve|https://www.spca.com/en/animal/maeve-rabbit-2000429345/
+page_of	other nagano|めめ|https://www.pref.nagano.lg.jp/dobutsuaigo/joto/inu-neko/syoudoubutsu.html
+page_of	other nagano|こむぎ|https://www.pref.nagano.lg.jp/dobutsuaigo/joto/inu-neko/syoudoubutsu.html
+page_of	other ottawa_humane|Flareon|https://www.ottawahumane.ca/adopt/small-animals-birds-for-adoption/flareon-a273842/
+page_of	other ottawa_humane|Galloway|https://www.ottawahumane.ca/adopt/small-animals-birds-for-adoption/galloway-a273215/
+page_of	other ottawa_humane|Daisy|https://www.ottawahumane.ca/adopt/small-animals-birds-for-adoption/daisy-a273361/
+page_of	other poznan|Goździk(owa)|https://schronisko.com/zwierze/gozdzikowa
+page_of	other poznan|Dzikikrólik|https://schronisko.com/zwierze/dzikikrolik
+page_of	other redwings|Cynthia|https://www.redwings.org.uk/support-us/rehome-a-rescued-horse/cynthia
+page_of	other redwings|Lara|https://www.redwings.org.uk/support-us/rehome-a-rescued-horse/lara
+page_of	other redwings|Spirit|https://www.redwings.org.uk/support-us/rehome-a-rescued-horse/spirit
+page_of	other rescueme|未命名|https://post.rescueme.org/26-11-28-00189
+page_of	other rescueme|Rat|https://post.rescueme.org/26-12-06-00094
+page_of	other rescueme|RED|https://post.rescueme.org/25-10-28-00115
+page_of	other rescueme|Red-Eared Slider|https://post.rescueme.org/26-12-20-00056
+page_of	other salzburg|Liebevolle Pippa|https://tierheim-salzburg.at/searches/liebevolle-pippa
+page_of	other salzburg|Kaninchen Ruby und James|https://tierheim-salzburg.at/searches/kaninchen-ruby-und-james
+page_of	other secondechance|Mila|https://www.secondechance.org/animal/nain-de-couleur-mila-1497286
+page_of	other secondechance|Yoshi|https://www.secondechance.org/animal/nain-de-couleur-yoshi-1473502
+page_of	other secondechance|Noisette|https://www.secondechance.org/animal/nain-de-couleur-noisette-1517865
+page_of	other secondechance|José|https://www.secondechance.org/animal/inconnu-jose-1544766
+page_of	other spa_lyon|Peps|https://www.spa-lyon.org/animaux/re345446-peps/
+page_of	other spa_lyon|Pinpin|https://www.spa-lyon.org/animaux/dp018256-pinpin/
+page_of	other spa_lyon|Choupette|https://www.spa-lyon.org/animaux/re345593-choupette/
+page_of	other sydney_dch|Aurora|https://sydneydogsandcatshome.org/animal/thumper/
+page_of	other tbb_basel|Diona|https://www.tbb.ch/tiervermittlung/diona/
+page_of	other tbb_basel|Diverse Zebrafinken|https://www.tbb.ch/tiervermittlung/diverse-zebrafinken/
+page_of	other tbb_basel|Haribo|https://www.tbb.ch/tiervermittlung/haribo/
+page_of	other tbb_basel|Apricot|https://www.tbb.ch/tiervermittlung/apricot/
+page_of	other tierheim_bremen|Frieda|https://www.bremer-tierschutzverein.de/tiervermittlung/tiere/1465.html?cHash=fcc3d9d6b52be57c1f1bb4bed21650cd
+page_of	other tierheim_bremen|Meng|https://www.bremer-tierschutzverein.de/tiervermittlung/tiere/1097.html?cHash=1d5f12ee82fcac5a017a43567ba0e666
+page_of	other tierheim_bremen|Bob|https://www.bremer-tierschutzverein.de/tiervermittlung/tiere/1543.html?cHash=e61f75bd7347da1d6d97a78a57351fdc
+page_of	other tierheim_bremen|Nesaja|https://www.bremer-tierschutzverein.de/tiervermittlung/tiere/1566.html?cHash=e9fbfb9afe4d4a0c5ad3b4faba20e6e8
+page_of	other tierheim_hamburg|Oscar|https://www.hamburger-tierschutzverein.de/tiervermittlung/voegel/5675-f-26-oskar
+page_of	other tierheim_hamburg|Schneckbert & Schnecktrude|https://www.hamburger-tierschutzverein.de/tiervermittlung/reptilien-amphibien-fische/3393-f-26-schneckbert-4938-f-26-schnecktrude
+page_of	other tierheim_hamburg|Heidi & Pollo|https://www.hamburger-tierschutzverein.de/tiervermittlung/voegel/6147-f-25-heidi-6458-f-25-pollo
+page_of	other tierheim_hamburg|Kunibert|https://www.hamburger-tierschutzverein.de/tiervermittlung/voegel/543-f-25-kunibert
+page_of	other tierheim_karlsruhe|Pünktchen und Fenix|https://www.tierheim-karlsruhe.de/tiere/kleintiere/puenktchen-und-fenix/
+page_of	other tierheim_karlsruhe|Brumi|https://www.tierheim-karlsruhe.de/tiere/kleintiere/griechische-landschildkroete-brumi/
+page_of	other tierheim_karlsruhe|Totoro und Lagertha|https://www.tierheim-karlsruhe.de/tiere/kleintiere/totoro-und-lagertha/
+page_of	other tierheim_karlsruhe|Fuchur und Saphira|https://www.tierheim-karlsruhe.de/tiere/kleintiere/fuchur-und-saphira/
+page_of	other tierheim_muenchen|VIOLETT|https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/kleintiere/262963
+page_of	other tierheim_muenchen|ALFINA|https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/kleintiere/260640
+page_of	other tierheim_muenchen|HERKULES|https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/kleintiere/251249
+page_of	other tierheim_muenchen|SEMMEL|https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/kleintiere/262298
+page_of	other tierschutz_austria|Mschildkröten|https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/mschildkroeten/
+page_of	other tierschutz_austria|Pferde|https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/pferde-2/
+page_of	other tierschutz_austria|Shetlandponys|https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/shetlandponys/
+page_of	other tierschutz_austria|Flösselhechte|https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/floesselhechte/
+page_of	other tirol|Seidenhühner|https://www.tierschutzverein-tirol.at/project/seidenhuehner/
+page_of	other tirol|Rotwangen-Schmuckschildkröten|https://www.tierschutzverein-tirol.at/project/rotwangen-schmuckschildkroeten/
+page_of	other tirol|Klopfer|https://www.tierschutzverein-tirol.at/project/klopfer/
+page_of	other tirol|Farbratten|https://www.tierschutzverein-tirol.at/project/farbratten/
+page_of	other toronto_humane|Clover|https://www.torontohumanesociety.com/pets-details/?ID=2000133053
+page_of	other toronto_humane|Chilly|https://www.torontohumanesociety.com/pets-details/?ID=2000472984
+page_of	other toronto_humane|Tux|https://www.torontohumanesociety.com/pets-details/?ID=2000522629
+page_of	other toronto_humane|Pipkin|https://www.torontohumanesociety.com/pets-details/?ID=2000404541
+page_of	other tsubasa|モラド|https://www.tsubasa.ne.jp/mtbs-morado/
+page_of	other tsubasa|キュンキュン|https://www.tsubasa.ne.jp/mtbs-kyunkyun/
+page_of	other tsubasa|サルサ|https://www.tsubasa.ne.jp/mtbm-sarusa/
+page_of	other tsubasa|ロホ|https://www.tsubasa.ne.jp/mtbs-roho/
+page_of	other veeweyde|Pinou|https://www.veeweyde.be/adoption/pinou/
+page_of	other veeweyde|Tracy|https://www.veeweyde.be/adoption/tracy/
+page_of	other veeweyde|Pantoufle|https://www.veeweyde.be/adoption/pantoufle/
+page_of	other veeweyde|Yoshi|https://www.veeweyde.be/adoption/yoshi/
+page_of	other woodgreen|Fred and Scruff|https://woodgreen.org.uk/pets/fred-and-scruff-smooth-coat-guinea-pig/
+page_of	other woodgreen|Virgo and Murphy|https://woodgreen.org.uk/pets/virgo-and-murphy-crested-guinea-pig/
+page_of	other woodgreen|Caramel|https://woodgreen.org.uk/pets/caramel-mini-lop-rabbit/
+page_of	other woodgreen|Fluff|https://woodgreen.org.uk/pets/fluff-lop-rabbit/
+page_of	other worldhorsewelfare|Tulip|https://www.worldhorsewelfare.org/rehome/profile/2180
+page_of	other worldhorsewelfare|Arthur|https://www.worldhorsewelfare.org/rehome/profile/2486
+page_of	other worldhorsewelfare|Hekla|https://www.worldhorsewelfare.org/rehome/profile/2374
+page_of	other worldhorsewelfare|Sunny|https://www.worldhorsewelfare.org/rehome/profile/2454
+page_of	other wroclaw|Świnki|https://schroniskowroclaw.pl/zwierzeta/swinki-00-18/
+page_of	other wroclaw|Kleopatra|https://schroniskowroclaw.pl/zwierzeta/kleopatra-153-26/
+page_of	other wroclaw|Ronya|https://schroniskowroclaw.pl/zwierzeta/ronya-145-26/
+t_hh_1	https://www.hamburger-tierschutzverein.de/tiervermittlung/hunde/1052-a-18-stevie-2
+t_hh_2	https://www.hamburger-tierschutzverein.de/tiervermittlung/katzen/120-a-26-betty
+t_hh_3	https://www.hamburger-tierschutzverein.de/tiervermittlung/katzen/2921-f-17-hardi
+t_wr_1	https://schroniskowroclaw.pl/zwierzeta/swinki-00-18/
+t_lyon	https://www.spa-lyon.org/animaux/re345446-peps/
+t_ebr	https://www.ebroregon.org/our-birds

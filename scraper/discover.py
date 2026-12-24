@@ -1,6 +1,8 @@
 """Look at candidate websites from the GitHub runner: robots.txt answer, page status, size, pictures, newest dates.
 
 Reads scraper/discover_list.txt (key<TAB>url per line). Writes probe-out/report.txt and probe-out/raw/<key>.gz.
+A line "own<TAB>dog 5" opens the own pages of 5 random animals per source of the live list (dog, cat or other) and saves what
+they say next to the animal's name; "page_of<TAB>source|name|address" does the same for one address. Both go to own.json.
 A key that ends with "+" is a site's front page: the links on it that look like the dog adoption list are
 also opened (at most 3, same site only, robots.txt still applies) and saved as <key>~1.gz, <key>~2.gz ...
 Links to shared adoption-list services (Shelterluv, ShelterManager, Petfinder ...) found on any page are logged.
@@ -132,6 +134,61 @@ def list_links(text, url):
     return [u for u, _ in sorted(found.items(), key=lambda kv: -kv[1])]
 
 
+def own_pages(rows, workers=8):
+    """rows: [(source, name, address)]. Opens the pages, sources side by side, the pages of one source one after another."""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    from scraper.ownpage import near_name, says_taken
+    by = {}
+    for src, name, link in rows:
+        by.setdefault(urlparse(link).netloc, []).append((src, name, link))
+
+    def read(part):
+        g, out = Fetcher(delay=1.0, timeout=25), []
+        for src, name, link in part:
+            if out_of_time():
+                break
+            row = {"src": src, "name": name, "link": link}
+            try:
+                r = g.get(link, timeout=25, retries=0)
+                if "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
+                    r.encoding = "utf-8"
+                row.update({"status": r.status_code, "final": r.url if r.url != link else "", "says": says_taken(r.text, name),
+                            "near": near_name(r.text, name)})
+            except Exception as e:
+                row["error"] = f"{type(e).__name__}: {str(e)[:80]}"
+            out.append(row)
+        return out
+
+    with ThreadPoolExecutor(workers) as pool:
+        done = [x for part in pool.map(read, by.values()) for x in part]
+    fn = f"{OUT}/own.json"
+    if os.path.exists(fn):
+        done = json.load(open(fn, encoding="utf-8")) + done
+    with open(fn, "w", encoding="utf-8") as fh:
+        json.dump(done, fh, ensure_ascii=False, indent=0)
+    return done
+
+
+def live_rows(which, n):
+    """n random animals per source from the published list."""
+    import glob
+    import json
+    import random
+    import subprocess
+    if not os.path.isdir("/tmp/state"):
+        os.makedirs("/tmp/state")
+        subprocess.run("git fetch -q --depth=1 origin state && git archive FETCH_HEAD | tar -x -C /tmp/state", shell=True, check=True)
+    by = {}
+    for fn in glob.glob(f"/tmp/state/{'' if which == 'dog' else which + '/'}data/c/*.json"):
+        for x in json.load(open(fn, encoding="utf-8")):
+            if x.get("link") and x.get("link_kind") != "shelter" and x.get("status") in ("listed", "available"):
+                by.setdefault(x["src"], []).append((f"{which} {x['src']}", x["name"], x["link"]))
+    rnd = random.Random(len(by))
+    return [y for _, v in sorted(by.items()) for y in rnd.sample(v, min(n, len(v)))]
+
+
+singles = []
 for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
     raw = raw.strip()
     if not raw or raw.startswith("#"):
@@ -141,6 +198,15 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
         continue
     key, url = raw.split(None, 1)
     url = url.strip()
+    if key == "own":
+        which, n = url.split()
+        t, rows = time.time(), live_rows(which, int(n))
+        done = own_pages(rows)
+        log(f"OK   own pages of {which}: {len(rows)} asked in {time.time() - t:.0f}s; say taken: {sum(1 for x in done if x.get('says'))} of all so far")
+        continue
+    if key == "page_of":
+        singles.append(tuple(url.split("|", 2)))
+        continue
     if key == "species":  # which animals the "source" lines below are read for: dog (when not given), cat or other
         os.environ["SPECIES"] = url
         for m in [m for m in sys.modules if m.startswith("scraper.") and m != "scraper.common"]:
@@ -186,5 +252,8 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
                 break
             look(f"{key}~{i}", link, indent="  ")
 
+if singles:
+    done = own_pages(singles)
+    log(f"OK   single pages: {len(singles)} asked")
 with open(f"{OUT}/report.txt", "w", encoding="utf-8") as fh:
     fh.write("\n".join(lines) + "\n")

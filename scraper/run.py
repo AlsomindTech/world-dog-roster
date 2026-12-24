@@ -356,6 +356,13 @@ def main():
     cutoff = (dt.date.fromisoformat(TODAY) - dt.timedelta(days=120)).isoformat()
     seen = {k: v for k, v in seen.items() if v[1] >= cutoff}
 
+    # the numbers on the page count what the page shows: animals seen today on their source's list. A source that could
+    # not be read today, or whose daily spot check failed, is kept in the files but hidden
+    hidden = {x["id"] for x in src_report if (x.get("spot_check") or {}).get("passed") is False}
+
+    def shown(r):
+        return r.get("src") not in hidden and (r.get("checked") == TODAY or bool(r.get("adopted_on")))
+
     # ---- write ----
     os.makedirs(os.path.join(DOCS, "c"), exist_ok=True)
     for fn in glob.glob(os.path.join(DOCS, "c", "*.json")):
@@ -375,7 +382,7 @@ def main():
         st = {}
         for r in recs:
             st[r["status"]] = st.get(r["status"], 0) + 1
-        countries.append({"cc": cc, "name": COUNTRY_ZH.get(cc, cc), "count": len(recs), "status": st, "files": files,
+        countries.append({"cc": cc, "name": COUNTRY_ZH.get(cc, cc), "count": sum(map(shown, recs)), "status": st, "files": files,
                           "sources": sorted({r["src"] for r in recs})})
 
     # events: one file per day, plus an index; keep KEEP_EVENT_DAYS days
@@ -436,9 +443,9 @@ def main():
         "updated": now_utc,
         "date": TODAY,
         **full,
-        "total": sum(1 for r in current.values() if r.get("status") != "adopted"),  # still waiting
+        "total": sum(1 for r in current.values() if r.get("status") != "adopted" and shown(r)),  # still waiting
         "adopted_shown": sum(1 for r in current.values() if r.get("status") == "adopted"),
-        "help_total": len(help_list),
+        "help_total": sum(map(shown, help_list)),
         "tier2_total": len(tier2),
         "tier3_total": len(tier3),
         "game": game,
@@ -450,7 +457,7 @@ def main():
         "state_version": STATE_VERSION,
     }
     if OTHER:
-        summary["kinds"] = write_kinds([r for r in current.values() if r.get("status") != "adopted"])
+        summary["kinds"] = write_kinds([r for r in current.values() if r.get("status") != "adopted" and shown(r)] + [r for r in help_list if shown(r)])
     with open(os.path.join(DOCS, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, ensure_ascii=False, indent=1)
 
