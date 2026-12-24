@@ -34,6 +34,10 @@ NOTWORD = re.compile(r"\bcats?\b|katze|\bchats?\b|gatos?\b|gatti|\bkot|mačk|猫
                      r"youtube|tiktok|login|cart|shop|donat|spende|news|blog|mailto:|tel:|\.pdf|\.jpe?g|\.png|#",
                      re.I)
 CATWORD = re.compile(r"katze|\bcats?\b|\bchats?\b|gatos?\b|\bgatti\b|koty\b|katten\b|\bpoezen|katter\b|\bkatte|macsk|cica\b|猫|貓|고양이", re.I)
+OTHERWORD = re.compile(r"kleintier|kaninchen|v[öo]e?gel|nager|exoten|reptil|bauernhof|huf-und|konijn|knaag|vogel|overige|lapin|\bnacs?\b|"
+                       r"rongeur|oiseau|[ée]quid|chevaux|conejo|otros-|\baves\b|exotic|rabbit|bunn(?:y|ies)|small[-_ ]?(?:animal|pet)|\bbirds?\b|"
+                       r"horse|equine|farm|reptile|guinea|other[-_ ]?animal|kr[oó]lik|gryzo|\binne\b|kanin|gnaver|fugle?|conigl|"
+                       r"うさぎ|ウサギ|小動物|その他の動物|토끼|兔", re.I)
 PLATFORM = re.compile(r"(?:shelterluv\.com|sheltermanager\.com|petfinder\.com|petango\.com|24petconnect\.com|"
                       r"petstablished\.com|rescuegroups\.org|adoptapet\.com|shelterbuddy\.com|petpoint|"
                       r"tierheimsoftware|tiervermittlung)[^\"'<>\s]{0,120}", re.I)
@@ -95,6 +99,12 @@ def look(key, url, indent=""):
                 cats.setdefault(urljoin(r.url, m.group(1).strip())[:140], None)
         if cats:
             log(f"{indent}     cat links ({len(cats)}): {sorted(cats, key=len)[:6]}")
+        others = {}
+        for m in re.finditer(r"<a\b[^>]*?href\s*=\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", text, re.I | re.S):
+            if OTHERWORD.search(m.group(1)) or OTHERWORD.search(re.sub(r"<[^>]+>", " ", m.group(2))[:80]):
+                others.setdefault(urljoin(r.url, m.group(1).strip())[:140], None)
+        if others:
+            log(f"{indent}     other-animal links ({len(others)}): {sorted(others, key=len)[:10]}")
         return text if r.status_code == 200 else ""
     except Exception as e:
         log(f"{indent}FAIL {key}: {type(e).__name__}: {str(e)[:150]} {url}")
