@@ -29,12 +29,12 @@ from urllib.parse import urlparse
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scraper import kinds, ownpage  # noqa: E402
+from scraper import ages, kinds, ownpage  # noqa: E402
 from scraper.common import Fetcher  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
-from scraper.words import AGE_WORDS, SPONSOR, not_offered  # noqa: E402
+from scraper.words import SPONSOR, not_offered  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -53,18 +53,20 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "save_the_dogs",
            "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue", "birmingham_dogs",
            "edch", "woodgreen", "secondechance", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
-           "omusubi", "tbb_basel", "montreal_spca", "orgs"]
+           "omusubi", "tbb_basel", "montreal_spca", "spca_hk", "spca_sg", "orgs"]
 # the sources that also have cats, and the ones that have only cats
 CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
                "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
                "adopteereendier", "sanscollier", "veeweyde", "utrecht", "dyrenes", "spa_lyon", "bardot", "secondechance", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "malaga",
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
-               "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca"]
+               "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca",
+               "spca_hk", "spca_sg"]
 # the sources that also have other animals, and the ones that have only other animals
 OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
-                 "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi"]
+                 "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi",
+                 "spca_hk", "spca_sg", "mickaboo", "bunnyjackpot", "rabbitrescue_ca", "white_rabbit"]
 if CAT:
     SOURCES = CAT_SOURCES
 if OTHER:
@@ -149,9 +151,6 @@ def main():
             ok_recs, ids = [], set()
             kind = "help" if getattr(mod, "LIST", "") == "help" else "adopt"
             by_words = check_words(recs) if kind != "help" else 0
-            for r in recs:  # "Adult", "Erwachsen" ... in the wording that is translated for the page
-                if (r.get("age") or "").lower() in AGE_WORDS:
-                    r["age"] = zh(AGE_WORDS[r["age"].lower()])
             opened = 0
             if OTHER:  # learn the kind of the animals whose card does not say it
                 recs, opened = kinds.settle(f, recs, prev_all)
@@ -249,6 +248,9 @@ def main():
     n = check_words(current.values())
     if n:
         print(f"{n} kept records say on their card that they are not offered (any more): taken off the list", flush=True)
+
+    for r in current.values():  # "5 lat", "born 2021-05-03", "Adult" ... in the one wording that the page and other programs read
+        r["age"] = ages.plain(r.get("age"), TODAY)
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
     spot = spot_check(f, current, src_report, set(names))
@@ -641,7 +643,7 @@ SCHEMA = 2  # raise when a field of the data files for other programs changes me
 FIELD_NOTES = {
     "sex": "原網站寫的性別（中文）", "sex_code": "M 公 / F 母；不知道就不給",
     "neutered": "true 已結紮 / false 未結紮；原網站沒寫就不給",
-    "age": "原網站寫的年紀（統一成 2歲3個月、成犬、幼犬 這類寫法）",
+    "age": "原網站寫的年紀（統一成 2歲3個月、約3歲、成犬、幼犬 這類寫法；原網站寫生日時換算成讀取當天的歲數）",
     "age_months": "知道歲數時的月數（約幾歲就照幾歲算）",
     "stage": "puppy 未滿 1 歲 / adult 1 到 7 歲 / senior 7 歲以上（全國動物收容管理系統的年齡分級）；原網站只寫幼犬、成犬、老犬時照它",
     "breed": "原網站寫的品種", "breed_std": "品種的標準英文名（對照表找得到才給）",
