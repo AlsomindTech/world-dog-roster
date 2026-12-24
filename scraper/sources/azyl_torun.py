@@ -7,6 +7,7 @@ from scraper.sources import cardlist
 NAME = "Fundacja Azyl Dla Królików（波蘭 托倫，兔子收容所）"
 URL = "https://azyl.torun.pl/kroliki-oczekujace-na-adopcje/"
 COMPLETE = True
+OWN_PAGES = True  # "Status: Adopcja w toku" (adoption in progress) stands only on the rabbit's own page
 EXTRA = {}
 HREF = r"azyl\.torun\.pl/kroliki-do-adopcji/[^/]+/?$"
 

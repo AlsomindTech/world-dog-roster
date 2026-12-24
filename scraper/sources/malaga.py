@@ -2,6 +2,8 @@
 
 The list runs over several pages (perros-en-adopcion/1/, /2/ ...); each dog has its own page.
 """
+import unicodedata
+
 from scraper.sources import cardlist
 from scraper.species import pick
 
@@ -22,6 +24,8 @@ def fetch(f):
         parts = [p for p in r["link"].split("/perro-en-adopcion/")[1].split("/") if p]
         if len(parts) >= 2 and parts[1].isdigit():
             r["id"] = "es-malaga-" + parts[1]
+        # the site answers "not found" when the name in the address has an accent; it only looks at the number
+        r["link"] = unicodedata.normalize("NFKD", r["link"]).encode("ascii", "ignore").decode()
     EXTRA["pages"] = pages
     if not recs:
         raise RuntimeError("no dogs parsed")

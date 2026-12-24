@@ -1,10 +1,10 @@
 """France: SPA de Lyon et du Sud-Est, animals for adoption at its Brignais and Dompierre shelters; dogs only.
 
-The list opens each animal in a window, so the card has no link of its own; the animal's own page is
-/animaux/<file number>-<name>/ on the same site (the file number, e.g. RE345475, is on the card).
+The list opens each animal in a window, so the card has no link of its own, but it carries the number of the animal's page
+(data-pid): the site's address /?p=<number> leads to that page. (Its long address cannot be guessed: some are
+/animaux/re344998-zyon/, others only /animaux/re344483/.)
 """
 import re
-import unicodedata
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -19,11 +19,6 @@ EXTRA = {}
 SHARED = True  # dogs and cats are on the same pages: read once for both
 LISTS = (("Brignais", URL), ("Dompierre-sur-Veyle", "https://www.spa-lyon.org/les-animaux/adopter-a-dompierre/"))
 SIZE = {"PETIT": "S", "MOYEN": "M", "GRAND": "L"}
-
-
-def slug(name):
-    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
 def parse(html_text, base, place):
@@ -41,7 +36,8 @@ def parse(html_text, base, place):
         if span:
             span.extract()
         name = clean(leg.get_text(" "))
-        if not re.fullmatch(r"[A-Z]{1,3}\d{4,}", ref) or not name:
+        page = item.select_one("[data-pid]")
+        if not re.fullmatch(r"[A-Z]{1,3}\d{4,}", ref) or not name or page is None or not page["data-pid"].isdigit():
             continue
         img = item.find("img")
         photo = img_url(img, base) if img is not None else ""
@@ -49,7 +45,7 @@ def parse(html_text, base, place):
             photo = ""  # no photo yet: the dog stays in the data files, not on the page
         rec = {"id": "fr-spalyon-" + ref.lower(), "cc": "FR", "name": name.title()[:60], "breed": "", "sex": "未標示",
                "age": "", "place": place, "org": "SPA de Lyon et du Sud-Est", "status": "listed", "photo": photo,
-               "link": urljoin(base, f"/animaux/{ref.lower()}-{slug(name)}/"), "ref": ref, "note": "", "since": ""}
+               "link": urljoin(base, f"/?p={page['data-pid']}"), "ref": ref, "note": "", "since": ""}
         size = next((SIZE[c] for c in classes if c in SIZE), "")
         if size:
             rec["size"] = size
