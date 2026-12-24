@@ -9,8 +9,8 @@ import re
 from scraper.species import zh
 from scraper.words import AGE_WORDS
 
-YEARS = (r"years?|yrs?|y/?o|jahre?n?|ans?|jaar|lat[a]?|roku?|años?|anos?|anni|anno|år|éves|év|aastat?|let|roky|歲|歳|才|살|세")
-MONTHS = (r"months?|mos?|monate?n?|mois|maand(?:en)?|miesi[ąa]c[ae]?|miesięcy|mies|meses|mes|mesi|mese|månader|månad|måneder|måned|mdr|hónapos|hónap|"
+YEARS = (r"years?(?:\(s\))?|yrs?|y/?o|jahre?n?|ans?|jaar|lat[a]?|roku?|años?|anos?|anni|anno|år|éves|év|aastat?|let|roky|歲|歳|才|살|세")
+MONTHS = (r"months?(?:\(s\))?|mos?|monate?n?|mois|maand(?:en)?|miesi[ąa]c[ae]?|miesięcy|mies|meses|mes|mesi|mese|månader|månad|måneder|måned|mdr|hónapos|hónap|"
           r"個月|个月|か月|ヶ月|カ月|ヵ月|ケ月|개월")
 WEEKS = r"weeks?|wks?|wochen?|semaines?|weken|week|tygodni\w*|tydzień|semanas?|settiman[ae]|veckor|vecka|uger|uge|hetes|hét|週|周|週間|주"
 NUM = r"(\d{1,2}(?:[.,]\d)?)\s*"

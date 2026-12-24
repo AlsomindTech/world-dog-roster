@@ -1,21 +1,14 @@
-# round 40: the new readers (Hong Kong, Singapore, birds and rabbits), run the way the daily run does
-species	dog
-source	spca_hk
-source	spca_sg
-source	edch
+# round 41: why Edinburgh (cats) and the Irish NSPCA showed nothing today; the changed readers
+z_edch_c	https://edch.org.uk/cats/cats-for-adoption/
+z_nspca_c	https://nspca.ie/adopt-a-pet/adopt-a-cat/
+z_nspca_s	https://nspca.ie/adopt-a-pet/adopt-a-small-animal/
+z_nspca_h	https://nspca.ie/adopt-a-pet/adopt-a-equine/
 species	cat
-source	spca_hk
-source	spca_sg
-source	cat_neco_republic
+source	edch
+source	cat_nspca
+source	chibawan
+source	adopteereendier
 species	other
-source	spca_hk
-source	spca_sg
-source	bunnyjackpot
-source	rabbitrescue_ca
-source	white_rabbit
-source	mickaboo
-y_mrh_520	https://www.myrighthorse.org/packs/js/520-d53c9e465d0f5dd8ec1f.js
-y_mrh_48	https://www.myrighthorse.org/packs/js/48-c3e2ff739505d12fb6a2.js
-y_mick_t	https://mickaboo.org/sites/default/files/asm_bird_images/birds/thumbs/8093.jpg
-y_mick_f	https://mickaboo.org/sites/default/files/asm_bird_images/birds/full/8093.jpg
-y_mick_f2	https://mickaboo.org/sites/default/files/asm_bird_images/birds/full/1323.jpg
+source	cat_nspca
+source	adopteereendier
+source	secondechance
