@@ -47,7 +47,7 @@ NOW = (
     r"未開放(?:認養|領養|送養)|(?:暫停|停止)(?:開放)?(?:認養|送養|領養)|不開放(?:認養|送養|領養)|不送養|입양\s*불가|"
     r"\bnicht\s+(?:mehr\s+)?(?:frei\s+)?zur\s+vermittlung\b|\bnicht\s+(?:mehr\s+)?(?:zu\s+vermitteln|vermittelbar)\b|\bvermittlungsstopp\b|"
     r"[(\[]\s*en\s+attente\b(?!\s+d.(?:une?\s+)?(?:famille|adoption|foyer))|[(\[]\s*en\s+famille\s*[)\]]|\bbient[oô]t\s+[àa]\s+l.adoption\b|"
-    r"\bcoming\s+soon\W{1,5}(?:will\s+be\s+)?available\b|"
+    r"(?<!spay\s)(?<!neuter\s)(?<!surgery\s)\bis\s+coming\s+soon\b|\bcoming\s+soon\W{1,5}(?:will\s+be\s+)?available\b|"
     r"\bbald\s+(?:zur\s+vermittlung|vermittelbar)\b|\bbinnenkort\s+(?:ter\s+adoptie|beschikbaar|adopteerbaar)\b|\bwkrótce\s+do\s+adopcji\b|"
     r"\bpróximamente\s+en\s+adopci[óo]n\b|\bprossimamente\s+in\s+adozione\b|(?:まもなく|近日)(?:中に)?募集|"
     r"\bno\s+longer\s+available\b|\bnot\s+(?:yet\s+|currently\s+)?(?:available|ready)\s+for\s+adoption\b|\bnot\s+(?:yet|currently)\s+available\b|"
