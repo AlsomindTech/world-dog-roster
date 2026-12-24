@@ -17,9 +17,9 @@ from scraper.species import OTHER, lists, pick
 from scraper.words import not_offered
 
 NAME = "Stiftung TBB Schweiz（瑞士 巴塞爾）"
-LIST = "https://www.tbb.ch/tierheim/tiervermittlung/tiervermittlung-"
-URL = pick(LIST + "hunde/", LIST + "katzen/",
-           lists((LIST + "voegel/", "bird"), (LIST + "hasenartige/", "rabbit"), (LIST + "nagetiere/", "small"), (LIST + "reptilien/", "reptile")))
+LISTS_AT = "https://www.tbb.ch/tierheim/tiervermittlung/tiervermittlung-"
+URL = pick(LISTS_AT + "hunde/", LISTS_AT + "katzen/",
+           lists((LISTS_AT + "voegel/", "bird"), (LISTS_AT + "hasenartige/", "rabbit"), (LISTS_AT + "nagetiere/", "small"), (LISTS_AT + "reptilien/", "reptile")))
 COMPLETE = True
 EXTRA = {}
 SEX = {"m": "公", "w": "母"}
@@ -55,7 +55,7 @@ def fetch(f):
         r = f.get(url, timeout=60)
         r.raise_for_status()
         part, no = parse(r.text, r.url, about)
-        EXTRA[url[len(LIST):].strip("/")] = len(part)
+        EXTRA[url[len(LISTS_AT):].strip("/")] = len(part)
         recs += part
         taken += no
     EXTRA["taken"] = taken

@@ -8,9 +8,9 @@ from scraper.sources import cardlist
 from scraper.species import OTHER, lists, pick
 
 NAME = "Montreal SPCA（加拿大 蒙特婁）"
-LIST = "https://www.spca.com/en/adoption/"
-URL = pick(LIST + "dogs-for-adoption/", LIST + "cats-for-adoption/",
-           lists((LIST + "rabbits-for-adoption/", "rabbit"), (LIST + "birds-for-adoption/", "bird"), (LIST + "small-animals-for-adoption/", "small")))
+LISTS_AT = "https://www.spca.com/en/adoption/"
+URL = pick(LISTS_AT + "dogs-for-adoption/", LISTS_AT + "cats-for-adoption/",
+           lists((LISTS_AT + "rabbits-for-adoption/", "rabbit"), (LISTS_AT + "birds-for-adoption/", "bird"), (LISTS_AT + "small-animals-for-adoption/", "small")))
 COMPLETE = True
 EXTRA = {}
 HREF = r"spca\.com/en/animal/[^/]+/?$"

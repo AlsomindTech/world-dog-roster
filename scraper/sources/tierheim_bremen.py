@@ -13,12 +13,12 @@ from scraper.species import OTHER, lists, pick
 MADE_OVER = re.compile(r"/fileadmin/_processed_/[0-9a-f]/[0-9a-f]/csm_(.+?)_[0-9a-f]{10}(\.\w+)$")
 
 NAME = "Bremer Tierschutzverein（德國 不來梅）"
-LIST = "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/"
-URL = pick(LIST + "0.html?cHash=48bc417f50ecd37e077215dcc36fea22", LIST + "1.html?cHash=1a540fb478897f8fdfe67bf9980317db",
-           lists(LIST + "44.html?cHash=c594b13bdf6e17d59fef822870438397",  # Kleintiere
-                 (LIST + "22.html?cHash=f1b874076f567e3633ba4e25431769e5", "bird"),
-                 LIST + "33.html?cHash=a45ec2d2392d7ed0213a202cecc21cc2",  # Exoten und Fische
-                 LIST + "2.html?cHash=b65432e7ce927d683bfdf4e5ddf61961"))  # Großtiere
+LISTS_AT = "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/"
+URL = pick(LISTS_AT + "0.html?cHash=48bc417f50ecd37e077215dcc36fea22", LISTS_AT + "1.html?cHash=1a540fb478897f8fdfe67bf9980317db",
+           lists(LISTS_AT + "44.html?cHash=c594b13bdf6e17d59fef822870438397",  # Kleintiere
+                 (LISTS_AT + "22.html?cHash=f1b874076f567e3633ba4e25431769e5", "bird"),
+                 LISTS_AT + "33.html?cHash=a45ec2d2392d7ed0213a202cecc21cc2",  # Exoten und Fische
+                 LISTS_AT + "2.html?cHash=b65432e7ce927d683bfdf4e5ddf61961"))  # Großtiere
 COMPLETE = True
 EXTRA = {}
 HREF = r"/tiervermittlung/tiere/\d+\.html"

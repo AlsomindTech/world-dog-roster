@@ -14,6 +14,7 @@ from scraper.species import OTHER, pick
 NAME = "동물권행동 카라 KARA（韓國 首爾）"
 URL = "https://ekara.org/kams/adopt?status=%EC%9E%85%EC%96%91%EA%B0%80%EB%8A%A5"  # status = 입양가능 (can be adopted)
 COMPLETE = True
+OWN_PAGES = False  # an animal's own page also tells what became of the other animals of the same rescue; the list holds only 입양가능
 EXTRA = {}
 SHARED = True  # dogs and cats are on the same pages: read once for both
 
@@ -45,6 +46,8 @@ def parse(html_text, base):
             rec["neutered"] = False
         if len(rest) > 2 and rest[2]:
             rec["color"] = rest[2]
+        if re.search(r"\d+\s*마리", rec["name"]) and re.search(r"구조|입양\s*\d", rec["name"]):
+            rec["tier"] = 3  # an appeal for a whole group ("15 dogs rescued from ..."), not one animal
         if OTHER:
             rec["kind"] = kinds.kind_of([lines[0], rec["name"]])
         out.append(rec)

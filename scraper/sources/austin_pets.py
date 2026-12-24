@@ -10,6 +10,7 @@ URL = pick('https://www.austinpetsalive.org/adopt/dogs',
            'https://www.austinpetsalive.org/adopt/cats',
            'https://www.austinpetsalive.org/adopt/other-animals')
 COMPLETE = False  # the page shows one set of dogs (no further pages); others are only seen on later days
+OWN_PAGES = True  # the list still shows animals whose own page says "no longer available for adoption"
 EXTRA = {}
 HREF = pick(r"austinpetsalive\.org/adopt/dogs/apa-a-\d+/?$",
             r"austinpetsalive\.org/adopt/cats/apa-a-\d+/?$",
