@@ -31,9 +31,8 @@ def fetch(f):
         parts = [x.strip() for x in TEXTS.get(r["link"], "").split("●")]
         if len(parts) >= 3:
             breed = parts[0].split(r["name"], 1)[-1].strip()
-            if breed and breed != "Small&Furry":
-                r["breed"] = breed[:60]
-            r["age"] = {"Baby": "Baby", "Young": "Young", "Adult": "Adult", "Senior": "Senior"}.get(parts[1], r["age"])
+            r["breed"] = "" if breed in ("Dog", "Cat", "Small&Furry") else breed[:60]
+            r["age"] = parts[1] if parts[1] in ("Baby", "Young", "Adult", "Senior") else r["age"]
             if parts[-1] in ("S", "M", "L", "XL"):
                 r["size"] = parts[-1]
     EXTRA["pages"] = pages

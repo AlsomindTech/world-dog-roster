@@ -23,7 +23,7 @@ def _size(v):
 
 
 def _age(a):
-    a = (a or "").upper().replace("YEARS", "歲").replace("YEAR", "歲").replace("MONTHS", "個月").replace("MONTH", "個月")
+    a = (a or "").upper().replace("YEARS", "歲").replace("YEAR", "歲").replace("MONTHS", "個月").replace("MONTH", "個月").replace("WEEKS", "週").replace("WEEK", "週")
     return "".join(a.split()) or "未標示"
 
 
