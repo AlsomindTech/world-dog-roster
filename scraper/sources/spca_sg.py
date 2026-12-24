@@ -5,6 +5,7 @@ is for adoption or only for fostering, and its status: Available, Fostered (live
 Reserved (left out). For dogs it also says whether they may live in a public housing flat (HDB).
 """
 import re
+import time
 
 from bs4 import BeautifulSoup
 
@@ -58,9 +59,13 @@ def fetch(f):
     recs, listed = {}, 0
     for kind, given in WANTED:
         for n in range(1, 41):
-            r = f.get(PAGE.format(kind=kind, n=n), timeout=60)
-            r.raise_for_status()
-            part, cards = list_cards(r.text, r.url, given)
+            for wait in (30, 0):
+                r = f.get(PAGE.format(kind=kind, n=n), timeout=60)
+                r.raise_for_status()
+                part, cards = list_cards(r.text, r.url, given)
+                if cards or n > 1 or OTHER or not wait:
+                    break
+                time.sleep(wait)  # now and then the site answers with a list without animals (seen on 2026-12-24)
             listed += cards
             recs.update({x["id"]: x for x in part if x["id"] not in recs})
             if cards < 24:
