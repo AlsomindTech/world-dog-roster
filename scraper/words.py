@@ -34,7 +34,7 @@ PAST = (
     r"トライアル(?:中|予定|決定)|お試し(?:中|予定|飼育中)|お見合い予定|試養中")
 # phrases about today, wherever they stand
 NOW = (
-    r"\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|"
+    r"\b(?:in\s+the\s+)?process\s+of\s+being\s+adopted\b|\bpre[- ]?adopted\b|\bpre[- ]?adopt\s+at\b|"
     # adoption in progress, promised to somebody
     r"\bon\s*hold\b(?!\s*:?\s*(no|false)\b)|\badopt(?:ion)?\s*pend(?:ing)?\b|\badoption\s+en\s+cours\b|en\s+cours\s+d.\s?adoption|"
     r"en\s+(?:proceso|tr[áa]mites?)\s+de\s+adopci[óo]n|in\s+(?:fase|corso)\s+di\s+adozione|\badopcja\s+w\s+toku\b|"

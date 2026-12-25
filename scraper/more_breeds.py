@@ -1,0 +1,148 @@
+"""More rows for the breed table in translate.py: breed names in the page's languages (Chinese, English, Japanese, German, French,
+Polish, Spanish, Italian), and other spellings of breeds that are in the table already."""
+
+DOGS = [
+    ["黑嘴犬", "Black Mouth Cur", "ブラックマウス・カー", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur"],
+    ["山地犬", "Mountain Cur", "マウンテン・カー", "Mountain Cur", "Mountain Cur", "Mountain Cur", "Mountain Cur", "Mountain Cur"],
+    ["卡他豪拉豹犬", "Catahoula Leopard Dog", "カタフーラ・レオパード・ドッグ", "Catahoula Leopard Dog", "Chien léopard catahoula", "Catahoula", "Catahoula", "Catahoula",
+     "Catahoula", "Louisiana Catahoula Leopard Dog"],
+    ["澳洲卡爾比犬", "Australian Kelpie", "オーストラリアン・ケルピー", "Australian Kelpie", "Kelpie australien", "Kelpie australijski", "Kelpie australiano", "Kelpie australiano", "Kelpie"],
+    ["獵狐犬", "Foxhound", "フォックスハウンド", "Foxhound", "Foxhound", "Foxhound", "Foxhound", "Foxhound", "American Foxhound", "English Foxhound"],
+    ["樹叢猁獵犬", "Treeing Walker Coonhound", "ツリーイング・ウォーカー・クーンハウンド", "Treeing Walker Coonhound", "Treeing Walker Coonhound", "Treeing Walker Coonhound",
+     "Treeing Walker Coonhound", "Treeing Walker Coonhound"],
+    ["普羅特獵犬", "Plott Hound", "プロット・ハウンド", "Plott Hound", "Plott Hound", "Plott Hound", "Plott Hound", "Plott Hound", "Plott"],
+    ["黑褐獵浣熊犬", "Black and Tan Coonhound", "ブラック・アンド・タン・クーンハウンド", "Black and Tan Coonhound", "Black and Tan Coonhound", "Black and Tan Coonhound",
+     "Black and Tan Coonhound", "Black and Tan Coonhound"],
+    ["紅骨獵浣熊犬", "Redbone Coonhound", "レッドボーン・クーンハウンド", "Redbone Coonhound", "Redbone Coonhound", "Redbone Coonhound", "Redbone Coonhound", "Redbone Coonhound"],
+    ["藍斑獵浣熊犬", "Bluetick Coonhound", "ブルーティック・クーンハウンド", "Bluetick Coonhound", "Bluetick Coonhound", "Bluetick Coonhound", "Bluetick Coonhound", "Bluetick Coonhound"],
+    ["荷蘭牧羊犬", "Dutch Shepherd", "ダッチ・シェパード", "Holländischer Schäferhund", "Berger hollandais", "Owczarek holenderski", "Pastor holandés", "Pastore olandese",
+     "Hollandse herder"],
+    ["鬆獅犬", "Chow Chow", "チャウ・チャウ", "Chow-Chow", "Chow-chow", "Chow chow", "Chow chow", "Chow chow", "Chow"],
+    ["捕鼠㹴", "Rat Terrier", "ラット・テリア", "Rat Terrier", "Rat Terrier", "Rat Terrier", "Rat Terrier", "Rat Terrier"],
+    ["阿拉斯加雪橇犬", "Alaskan Malamute", "アラスカン・マラミュート", "Alaskan Malamute", "Malamute de l'Alaska", "Alaskan malamute", "Alaskan malamute", "Alaskan malamute", "Malamute"],
+    ["惠比特犬", "Whippet", "ウィペット", "Whippet", "Whippet", "Whippet", "Whippet", "Whippet"],
+    ["波士頓㹴", "Boston Terrier", "ボストン・テリア", "Boston Terrier", "Terrier de Boston", "Boston terrier", "Boston terrier", "Boston terrier"],
+    ["費斯特犬", "Feist", "ファイスト", "Feist", "Feist", "Feist", "Feist", "Feist"],
+    ["澳洲㹴", "Australian Terrier", "オーストラリアン・テリア", "Australian Terrier", "Terrier australien", "Terier australijski", "Terrier australiano", "Terrier australiano"],
+    ["羅德西亞背脊犬", "Rhodesian Ridgeback", "ローデシアン・リッジバック", "Rhodesian Ridgeback", "Rhodesian Ridgeback", "Rhodesian ridgeback", "Rhodesian ridgeback", "Rhodesian ridgeback"],
+    ["獵狐㹴", "Fox Terrier", "フォックス・テリア", "Foxterrier", "Fox-terrier", "Foksterier", "Fox terrier", "Fox terrier", "Smooth Fox Terrier", "Wire Fox Terrier", "Fox"],
+    ["尋血獵犬", "Bloodhound", "ブラッドハウンド", "Bluthund", "Chien de Saint-Hubert", "Bloodhound", "Sabueso de San Huberto", "Cane di Sant'Uberto"],
+    ["聖伯納犬", "Saint Bernard", "セント・バーナード", "Bernhardiner", "Saint-bernard", "Bernardyn", "San Bernardo", "San Bernardo", "St. Bernard"],
+    ["邊境㹴", "Border Terrier", "ボーダー・テリア", "Border Terrier", "Border terrier", "Border terrier", "Border terrier", "Border terrier"],
+    ["大麥町犬", "Dalmatian", "ダルメシアン", "Dalmatiner", "Dalmatien", "Dalmatyńczyk", "Dálmata", "Dalmata"],
+    ["威瑪犬", "Weimaraner", "ワイマラナー", "Weimaraner", "Braque de Weimar", "Wyżeł weimarski", "Braco de Weimar", "Weimaraner"],
+    ["巴吉度獵犬", "Basset Hound", "バセット・ハウンド", "Basset Hound", "Basset hound", "Basset hound", "Basset hound", "Basset hound", "Basset"],
+    ["可卡貴賓犬", "Cockapoo", "コッカプー", "Cockapoo", "Cockapoo", "Cockapoo", "Cockapoo", "Cockapoo"],
+    ["騎士貴賓犬", "Cavapoo", "キャバプー", "Cavapoo", "Cavapoo", "Cavapoo", "Cavapoo", "Cavapoo"],
+    ["巴辛吉犬", "Basenji", "バセンジー", "Basenji", "Basenji", "Basenji", "Basenji", "Basenji"],
+    ["喜樂蒂牧羊犬", "Shetland Sheepdog", "シェットランド・シープドッグ", "Shetland Sheepdog", "Berger des Shetland", "Owczarek szetlandzki", "Pastor de Shetland", "Pastore scozzese Shetland", "Sheltie"],
+    ["鬥牛獒", "Bullmastiff", "ブルマスティフ", "Bullmastiff", "Bullmastiff", "Bullmastiff", "Bullmastiff", "Bullmastiff"],
+    ["愛爾蘭軟毛麥色㹴", "Soft Coated Wheaten Terrier", "ソフトコーテッド・ウィートン・テリア", "Irish Soft Coated Wheaten Terrier", "Terrier irlandais à poil doux", "Irish soft coated wheaten terrier",
+     "Terrier irlandés de pelo suave", "Irish soft coated wheaten terrier", "Wheaten Terrier"],
+    ["美國愛斯基摩犬", "American Eskimo Dog", "アメリカン・エスキモー・ドッグ", "Amerikanischer Eskimohund", "Chien esquimau américain", "Pies eskimoski amerykański", "Perro esquimal americano",
+     "Cane eschimese americano", "American Eskimo"],
+    ["凱恩㹴", "Cairn Terrier", "ケアーン・テリア", "Cairn Terrier", "Cairn terrier", "Cairn terrier", "Cairn terrier", "Cairn terrier", "Cairn"],
+    ["乞沙比克灣尋回犬", "Chesapeake Bay Retriever", "チェサピーク・ベイ・レトリーバー", "Chesapeake Bay Retriever", "Retriever de la baie de Chesapeake", "Chesapeake bay retriever",
+     "Retriever de Chesapeake", "Chesapeake bay retriever"],
+    ["哈瓦那犬", "Havanese", "ハバニーズ", "Havaneser", "Bichon havanais", "Hawańczyk", "Bichón habanero", "Bichon havanais"],
+    ["絲毛㹴", "Silky Terrier", "オーストラリアン・シルキー・テリア", "Australian Silky Terrier", "Terrier à poil soyeux", "Silky terrier", "Silky terrier", "Silky terrier", "Australian Silky Terrier"],
+    ["瑞士白色牧羊犬", "White Swiss Shepherd", "ホワイト・スイス・シェパード", "Weißer Schweizer Schäferhund", "Berger blanc suisse", "Biały owczarek szwajcarski", "Pastor blanco suizo", "Pastore svizzero bianco",
+     "White Shepherd", "Vit herdehund"],
+    ["諾福克㹴", "Norfolk Terrier", "ノーフォーク・テリア", "Norfolk Terrier", "Norfolk terrier", "Norfolk terrier", "Norfolk terrier", "Norfolk terrier"],
+    ["愛爾蘭㹴", "Irish Terrier", "アイリッシュ・テリア", "Irish Terrier", "Terrier irlandais", "Terier irlandzki", "Terrier irlandés", "Terrier irlandese"],
+    ["斯凱㹴", "Skye Terrier", "スカイ・テリア", "Skye Terrier", "Skye terrier", "Skye terrier", "Skye terrier", "Skye terrier"],
+    ["獒犬", "Mastiff", "マスティフ", "Mastiff", "Mastiff", "Mastif", "Mastín", "Mastino", "Mastin", "Mastín", "English Mastiff"],
+    ["西班牙獒犬", "Spanish Mastiff", "スパニッシュ・マスティフ", "Mastín Español", "Mâtin espagnol", "Mastif hiszpański", "Mastín español", "Mastino spagnolo", "Mastin español"],
+    ["波登可獵犬", "Podenco", "ポデンコ", "Podenco", "Podenco", "Podenco", "Podenco", "Podenco"],
+    ["塔特拉牧羊犬", "Tatra Shepherd Dog", "ポーリッシュ・タトラ・シープドッグ", "Podhalaner", "Berger de Tatra", "Owczarek podhalański", "Pastor de Tatra", "Pastore di Tatra"],
+    ["獵犬", "Hound", "ハウンド", "Laufhund", "Chien courant", "Gończy", "Sabueso", "Segugio", "Bracke"],
+    ["蘭伯格犬", "Leonberger", "レオンベルガー", "Leonberger", "Leonberg", "Leonberger", "Leonberger", "Leonberger"],
+    ["紐芬蘭犬", "Newfoundland", "ニューファンドランド", "Neufundländer", "Terre-neuve", "Nowofundland", "Terranova", "Terranova"],
+    ["愛爾蘭獵狼犬", "Irish Wolfhound", "アイリッシュ・ウルフハウンド", "Irischer Wolfshund", "Lévrier irlandais", "Wilczarz irlandzki", "Lobero irlandés", "Levriero irlandese"],
+    ["北非獵犬", "Sloughi", "スルーギ", "Sloughi", "Sloughi", "Sloughi", "Sloughi", "Sloughi"],
+    ["拉薩犬", "Lhasa Apso", "ラサ・アプソ", "Lhasa Apso", "Lhassa apso", "Lhasa apso", "Lhasa apso", "Lhasa apso"],
+    ["帕森羅素㹴", "Parson Russell Terrier", "パーソン・ラッセル・テリア", "Parson Russell Terrier", "Parson russell terrier", "Parson russell terrier", "Parson russell terrier", "Parson russell terrier"],
+    ["諾里奇㹴", "Norwich Terrier", "ノーリッチ・テリア", "Norwich Terrier", "Norwich terrier", "Norwich terrier", "Norwich terrier", "Norwich terrier"],
+    ["迦南犬", "Canaan Dog", "カナーン・ドッグ", "Kanaan-Hund", "Chien de Canaan", "Pies kananejski", "Perro de Canaán", "Cane di Canaan"],
+    ["平毛尋回犬", "Flat-Coated Retriever", "フラットコーテッド・レトリーバー", "Flat Coated Retriever", "Retriever à poil plat", "Flat coated retriever", "Retriever de pelo liso", "Flat coated retriever"],
+    ["長鬚柯利牧羊犬", "Bearded Collie", "ビアデッド・コリー", "Bearded Collie", "Colley barbu", "Bearded collie", "Collie barbudo", "Bearded collie"],
+    ["獵兔犬", "Harrier", "ハリア", "Harrier", "Harrier", "Harrier", "Harrier", "Harrier"],
+    ["伊比莎獵犬", "Ibizan Hound", "イビザン・ハウンド", "Ibiza-Podenco", "Podenco d'Ibiza", "Podenco z Ibizy", "Podenco ibicenco", "Podenco ibicenco"],
+    ["英國史賓格犬", "English Springer Spaniel", "イングリッシュ・スプリンガー・スパニエル", "English Springer Spaniel", "Springer anglais", "Springer spaniel angielski", "Springer spaniel inglés", "Springer spaniel inglese", "Springer Spaniel"],
+    ["阿根廷杜高犬", "Dogo Argentino", "ドゴ・アルヘンティーノ", "Dogo Argentino", "Dogue argentin", "Dog argentyński", "Dogo argentino", "Dogo argentino"],
+    ["法國波爾多獒犬", "Dogue de Bordeaux", "ボルドー・マスティフ", "Bordeauxdogge", "Dogue de Bordeaux", "Dog z Bordeaux", "Dogo de Burdeos", "Dogue de Bordeaux"],
+    ["高加索牧羊犬", "Caucasian Shepherd Dog", "コーカシアン・シェパード・ドッグ", "Kaukasischer Owtscharka", "Berger du Caucase", "Owczarek kaukaski", "Pastor caucásico", "Pastore del Caucaso", "KAUKAZ", "Kaukase"],
+    ["紀州犬", "Kishu Ken", "紀州犬", "Kishu", "Kishu", "Kishu", "Kishu", "Kishu"],
+    ["俄羅斯獵狼犬", "Borzoi", "ボルゾイ", "Barsoi", "Barzoï", "Chart rosyjski borzoj", "Borzoi", "Borzoi"],
+    ["珍島犬", "Korean Jindo Dog", "珍島犬", "Jindo", "Jindo coréen", "Jindo", "Jindo coreano", "Jindo coreano", "Jindo", "진돗개"],
+    ["西高地白㹴", "West Highland White Terrier", "ウエスト・ハイランド・ホワイト・テリア", "West Highland White Terrier", "West highland white terrier", "West highland white terrier",
+     "West highland white terrier", "West highland white terrier", "Westie"],
+    ["薩摩耶犬", "Samoyed", "サモエド", "Samojede", "Samoyède", "Samojed", "Samoyedo", "Samoiedo"],
+    ["秋田犬", "Akita", "秋田犬", "Akita", "Akita", "Akita", "Akita", "Akita", "Akita Inu"],
+    ["北京犬", "Pekingese", "ペキニーズ", "Pekingese", "Pékinois", "Pekińczyk", "Pequinés", "Pechinese"],
+    ["土佐犬", "Tosa", "土佐犬", "Tosa Inu", "Tosa", "Tosa", "Tosa", "Tosa"],
+    ["甲斐犬", "Kai Ken", "甲斐犬", "Kai", "Kai", "Kai", "Kai", "Kai"],
+    ["阿拉斯加哈士奇", "Alaskan Husky", "アラスカン・ハスキー", "Alaskan Husky", "Husky d'Alaska", "Alaskan husky", "Husky de Alaska", "Alaskan husky"],
+    ["古代英國鬥牛犬", "Old English Bulldog", "オールド・イングリッシュ・ブルドッグ", "Old English Bulldog", "Old english bulldog", "Old english bulldog", "Old english bulldog", "Old english bulldog"],
+    ["德國短毛指示犬", "German Shorthaired Pointer", "ジャーマン・ショートヘアード・ポインター", "Deutsch Kurzhaar", "Braque allemand", "Wyżeł niemiecki krótkowłosy", "Braco alemán de pelo corto", "Bracco tedesco a pelo corto"],
+    ["短毛獵犬", "Braque", "ブラック", "Bracke", "Braque", "Wyżeł", "Braco", "Bracco"],
+]
+
+CATS = [
+    ["家貓", "Domestic cat", "イエネコ", "Hauskatze", "Chat domestique", "Kot domowy", "Gato doméstico", "Gatto domestico", "Domestic Cat", "Local", "Huiskat"],
+    ["日本貓", "Japanese cat", "日本猫", "Japanische Hauskatze", "Chat japonais", "Kot japoński", "Gato japonés", "Gatto giapponese"],
+    ["沙特爾貓", "Chartreux", "シャルトリュー", "Kartäuser", "Chartreux", "Kot kartuski", "Cartujo", "Certosino"],
+    ["阿拉伯貓", "Arabian Mau", "アラビアンマウ", "Arabische Mau", "Mau arabe", "Mau arabski", "Mau árabe", "Mau arabo"],
+    ["埃及貓", "Egyptian Mau", "エジプシャンマウ", "Ägyptische Mau", "Mau égyptien", "Mau egipski", "Mau egipcio", "Mau egiziano"],
+    ["索馬利貓", "Somali", "ソマリ", "Somali", "Somali", "Kot somalijski", "Somalí", "Somalo"],
+    ["美國硬毛貓", "American Wirehair", "アメリカンワイヤーヘア", "Amerikanisch Drahthaar", "American wirehair", "Kot amerykański szorstkowłosy", "Americano de pelo duro", "American wirehair"],
+    ["伯曼貓", "Birman", "バーマン", "Heilige Birma", "Sacré de Birmanie", "Kot birmański", "Sagrado de Birmania", "Sacro di Birmania", "Sacre de birmanie", "Birma"],
+    ["曼島貓", "Manx", "マンクス", "Manx", "Manx", "Manx", "Manx", "Manx"],
+    ["英國長毛貓", "British Longhair", "ブリティッシュロングヘア", "Britisch Langhaar", "British longhair", "Kot brytyjski długowłosy", "Británico de pelo largo", "British longhair"],
+    ["喜馬拉雅貓", "Himalayan", "ヒマラヤン", "Himalayan", "Himalayen", "Kot himalajski", "Himalayo", "Himalayano"],
+    ["土耳其梵貓", "Turkish Van", "ターキッシュバン", "Türkisch Van", "Turc de Van", "Turecki van", "Van turco", "Turco Van"],
+    ["美國短尾貓", "American Bobtail", "アメリカンボブテイル", "American Bobtail", "Bobtail américain", "American bobtail", "Bobtail americano", "Bobtail americano"],
+    ["日本短尾貓", "Japanese Bobtail", "ジャパニーズボブテイル", "Japanese Bobtail", "Bobtail japonais", "Japanese bobtail", "Bobtail japonés", "Bobtail giapponese"],
+    ["東方貓", "Oriental", "オリエンタル", "Orientalisch Kurzhaar", "Oriental", "Kot orientalny", "Oriental", "Orientale", "Oriental Shorthair"],
+    ["德文捲毛貓", "Devon Rex", "デボンレックス", "Devon Rex", "Devon rex", "Devon rex", "Devon rex", "Devon rex"],
+]
+
+# another spelling -> the English name of its row
+DOG_WORDS = {
+    "Mixed breed": ("雑種（ミックス犬）", "雑種犬", "米克斯", "Blandras", "X-breed", "Large Mixed Breed", "Medium Mixed Breed", "Small Mixed Breed", "Cruzado", "Cruzada", "Cruce", "kruising", "Bastard", "Kundel"),
+    "German Shepherd": ("ON", "Pastor Aleman", "Owczarek niemiecki"),
+    "American Staffordshire Terrier": ("AST", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Amstaff", "Staff", "Staffordshire"),
+    "Pit Bull": ("Am Pit Bull Ter", "PIT", "Pitbull", "Pit Bull", "Pit Bull Terrier"),
+    "Staffordshire Bull Terrier": ("Staff Bull Terrier", "Staffie"),
+    "Belgian Malinois": ("Berger belge malinois", "Malinois", "Berger malinois", "BELG", "Mechelse herder", "Pastor belga malinois"),
+    "Labrador Retriever": ("LABRAD", "Labrador", "Labrador Retr"),
+    "American Bulldog": ("Amer Bulldog",),
+    "American Bully": ("American Bully XL",),
+    "Shiba Inu": ("柴", "柴犬"),
+    "Yorkshire Terrier": ("ヨークシャテリア", "Yorkshire", "Yorkie"),
+    "Siberian Husky": ("Husky siberiano",),
+    "Chihuahua": ("Chihuahua Short Coat", "Chihuahua Long Coat"),
+}
+CAT_WORDS = {
+    "Mixed breed": ("雑種（ミックス猫）", "雑種（ミックス犬）", "Mestizo", "X-breed"),
+    "European Shorthair": ("Europäisch Kurzhaar (EKH)", "EKH", "Europees korthaar", "Europese korthaar", "Europea", "Europeo", "Común", "Comun", "Común Europeo", "Común Europea", "Comun Europeo", "Européenne", "Europejska"),
+    "British Shorthair": ("BKH", "British Short Hair"),
+    "Scottish Fold": ("Scottisch Fold", "Schottische Faltohrkatze"),
+    "Domestic Shorthair": ("Domestic Short Hair (DSH)", "Domestic Shorthair (DSH)", "Domestic Short Hair", "DSH"),
+    "Siamese": ("Siamés", "Siamees", "Siames"),
+}
+
+
+def add(table, rows, words):
+    """Adds the rows that the table does not have yet, and the other spellings to the rows they belong to."""
+    known = {row[1].lower(): row for row in reversed(table)}
+    for row in rows:
+        if row[1].lower() in known:
+            known[row[1].lower()].extend(row)
+        else:
+            table.append(row)
+            known[row[1].lower()] = row
+    for name, spellings in words.items():
+        if name.lower() in known:
+            known[name.lower()].extend(spellings)
+    return [name for name in words if name.lower() not in known]

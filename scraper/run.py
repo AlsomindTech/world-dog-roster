@@ -257,7 +257,7 @@ def main():
         print(f"{n} kept records say on their card that they are not offered (any more): taken off the list", flush=True)
 
     for r in current.values():  # "5 lat", "born 2021-05-03", "Adult" ... in the one wording that the page and other programs read
-        r["age"] = ages.plain(r.get("age"), TODAY)
+        r["age"] = ages.believable(ages.plain(r.get("age"), TODAY), r.get("kind") or pick("dog", "cat"), r.get("note"))
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
     spot = spot_check(f, current, src_report, set(names))

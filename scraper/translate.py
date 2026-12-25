@@ -18,6 +18,7 @@ import time
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scraper import more_breeds  # noqa: E402
 from scraper.kinds import KINDS  # noqa: E402
 from scraper.species import CAT, OTHER, site_dir  # noqa: E402
 
@@ -337,14 +338,17 @@ OTHER_BREEDS = [
 CAT_BREEDS[1] += ["Poils courts", "Chat domestique"]
 CAT_BREEDS[3] += ["Poils longs"]
 BREEDS[0] += ["Chien croise", "Chien croisé", "Chien croisé petit", "Chien croisé moyen", "Chien croisé grand"]
+more_breeds.add(BREEDS, more_breeds.DOGS, more_breeds.DOG_WORDS)
 if CAT:
     BREEDS = CAT_BREEDS
+    more_breeds.add(BREEDS, more_breeds.CATS, more_breeds.CAT_WORDS)
 if OTHER:  # many sources write only the kind where the breed stands: "Rabbit", "Kaninchen", "Cochon d'Inde"
     BREEDS = [BREEDS[0]] + [names + sorted({part for n in names for part in re.split(r"\s*(?:/|・|、)\s*", n) if len(part) > 1} - set(names))
                             for kind, (_, names, _) in KINDS.items() if kind not in ("other", "farm", "small")]
     BREEDS[0] = BREEDS[0] + ["混種兔", "混種家兔", "混種米克斯", "米克斯"]
     BREEDS += OTHER_BREEDS
-MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|mischling|ミックス|混種|混)$", re.I)
+MIX = re.compile(r"^(.+?)[\s\-・]*(?:\(mix\)|mix(?:ed)?|mischling|ミックス|混種|混|\b(?:crois[ée]e?|kruising|cross|cruzad[oa]|x))$", re.I)
+MIX_FIRST = re.compile(r"^(?:mix|x|cross|crois[ée]e?|cruce(?: de)?|mestiz[oa](?: de)?|cruzad[oa](?: de| con)?|kruising)[\s\-]+(.+)$", re.I)  # "Mix husky"
 MIX_FMT = ["{}混種", "{} mix", "{}ミックス", "{}-Mix", "{} croisé", "{} (mieszaniec)", "{} (mestizo)", "{} (meticcio)"]
 
 
@@ -358,16 +362,36 @@ for row in BREEDS:
         BREED_KEY.setdefault(_key(name), row[:8])
 
 
+def breed_rows(text):
+    """The breeds that a text names, from the table, and whether the animal is a mix: "Labrador Retriever, Basset Hound" -> two
+    rows, True. No rows when a part of the text is not in the table."""
+    t = text.strip()
+    row = BREED_KEY.get(_key(t))
+    if row:
+        return [row], row[1] == "Mixed breed"
+    m = MIX.match(t) or MIX_FIRST.match(t)
+    base = BREED_KEY.get(_key(m.group(1))) if m else None
+    if base and base[1] != "Mixed breed":
+        return [base], True
+    parts = [p for p in re.split(r"\s*[,/×]\s*|\s+x\s+", t) if p]
+    if not 2 <= len(parts) <= 3:
+        return [], False
+    rows = []
+    for p in parts:
+        found, _ = breed_rows(p)
+        if len(found) != 1:
+            return [], False
+        rows += [r for r in found if r[1] != "Mixed breed" and r not in rows]
+    return rows or [BREED_KEY[_key("Mixed breed")]], True
+
+
 def breed_names(text):
     """The breed in every page language, or None if the breed is not in the table."""
-    row = BREED_KEY.get(_key(text))
-    if row:
-        return row
-    m = MIX.match(text.strip())
-    if m:
-        base = BREED_KEY.get(_key(m.group(1)))
-        if base and base[1] != "Mixed breed":
-            return [MIX_FMT[i].format(base[i]) for i in range(8)]
+    rows, mix = breed_rows(text)
+    if len(rows) == 1:
+        return [MIX_FMT[i].format(rows[0][i]) for i in range(8)] if mix and rows[0][1] != "Mixed breed" else rows[0]
+    if rows:
+        return [" × ".join(r[i] for r in rows) for i in range(8)]
     if OTHER:  # "Cockatiel – Pied", "Umbrella Cockatoo": the species in every language, the variety as the shelter wrote it
         m = re.fullmatch(r"(.+?) – (.+)", text.strip()) or re.fullmatch(r"([A-Z][\w&'’\- ]+?) ((?:African )?[A-Z][a-z]+)", text.strip())
         base = m and (BREED_KEY.get(_key(m.group(1))) or BREED_KEY.get(_key(m.group(2))))
@@ -382,13 +406,11 @@ def breed_info(text):
     t = (text or "").strip()
     if not t or t == "未標示":
         return "", None
-    row = BREED_KEY.get(_key(t))
-    if row:
-        return ("", True) if row[1] == "Mixed breed" else (row[1], False)
-    m = MIX.match(t)
-    if m:
-        base = BREED_KEY.get(_key(m.group(1)))
-        return (base[1] if base and base[1] != "Mixed breed" else ""), True
+    rows, mix = breed_rows(t)
+    if rows:
+        return ("" if rows[0][1] == "Mixed breed" else rows[0][1]), mix
+    if MIX.match(t):
+        return "", True
     if re.search(r"mix|cross|混|ミックス|雑種|mischling|croisé|meticcio|mestizo|mieszaniec", t, re.I):
         return "", True
     return "", None
@@ -679,6 +701,7 @@ class Engine:
             print(f"    {src}-{dst}: try without repeating failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
         for k in again:
             done[k] = unloop(sents[k], done[k])
+        done = [no_rows(a, b) for a, b in zip(sents, done)]
         joiner = "" if dst in ("zh", "ja") else " "
         out = [""] * len(texts)
         for i, x in zip(ids, done):
@@ -726,6 +749,24 @@ def unloop(src, out):
     return cut if len(re.findall(r"[^\W\d_]", cut)) >= len(re.findall(r"[^\W\d_]", src)) * (0.12 if re.search(f"[{_CJK}]", cut) else 0.35) else ""
 
 
+# the same fault with one sign, mostly at the end of a sentence: "。 。 。 。 。", "↓ ↓ ↓ ↓ ↓"
+ROW = re.compile(r"\s*([^\w\s])(?:\s*\1){3,}")
+
+
+def no_rows(src, out):
+    """The translation without rows of one sign that the text itself does not have; a mark that ends a sentence stays once."""
+    own = {m.group(1) for m in ROW.finditer(src or "")}
+
+    def one(m):
+        row, sign = re.sub(r"\s+", "", m.group(0)), m.group(1)
+        if sign in own or (sign == "." and len(row) <= 6 and row in m.group(0)):  # "!!!!" in the text; an ordinary "......"
+            return row[:6]
+        return sign if sign in "。.!?！？" else ""
+    if not out or not ROW.search(out):
+        return out
+    return re.sub(r"(?:\s*[.,。、，])+\s*。", "。", ROW.sub(one, out)).strip()
+
+
 def ok(src, out):
     """Reject output that is empty, far longer than the source, or repeats itself."""
     if not out or len(out) > 6 * len(src) + 20:
@@ -745,6 +786,8 @@ def main():
     repaired = 0
     for t, v in cache.items():  # kept translations that repeat a word are cut at once and translated again when there is time
         for lang in LANGS:
+            if v.get(lang) and v[lang] != t:
+                v[lang] = no_rows(t, v[lang])
             if v.get(lang) and v[lang] != t and loops(t, v[lang]):
                 v[lang] = unloop(t, v[lang])
                 v["redo"] = sorted(set(v.get("redo", [])) | {lang})

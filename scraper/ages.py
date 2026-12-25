@@ -58,6 +58,7 @@ def birth(text):
 def since_birth(born, today):
     """The age today of an animal born then."""
     y, mo, d = born
+    y += 2000 if y < 100 else 0  # a year typed as 0013
     now = dt.date.fromisoformat(today)
     if not 1 <= mo <= 12:
         years = now.year - y
@@ -77,6 +78,8 @@ def plain(text, today):
     if word is not None:
         return zh(word)
     born = birth(re.sub(r"^(?:推定|約|约)\s*", "", t))
+    if m := re.fullmatch(rf"((?:19|20)\d\d)\s*(?:{YEARS})", t, re.I):  # "2013 años": the year of birth in the place of the age
+        born = (int(m.group(1)), 0, 0)
     if born:
         return since_birth(born, today) or t
     if UNDER.match(t):
@@ -99,3 +102,17 @@ def plain(text, today):
     if not y and not mo and not w:  # "0 years"
         return zh("幼犬")
     return write(int(y), int(round((y - int(y)) * 12)) + int(mo) + int(w / 4.345), about)
+
+
+OLDEST = {"dog": 25, "cat": 30, "rabbit": 16, "guinea_pig": 10, "hamster": 5, "songbird": 25, "parrot": 90, "turtle": 130, "horse": 45}
+YOUNG = re.compile(r"仔犬|子犬|仔猫|子猫|강아지|\b(?:pupp(?:y|ies)|kittens?|welpen?|chiots?|chatons?|cachorr[oa]s?|cuccioli?|gattin[oi])\b|\bszczeni", re.I)
+
+
+def believable(age, kind, words=""):
+    """The age, or "" when it cannot be right: more years than this kind of animal lives, or a very old dog or cat on a card
+    that speaks of a puppy or kitten (a birthday typed with the wrong year)."""
+    m = re.match(r"約?(\d+)歲", age or "")
+    years = int(m.group(1)) if m else 0
+    if years > OLDEST.get(kind, 150) or (years >= 18 and kind in ("dog", "cat") and YOUNG.search(words or "")):
+        return ""
+    return age
