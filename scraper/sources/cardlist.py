@@ -10,7 +10,7 @@ import hashlib
 import re
 from urllib.parse import parse_qsl, urljoin, urlparse, unquote
 
-from scraper import kinds
+from scraper import forms, kinds
 from scraper.common import cards, clean
 from scraper.species import CAT as CATS, OTHER
 from scraper.words import DEAD, DEAD_LABEL, GONE  # the words for: adopted, reserved, promised, on trial, paused, dead
@@ -25,14 +25,14 @@ CAT = re.compile(r"\b(katze|kater|chat|chatte|chaton|gato|gata|gatto|gatta|kot|k
                  r"猫|고양이", re.I)
 DOG = re.compile(r"\b(hund|hündin|rüde|chien|chienne|perro|perra|cane|cagna|pies|suczka|hond|dog|puppy|welpe|chiot|"
                  r"cachorro|cucciolo|szczeni|kutya|kölyök)\w*|犬|개|강아지", re.I)
-AGE = re.compile(r"(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|éves|év)\b"
-                 r"|(\d{1,2})\s*(?:歳|才|歲|살|세)(?!\s*未)"  # "5才11ヶ月": no space after the unit
+AGE = re.compile(r"(?<!\d)(?<!\d[.,])(\d{1,2}(?:[.,]\d)?)\s*(jahre?n?|ans?|años?|anni|anno|lat[a]?|rok|roku|years?|yrs?|jaar|år|éves|év)\b"
+                 r"|(?<!\d)(\d{1,2})\s*(?:歳|才|歲|살|세)(?!\s*未)"  # "5才11ヶ月": no space after the unit
                  r"|(\d{1,2})\s*(monate?n?|mois|meses|mesi|miesi\w*|months?|maanden|månader|hónapos|hónap|か月|ヶ月|개월)",
                  re.I)
 AND_MONTHS = re.compile(r"\s*(?:,|&|and|und|en|et|y|e|i|og|och)?\s*\d{1,2}\s*(?:months?|mos?|maand(?:en)?|mois|monate?n?|miesi\w+|mies|meses|mes|mesi|mese|"
                         r"måneder|måned|månader|månad|mdr)\b|\s*\d{1,2}\s*[かヶカヵケ]月|\s*\d{1,2}\s*개월", re.I)  # "3 jaar en 4 maand", "3 years, 4 months"
-BORN = re.compile(r"(?:geb(?:oren)?\.?|né(?:e|\(e\))?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
-                  r"[\s:]*(?:am|le|el|il|w|in)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
+BORN = re.compile(r"(?:geb(?:oren|urtstag|urtsdatum)?\.?|\balter|né(?:e|\(e\))?(?:\s+(?:en|le))?|nacid[oa](?:\s+(?:en|el))?|nato|nata|ur\.|urodzon\w*|born)"
+                  r"[\s:]*(?:am|le|el|il|w|in|ca\.?)?[\s:]*((?:\d{1,2}[./-])?(?:\d{1,2}[./-])?(?:19|20)\d\d)", re.I)
 SINCE = re.compile(r"(?:im tierheim seit|bei uns seit|seit|au refuge depuis|depuis|w schronisku od|przyjęt\w* dnia|desde|"
                    r"in canile dal|dal|in het asiel sinds|sinds|in shelter since|since)\s*:?\s*"
                    r"(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})", re.I)
@@ -157,11 +157,13 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False, given=""):
+            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False, given="", facts_from=None, name_from=None):
     """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
     name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26".
     key_from_query: the dog pages differ only in the part after "?" (for example ?id=3312), so the id is made from it.
-    given: other animals only, what the list is about (see species.lists)."""
+    given: other animals only, what the list is about (see species.lists).
+    name_from: a pattern whose first group is the name in the card's text, where the headings do not hold it.
+    facts_from: the word with which the facts of a card begin, for a list where other text of the page can stand before it."""
     out = []
     tag = re.search(r"<base[^>]+href=[\"']([^\"']+)[\"']", html_text[:20000], re.I)
     if tag:  # the page says which address its relative links start from
@@ -181,10 +183,14 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
             continue  # the shelter's own card says reserved or adopted: not offered any more
         if DEAD.search(text) or any(DEAD_LABEL.match(x) for x in (c.get("strings") or []) if len(x) <= 25):
             continue  # the shelter's own card says the dog died
-        name = NAME_PREFIX.sub("", pick_name(c))
+        named = re.search(name_from, text) if name_from else None
+        name = NAME_PREFIX.sub("", named.group(1) if named else pick_name(c))
         ref = ""
         if name_fix is not None:
             name, ref = name_fix(name)
+        begin = re.search(facts_from, text) if facts_from else None
+        if begin and begin.start() > 80:  # words of the page, not of the card, stand before the animal's name
+            text = text[max(text.rfind(name, 0, begin.start()), 0):]
         f = facts(text, c.get("strings") or [], date_is_since, date_is_born)
         key = re.sub(r"[^0-9A-Za-z]+", "-", unquote(urlparse(c["link"]).path.strip("/")).split("/")[-1])[:60].strip("-")
         if key_from_query and urlparse(c["link"]).query:
@@ -196,6 +202,7 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
                "photo": photo_of(c, base) or (photo_from(c) if photo_from else ""), "link": c["link"], "note": text[:100], "since": f.get("since", "")}
         if ref:
             rec["ref"] = ref
+        forms.read(rec, idp, text)
         if OTHER:  # rabbit, parrot, tortoise ...; a card on a mixed list that only says dog or cat is left out
             rec["kind"] = kinds.kind_of(kind_texts(c, name), given, rec["breed"])
             if rec["kind"] in kinds.GENERAL and kinds.DOG_OR_CAT.search(text):

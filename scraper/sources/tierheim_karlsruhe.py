@@ -21,12 +21,8 @@ HREF = pick(r"tierheim-karlsruhe\.de/tiere/hunde(-in-pflegestellen)?/[^/]+/?$",
 
 def fetch(f):
     recs, pages = cardlist.read_pages(f, URL, HREF, cc="DE", org="Tierschutzverein Karlsruhe", place="Karlsruhe",
-                                      idp="de-karlsruhe", date_is_born=True)
+                                      idp="de-karlsruhe", date_is_born=True, name_from=r"^(.{1,60}?)\s*(?:\([^)]*\)\s*)?Steckbrief\b")
     for r in recs:
-        if r["name"].lower() == "steckbrief":
-            r["name"] = (r.get("note") or "").split(" Steckbrief")[0].strip()[:60] or r["name"]
-        if (CAT or OTHER) and (r["name"].startswith("(") or not r["name"]):  # "Billy und Monky (Freigang) Steckbrief ..."
-            r["name"] = (r.get("note") or "").split("(")[0].strip()[:60] or r["name"]
         if OTHER:  # "Tierart Kaninchen"; "Kornnatter – Kaba"
             m = re.search(r"Tierart\s+(.+?)\s+(?:Geschlecht|Anzahl|Geboren|Abgabegrund)", r.get("note") or "")
             if m:

@@ -19,6 +19,7 @@ BY_SEX = (("母", URL + "plec-samica/"), ("公", URL + "plec-samiec/"))
 
 
 def split_number(name):
+    name = re.sub(r"^Do pilnej adopcji\s+", "", name)  # "for urgent adoption" stands before the name
     m = re.match(r"^(.*?)\s*[–-]\s*(\d{3,4}/\d{2})$", name)
     return (m.group(1).strip(), m.group(2)) if m else (name, "")
 

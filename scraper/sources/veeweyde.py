@@ -20,7 +20,7 @@ if OTHER:  # small animals are listed for Brussels only
 def fetch(f):
     recs, seen = [], set()
     for place, url in LISTS:
-        part, _ = cardlist.read_pages(f, url, HREF, cc="BE", org="Veeweyde", place=place, idp="be-veeweyde")
+        part, _ = cardlist.read_pages(f, url, HREF, cc="BE", org="Veeweyde", place=place, idp="be-veeweyde", facts_from=r"\bRace\s*:")
         for r in part:
             if r["link"] not in seen:
                 seen.add(r["link"])

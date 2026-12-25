@@ -33,8 +33,7 @@ def read(html, base):
         out.append({"id": f"kr-gg-{num}", "cc": "KR", "name": name[:60], "breed": "", "sex": f["sex"], "age": "",
                     "place": clean(centre.get_text(" ")) if centre is not None else "경기도",
                     "org": "경기도 반려동물 입양센터", "status": "listed", "photo": cardlist.photo_of(c, base),
-                    "link": f"https://animal.gg.go.kr/adoption-animals/{num}", "note": clean(c.get("text"))[:100],
-                    "since": ""})
+                    "link": f"https://animal.gg.go.kr/adoption-animals/{num}", "note": "", "since": ""})  # the card holds only the name, the sex and the centre
     return out
 
 

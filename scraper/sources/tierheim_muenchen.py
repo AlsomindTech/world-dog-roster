@@ -33,6 +33,7 @@ def fetch(f):
             m = re.search(r"(?:Kleintiere|Bauernhoftiere),\s*(.+?)\s+(?:Farben?|Geschlecht|Kastriert):", r["note"] + " Farbe:")
             if m:
                 r["breed"] = m.group(1)[:60]
+            if r["breed"]:
                 r["kind"] = kinds.kind_of([r["breed"]], "", r["breed"]) or r["kind"]
     EXTRA["pages"] = pages
     if not recs and not OTHER:  # a list of other animals may be empty for a time

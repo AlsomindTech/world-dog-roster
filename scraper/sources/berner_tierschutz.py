@@ -22,7 +22,8 @@ NAME_FIX = lambda n: (n.split(':')[0].strip(), '')
 
 
 def fetch(f):
-    recs, pages = cardlist.read_pages(f, URL, HREF, cc="CH", org='Berner Tierschutz', place='Bern', idp="ch-berner", name_fix=NAME_FIX, keep=KEEP)
+    recs, pages = cardlist.read_pages(f, URL, HREF, cc="CH", org='Berner Tierschutz', place='Bern', idp="ch-berner", name_fix=NAME_FIX, keep=KEEP,
+                                      name_from=r"^(?:\w+ Tieradoption )?([^:]{2,40}): ")
     EXTRA["pages"] = pages
     if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")

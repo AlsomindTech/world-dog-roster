@@ -23,6 +23,7 @@ SEX = {"macho": "公", "hembra": "母"}
 def _age(born):
     try:
         b = dt.date.fromisoformat(born[:10])
+        b = b.replace(year=b.year + 2000) if b.year < 100 else b  # some years are typed as 0013
     except Exception:
         return ""
     days = (dt.date.today() - b).days

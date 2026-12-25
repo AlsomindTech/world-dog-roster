@@ -40,7 +40,7 @@ def parse(html_text, base, about=""):
         rec = {"id": "ch-tbb-" + re.sub(r"[^0-9A-Za-z]+", "-", link.rstrip("/").rsplit("/", 1)[-1])[:60].strip("-"), "cc": "CH",
                "name": v["name"][:60], "breed": v["r"][:60], "sex": SEX.get(v["g"][:1].lower(), "未標示"),
                "age": "" if v["a"] in ("", "Unbekannt") else v["a"], "place": "Basel", "org": "Stiftung TBB Schweiz", "status": "listed",
-               "photo": urljoin(base, v["img"]) if v["img"] else "", "link": link, "note": text[:100], "since": cardlist.iso(v["d"]) if v["d"] else ""}
+               "photo": urljoin(base, v["img"]) if v["img"] else "", "link": link, "note": "只能成對領養" if re.search(r"\bNur mit:", text) else "", "since": cardlist.iso(v["d"]) if v["d"] else ""}
         if v["s"].lower() in SIZE:
             rec["size"] = SIZE[v["s"].lower()]
         if OTHER:
