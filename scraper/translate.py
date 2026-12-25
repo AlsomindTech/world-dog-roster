@@ -82,6 +82,15 @@ FIXED = {
                            "Mieszka w schronisku na stałe; szuka stałych darczyńców",
                            "Vive en el refugio a largo plazo; busca padrinos mensuales",
                            "Vive al rifugio a lungo termine; cerca sostenitori mensili"],
+    # what the forms of single shelters say besides the facts (forms.py)
+    "目前在寄養家庭": ["目前在寄養家庭", "Living in a foster home", "預かり家庭で生活中", "Lebt auf einer Pflegestelle", "En famille d'accueil",
+                "Mieszka w domu tymczasowym", "En casa de acogida", "In affido temporaneo"],
+    "已等待很久": ["已等待很久", "Has been waiting for a long time", "長い間、家族を待っています", "Wartet schon lange", "Attend depuis longtemps",
+              "Od dawna czeka na dom", "Lleva mucho tiempo esperando", "Aspetta da molto tempo"],
+    "需要有經驗的飼主": ["需要有經驗的飼主", "Needs an experienced owner", "飼育経験のある方を希望", "Braucht erfahrene Halter", "Adoptant expérimenté souhaité",
+                 "Wymaga doświadczonego opiekuna", "Necesita un adoptante con experiencia", "Richiede un proprietario esperto"],
+    "只能成對領養": ["只能成對領養", "Only adopted together with a partner", "2匹一緒の譲渡のみ", "Vermittlung nur zu zweit", "Adoption par deux uniquement",
+               "Adopcja tylko w parze", "Solo se adopta en pareja", "Adozione solo in coppia"],
     "緊急": ["緊急", "Urgent", "緊急", "Dringend", "Urgent", "Pilne", "Urgente", "Urgente"],
     "可與小孩同住": ["可與小孩同住", "Good with children", "子どもと暮らせます", "Verträglich mit Kindern", "S’entend avec les enfants",
                "Dobry dla dzieci", "Compatible con niños", "Va d’accordo con i bambini"],
@@ -373,7 +382,7 @@ def breed_rows(text):
     base = BREED_KEY.get(_key(m.group(1))) if m else None
     if base and base[1] != "Mixed breed":
         return [base], True
-    parts = [p for p in re.split(r"\s*[,/×]\s*|\s+x\s+", t) if p]
+    parts = [p for p in re.split(r"\s*[,/×]\s*|\s+(?:x|crois[ée]e?)\s+", t, flags=re.I) if p]
     if not 2 <= len(parts) <= 3:
         return [], False
     rows = []
@@ -401,14 +410,18 @@ def breed_names(text):
     return None
 
 
+GROUPS = ("Molosser", "Hound", "Ratter", "Shepherd", "Griffon", "Laika", "Braque", "Livestock Guardian Dog", "Terrier", "Spaniel", "Cattle Dog")
+
+
 def breed_info(text):
     """(standard English breed name or "", mix: True / False / None when unknown), from the table above."""
     t = (text or "").strip()
     if not t or t == "未標示":
         return "", None
     rows, mix = breed_rows(t)
-    if rows:
-        return ("" if rows[0][1] == "Mixed breed" else rows[0][1]), mix
+    if rows:  # of two breeds the one that says more: "Molosser x Labrador" -> Labrador Retriever
+        name = next((r[1] for r in rows if r[1] not in GROUPS), rows[0][1])
+        return ("" if name == "Mixed breed" else name), mix
     if MIX.match(t):
         return "", True
     if re.search(r"mix|cross|混|ミックス|雑種|mischling|croisé|meticcio|mestizo|mieszaniec", t, re.I):
