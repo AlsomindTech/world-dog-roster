@@ -83,14 +83,19 @@ TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  
 ADOPTED_KEEP_DAYS = 30
 
 
-def list_says_none(f):
-    """Whether the page that was read last says in words that there are no such animals now."""
+def page_words(f):
+    """What the page that was read last shows, as plain text."""
     if f.page is None:
-        return False
+        return ""
     soup = BeautifulSoup(f.page.text, "lxml")
     for x in soup(["script", "style", "template", "noscript"]):
         x.decompose()
-    return says_none(clean(soup.get_text(" ")), pick("dog", "cat", "other"))
+    return clean(soup.get_text(" "))
+
+
+def list_says_none(f):
+    """Whether that page says in words that there are no such animals now."""
+    return says_none(page_words(f), pick("dog", "cat", "other"))
 
 
 def load_prev():
@@ -162,8 +167,10 @@ def main():
                 f.page = None
                 recs = mod.fetch(f)
             except RuntimeError as e:
-                if not re.fullmatch(r"no [\w ]+ parsed", str(e)) or not list_says_none(f):
+                if not re.fullmatch(r"no [\w ]+ parsed", str(e)):
                     raise
+                if not list_says_none(f):  # the report then tells what the site showed instead of its list
+                    raise RuntimeError(f"{e}; the page ({len(f.page.text) if f.page is not None else 0} characters) shows: {page_words(f)[:160]}") from None
                 recs = []
             finally:
                 f.share = False
