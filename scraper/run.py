@@ -28,13 +28,15 @@ import time
 from urllib.parse import urlparse
 import traceback
 
+from bs4 import BeautifulSoup
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper import ages, kinds, ownpage  # noqa: E402
-from scraper.common import Fetcher  # noqa: E402
+from scraper.common import Fetcher, clean  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
-from scraper.words import SPONSOR, not_offered  # noqa: E402
+from scraper.words import SPONSOR, not_offered, says_none  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath(os.environ.get("SITE_DIR") or os.path.join(ROOT, "site"))
@@ -79,6 +81,16 @@ TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()  
 # A dog that was on our list and that the source then clearly marks as adopted stays on the page with an
 # "adopted" label for this many days. Dogs that only disappear, or were already adopted when first read, are hidden.
 ADOPTED_KEEP_DAYS = 30
+
+
+def list_says_none(f):
+    """Whether the page that was read last says in words that there are no such animals now."""
+    if f.page is None:
+        return False
+    soup = BeautifulSoup(f.page.text, "lxml")
+    for x in soup(["script", "style", "template", "noscript"]):
+        x.decompose()
+    return says_none(clean(soup.get_text(" ")), pick("dog", "cat", "other"))
 
 
 def load_prev():
@@ -147,9 +159,17 @@ def main():
             mod = importlib.import_module(f"scraper.sources.{name}")
             f.share = bool(getattr(mod, "SHARED", False))
             try:
+                f.page = None
                 recs = mod.fetch(f)
+            except RuntimeError as e:
+                if not re.fullmatch(r"no [\w ]+ parsed", str(e)) or not list_says_none(f):
+                    raise
+                recs = []
             finally:
                 f.share = False
+            none_now = not recs and list_says_none(f)  # the list itself says that there are none: they have all found a home
+            if none_now:
+                print(f"[{name}] the list says that it has no animals now", flush=True)
             ok_recs, ids = [], set()
             kind = "help" if getattr(mod, "LIST", "") == "help" else "adopt"
             by_words = check_words(recs) if kind != "help" else 0
@@ -187,9 +207,9 @@ def main():
                     r["tier"] = 1 if r.get("photo") else 2
                 ok_recs.append(r)
             before = sum(1 for v in prev.values() if v.get("src") == name)
-            if not fresh and before >= 50 and len(ids) < before * 0.5:  # judged on everything read, before date limits
+            if not fresh and not none_now and before >= 50 and len(ids) < before * 0.5:  # judged on everything read, before date limits
                 raise RuntimeError(f"count fell from {before} to {len(ids)}; treated as a failed read")
-            if OTHER and before >= 5 and not ids:  # short lists: they may be empty for a time, but not from one day to the next
+            if OTHER and before >= 5 and not ids and not none_now:  # short lists: they may be empty for a time, but not from one day to the next
                 raise RuntimeError(f"no animal read, {before} the day before; treated as a failed read")
             for r in ok_recs:
                 current[r["id"]] = r
@@ -257,6 +277,8 @@ def main():
         print(f"{n} kept records say on their card that they are not offered (any more): taken off the list", flush=True)
 
     for r in current.values():  # "5 lat", "born 2021-05-03", "Adult" ... in the one wording that the page and other programs read
+        if (r.get("since") or "") > TODAY:  # a typing error on the site: "in the shelter since 2029-08-28"
+            r["since"] = ""
         r["age"] = ages.believable(ages.plain(r.get("age"), TODAY), r.get("kind") or pick("dog", "cat"), r.get("note"))
 
     # ---- spot check: open a few dogs' own pages and photos per source ----

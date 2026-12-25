@@ -22,6 +22,7 @@ class Fetcher:
         self.delay = delay
         self.timeout = timeout
         self.last = {}
+        self.page = None
         self.robots = {}
         self.robots_status = {}
         self.rules = {}  # base -> [(allow, pattern)] for our group, read the RFC 9309 way
@@ -110,6 +111,8 @@ class Fetcher:
                 if r.status_code in (429, 500, 502, 503, 504) and i < retries:
                     time.sleep(10 * (i + 1))
                     continue
+                if r.status_code == 200 and not kw.get("stream"):
+                    self.page = r  # the last page read: a list that shows no animal may say so in words (run.py)
                 if share and r.status_code == 200:
                     os.makedirs(self.shared_dir, exist_ok=True)
                     with open(self._shared_file(url), "wb") as fh:

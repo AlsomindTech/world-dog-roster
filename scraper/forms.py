@@ -46,8 +46,8 @@ FORMS = {
     "pl-azyltorun": r"@ Wiek: .+? Poznaj mnie bliżej \w+",
     "pl-krakow": r"@ [\d.]+ (?:Pies|Kot)(?: Dowiedz się więcej)?",
     "pl-paluch": r"(?P<urgent>Do pilnej adopcji )?(?:@(?: – \d+/\d+)?|\d+/\d+)(?: Rasa: (?P<breed>.*?))?(?: Wiek: .+)?",
-    "pl-poznan": rf"@ \d+ (?:Wiek: .+? )?(?:Waga: {KG})?(?P<urgent> ?Do pilnej adopcji)?",
-    "pl-wroclaw": r"@ Nr\. ewid\. \S+ W schronisku od: [\d.\- ]+(?:r\. )?ZOBACZ",
+    "pl-poznan": rf"@ (?:\d+ )?(?:Wiek: .+? )?(?:Waga: {KG})?(?P<urgent> ?Do pilnej adopcji)?",
+    "pl-wroclaw": r"(?:Możliwość wirtualnej adopcji )?@ Nr\. ewid\. (?:\S+ )?W schronisku od: [\d.\- ]*(?:r\. )?ZOBACZ",
     "se-hundstallet": r"(?:♥ )?(?:(?P<long>Har suttit länge) |Veckans vovve )?(?:Ev text till bild )?@ (?:Stamtavla )?(?P<neutered>Kastrerad )?(?:Stamtavla )?Ras: (?P<breed>.+?) Ålder: .+? Kön: [\w, ]+? "
                       r"Plats: (?P<place>.+?) Läs mer om .+",
     "us-apa": r"@ APA-A-\d+ Learn More (?:\d+ Years? ?)?(?:\d+ Months? ?)?(?:Male|Female|Unknown) (?P<breed>.+?)(?: (?:(?P<foster>(?:In )?Foster)|TLAC|Tarrytown|Sunset Valley|Transport Hub.*))?",

@@ -99,3 +99,23 @@ AGE_WORDS = {
     **dict.fromkeys(("senior", "sénior", "mayor", "anziano", "anziana"), "老犬"),
     **dict.fromkeys(("unknown", "unbekannt", "inconnu", "noage", "no age"), ""),
 }
+
+
+ANIMALS = r"動物|animals?|pets?|tiere?|animaux|animales|animali|zwierząt|dieren|djur|dyr|동물"
+KIND = {"dog": r"犬|狗|dogs?|pupp(?:y|ies)|hunde?|chiens?|perros?|cani|psów|psa|honden|hundar|개|강아지",
+        "cat": r"猫|貓|cats?|kittens?|katzen?|chats?|gatos?|gatti|kotów|kota|katten|poezen|katter|katte|고양이", "other": r"rabbits?|birds?|kaninchen|kleintiere?|lapins?|konijnen|うさぎ|鳥"}
+
+
+def says_none(text, species):
+    """Whether a list page says in words that it has no such animals now ("現在、譲渡している猫はいません")."""
+    a = f"(?:{ANIMALS}|{KIND[species]})"
+    now_de = r"(?:derzeit|momentan|zurzeit|zur\s+zeit|aktuell|im\s+moment)"
+    return re.search(
+        rf"現在[^。]{{0,25}}{a}[はが][^。]{{0,12}}(?:いません|おりません|ありません|ございません)|{a}[はが]現在[^。]{{0,8}}(?:いません|おりません|ありません|ございません)|"
+        rf"(?:目前|現在|暫時)[^。]{{0,12}}(?:沒有|没有|無)[^。]{{0,12}}{a}|(?:현재|등록된)[^.]{{0,15}}{a}[^.]{{0,10}}없습니다|"
+        rf"\bno\s+{a}\s+(?:are\s+)?(?:currently|at\s+(?:the|this)\s+moment|at\s+present|right\s+now|available|(?:looking\s+)?for\s+adoption)|"
+        rf"\bcurrently\s+(?:have\s+)?no\s+{a}\b|\b{now_de}\b[^.]{{0,40}}\bkeine?\s+{a}\b|\bkeine?\s+{a}\s+(?:in\s+der\s+vermittlung|zur\s+vermittlung)|"
+        rf"\baucune?\s+{a}\s+(?:n.est|disponible|à\s+l.adoption|pour\s+le\s+moment|actuellement)|\bpas\s+de\s+{a}\s+(?:à\s+l.adoption\s+)?(?:pour\s+le\s+moment|actuellement)|"
+        rf"\b(?:momenteel|op\s+dit\s+moment)\b[^.]{{0,30}}\bgeen\s+{a}\b|\bno\s+hay\s+{a}\b[^.]{{0,30}}(?:momento|actualmente|disponibles|adopci[óo]n)|"
+        rf"\b(?:al\s+momento|attualmente)\s+(?:non\s+ci\s+sono|nessun)\s+{a}\b|\b(?:obecnie|aktualnie|chwilowo)\b[^.]{{0,30}}\b(?:brak|nie\s+ma|nie\s+mamy)\b[^.]{{0,20}}\b{a}",
+        text or "", re.I) is not None
