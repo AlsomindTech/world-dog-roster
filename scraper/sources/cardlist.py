@@ -157,11 +157,13 @@ def facts(text, strings=(), date_is_since=False, date_is_born=False):
 
 
 def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words=False, keep=None, name_fix=None,
-            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False, given="", facts_from=None, name_from=None):
-    """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more);
+            date_is_since=False, date_is_born=False, photo_from=None, key_from_query=False, given="", facts_from=None, name_from=None, all_dogs=False):
+    """keep(card) -> False leaves a card out (a shelter's own sign that the dog is not offered any more); it may also take
+    words out of the card's "text" and "strings" that every card of the list carries;
     name_fix(name) -> (name, ref) splits a name like "Pchełka – 0725/26".
     key_from_query: the dog pages differ only in the part after "?" (for example ?id=3312), so the id is made from it.
     given: other animals only, what the list is about (see species.lists).
+    all_dogs: the list holds dogs only, so a card that speaks of a cat ("lives well with a cat") is a dog's card too.
     name_from: a pattern whose first group is the name in the card's text, where the headings do not hold it.
     facts_from: the word with which the facts of a card begin, for a list where other text of the page can stand before it."""
     out = []
@@ -169,12 +171,12 @@ def records(html_text, base, href_re, *, cc, org, place, idp, dogs_only_by_words
     if tag:  # the page says which address its relative links start from
         base = urljoin(base, tag.group(1))
     for c in cards(html_text, base, href_re, stop_at=SEARCH_FIELDS if OTHER else "").values():
-        text = c.get("text") or ""
         if keep is not None and not keep(c):
             continue
+        text = c.get("text") or ""
         # the dog run leaves out cards that say cat; the cat run reads lists that hold cats only (a dog word on a
         # cat's card usually says whether the cat lives well with dogs)
-        if CAT.search(text) and not DOG.search(text) and not CATS and not OTHER:
+        if CAT.search(text) and not DOG.search(text) and not CATS and not OTHER and not all_dogs:
             continue
         if dogs_only_by_words and not OTHER and not (CAT if CATS else DOG).search(text):
             continue

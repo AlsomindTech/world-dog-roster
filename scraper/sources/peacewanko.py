@@ -13,6 +13,7 @@ COMPLETE = True
 EXTRA = {}
 HREF = r"wanko-satooya\.peace-winds\.org/wanko/d-\d+/?$"
 PAGE = "https://wanko-satooya.peace-winds.org/wanko/page/{n}/"
+LABELS = ("NEW", "卒業しました", "相談中", "トレーニング中")
 NOT_OFFERED = ("family", "soudan", "sotsugyo", "graduat")
 
 
@@ -23,15 +24,16 @@ def still_offered(card):
         if any(x in classes for x in NOT_OFFERED):
             return False
         node, up = node.parent, up + 1
+    # every card carries the same status labels, hidden by the page unless they are this dog's; they are not read
+    card["strings"] = [x for x in card.get("strings") or [] if x not in LABELS]
+    card["text"] = re.sub(r"^(?:(?:%s)\s*)+" % "|".join(LABELS), "", card.get("text") or "")
     return True
 
 
 def fetch(f):
     recs, pages = cardlist.read_pages(f, URL, HREF, page_url=PAGE, max_pages=80, cc="JP", org="ピースワンコ・ジャパン",
-                                      place="広島", idp="jp-peacewanko", keep=still_offered)
+                                      place="広島", idp="jp-peacewanko", keep=still_offered, all_dogs=True)
     EXTRA["pages"] = pages
-    for r in recs:  # every card carries the same hidden status labels; they are not this dog's status
-        r["note"] = re.sub(r"^(NEW\s*)?(卒業しました\s*)?(相談中\s*)?(トレーニング中\s*)?", "", r["note"]).strip()
     if not recs:
         raise RuntimeError("no dogs parsed")
     return recs
