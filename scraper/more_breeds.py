@@ -107,6 +107,9 @@ DOGS = [
     ["萊卡犬", "Laika", "ライカ", "Laika", "Laïka", "Łajka", "Laika", "Laika"],
     ["藍色加斯科涅獵犬", "Bleu de Gascogne", "ブルー・ド・ガスコーニュ", "Bleu de Gascogne", "Bleu de Gascogne", "Bleu de Gascogne", "Azul de Gascuña", "Bleu de Gascogne", "Bleu de gascogne grand", "Grand bleu de gascogne"],
     ["坎高犬", "Kangal", "カンガール", "Kangal", "Kangal", "Kangal", "Kangal", "Kangal", "Anatolian Shepherd", "Berger d'anatolie", "Anatolian Shepherd Dog"],
+    ["德國硬毛指示犬", "German Wirehaired Pointer", "ジャーマン・ワイヤーヘアード・ポインター", "Deutsch Drahthaar", "Chien d'arrêt allemand à poil dur", "Wyżeł niemiecki szorstkowłosy", "Braco alemán de pelo duro",
+     "Bracco tedesco a pelo duro", "Drahthaar"],
+    ["大陸鬥牛犬", "Continental Bulldog", "コンチネンタル・ブルドッグ", "Continental Bulldog", "Bouledogue continental", "Buldog kontynentalny", "Bulldog continental", "Bulldog continentale", "Continental Bulldogge"],
 ]
 
 CATS = [
@@ -132,7 +135,7 @@ CATS = [
 DOG_WORDS = {
     "Mixed breed": ("雑種（ミックス犬）", "雑種犬", "米克斯", "Blandras", "X-breed", "Large Mixed Breed", "Medium Mixed Breed", "Small Mixed Breed", "Cruzado", "Cruzada", "Cruce", "Mestiza", "kruising", "Bastard", "Kundel"),
     "German Shepherd": ("ON", "Pastor Aleman", "Owczarek niemiecki"),
-    "American Staffordshire Terrier": ("AST", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Amstaff", "Amstaf", "Staff", "Staffordshire", "Staffordshire terrier americain", "Staffie americain"),
+    "American Staffordshire Terrier": ("AST", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Am. Stafford", "Amstaff", "Amstaf", "Staff", "Staffordshire", "Staffordshire terrier americain", "Staffie americain"),
     "Pit Bull": ("Am Pit Bull Ter", "PIT", "Pitbull", "Pit Bull", "Pit Bull Terrier"),
     "Staffordshire Bull Terrier": ("Staff Bull Terrier", "Staffie"),
     "Belgian Malinois": ("Berger belge malinois", "Malinois", "Berger malinois", "BELG", "Malinois Belgian Shepherd", "Mechelse herder", "Pastor belga malinois"),
