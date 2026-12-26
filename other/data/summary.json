@@ -1,0 +1,1940 @@
+{
+ "updated": "2026-12-26T20:51:15+00:00",
+ "date": "2026-12-27",
+ "full_run": "2026-12-27",
+ "full_run_at": "2026-12-26T20:51:15+00:00",
+ "total": 1682,
+ "adopted_shown": 0,
+ "help_total": 14,
+ "tier2_total": 21,
+ "tier3_total": 18,
+ "game": {
+  "level1": 1696,
+  "level2": 20,
+  "sample": 996,
+  "adopted": 0,
+  "level3": 18,
+  "excluded_sources": []
+ },
+ "new_today": 4,
+ "events_today": {
+  "adopted": 0,
+  "left": 8,
+  "reserved": 0,
+  "hidden": 0
+ },
+ "countries": [
+  {
+   "cc": "BE",
+   "name": "比利時",
+   "count": 0,
+   "status": {
+    "listed": 604
+   },
+   "files": [
+    "BE-0.json"
+   ],
+   "sources": [
+    "adopteereendier",
+    "veeweyde"
+   ]
+  },
+  {
+   "cc": "US",
+   "name": "美國",
+   "count": 512,
+   "status": {
+    "listed": 501,
+    "available": 11
+   },
+   "files": [
+    "US-0.json"
+   ],
+   "sources": [
+    "ebr_oregon",
+    "kingcounty",
+    "mickaboo",
+    "montgomery",
+    "rescueme"
+   ]
+  },
+  {
+   "cc": "FR",
+   "name": "法國",
+   "count": 411,
+   "status": {
+    "listed": 411
+   },
+   "files": [
+    "FR-0.json"
+   ],
+   "sources": [
+    "secondechance",
+    "spa_lyon"
+   ]
+  },
+  {
+   "cc": "DE",
+   "name": "德國",
+   "count": 144,
+   "status": {
+    "listed": 144
+   },
+   "files": [
+    "DE-0.json"
+   ],
+   "sources": [
+    "koeln_zollstock",
+    "tierheim_bremen",
+    "tierheim_hamburg",
+    "tierheim_karlsruhe",
+    "tierheim_muenchen"
+   ]
+  },
+  {
+   "cc": "TW",
+   "name": "台灣",
+   "count": 114,
+   "status": {
+    "listed": 114
+   },
+   "files": [
+    "TW-0.json"
+   ],
+   "sources": [
+    "loverabbit"
+   ]
+  },
+  {
+   "cc": "PL",
+   "name": "波蘭",
+   "count": 110,
+   "status": {
+    "listed": 110
+   },
+   "files": [
+    "PL-0.json"
+   ],
+   "sources": [
+    "azyl_torun",
+    "kroliki",
+    "poznan",
+    "wroclaw"
+   ]
+  },
+  {
+   "cc": "DK",
+   "name": "丹麥",
+   "count": 96,
+   "status": {
+    "listed": 96
+   },
+   "files": [
+    "DK-0.json"
+   ],
+   "sources": [
+    "dyrenes"
+   ]
+  },
+  {
+   "cc": "GB",
+   "name": "英國",
+   "count": 79,
+   "status": {
+    "listed": 79
+   },
+   "files": [
+    "GB-0.json"
+   ],
+   "sources": [
+    "redwings",
+    "woodgreen",
+    "worldhorsewelfare"
+   ]
+  },
+  {
+   "cc": "JP",
+   "name": "日本",
+   "count": 65,
+   "status": {
+    "listed": 65
+   },
+   "files": [
+    "JP-0.json"
+   ],
+   "sources": [
+    "nagano",
+    "tsubasa"
+   ]
+  },
+  {
+   "cc": "CA",
+   "name": "加拿大",
+   "count": 59,
+   "status": {
+    "listed": 59
+   },
+   "files": [
+    "CA-0.json"
+   ],
+   "sources": [
+    "calgary_humane",
+    "montreal_spca",
+    "ottawa_humane",
+    "rabbitrescue_ca",
+    "toronto_humane"
+   ]
+  },
+  {
+   "cc": "AT",
+   "name": "奧地利",
+   "count": 45,
+   "status": {
+    "listed": 45
+   },
+   "files": [
+    "AT-0.json"
+   ],
+   "sources": [
+    "salzburg",
+    "tierschutz_austria",
+    "tirol"
+   ]
+  },
+  {
+   "cc": "NZ",
+   "name": "紐西蘭",
+   "count": 0,
+   "status": {
+    "listed": 31
+   },
+   "files": [
+    "NZ-0.json"
+   ],
+   "sources": [
+    "cat_spca_nz"
+   ]
+  },
+  {
+   "cc": "IE",
+   "name": "愛爾蘭",
+   "count": 0,
+   "status": {
+    "listed": 22
+   },
+   "files": [
+    "IE-0.json"
+   ],
+   "sources": [
+    "cat_nspca"
+   ]
+  },
+  {
+   "cc": "HK",
+   "name": "香港",
+   "count": 22,
+   "status": {
+    "listed": 22
+   },
+   "files": [
+    "HK-0.json"
+   ],
+   "sources": [
+    "spca_hk"
+   ]
+  },
+  {
+   "cc": "CH",
+   "name": "瑞士",
+   "count": 18,
+   "status": {
+    "listed": 21
+   },
+   "files": [
+    "CH-0.json"
+   ],
+   "sources": [
+    "berner_tierschutz",
+    "tbb_basel"
+   ]
+  },
+  {
+   "cc": "ES",
+   "name": "西班牙",
+   "count": 6,
+   "status": {
+    "listed": 6
+   },
+   "files": [
+    "ES-0.json"
+   ],
+   "sources": [
+    "anaa"
+   ]
+  },
+  {
+   "cc": "AU",
+   "name": "澳洲",
+   "count": 1,
+   "status": {
+    "listed": 1
+   },
+   "files": [
+    "AU-0.json"
+   ],
+   "sources": [
+    "sydney_dch"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "taiwan_moa",
+   "name": "農業部 動物認領養公開資料（全台公立收容所）",
+   "url": "https://data.gov.tw/dataset/85903",
+   "list": "adopt",
+   "ok": false,
+   "count": 0,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.moa.gov.tw', port=443): Max retries exceeded with url: /Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL&$top=1000&$skip=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.moa.gov.tw', port=443) at 0x7f549e248140>, 'Connection to data.moa.gov.tw timed o",
+   "seconds": 75,
+   "extra": {}
+  },
+  {
+   "id": "loverabbit",
+   "name": "社團法人台灣愛兔協會（台灣 台北、高雄）",
+   "url": "https://www.loverabbit.org/products/all/1",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 114,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 735,
+   "read": "2026-12-27",
+   "countries": [
+    "TW"
+   ],
+   "extra": {
+    "台北": 13,
+    "高雄": 13,
+    "listed": 132,
+    "states": {
+     "已開放領養": 104,
+     "限定資格領養": 10,
+     "未開放領養": 9,
+     "幼兔不送養": 9
+    },
+    "page_not_read": 0
+   },
+   "kinds": {
+    "rabbit": 103,
+    "guinea_pig": 11
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cuddly",
+   "name": "CUDDLY（收容所為傷病動物募醫療費）",
+   "url": "https://cuddly.com/campaigns",
+   "ok": true,
+   "list": "help",
+   "help_count": 14,
+   "complete": true,
+   "count": 14,
+   "tier2": 0,
+   "tier3": 18,
+   "too_old": 13,
+   "max_age_days": 180,
+   "max_update_age_days": null,
+   "seconds": 3,
+   "read": "2026-12-27",
+   "countries": [
+    "US",
+    "XX"
+   ],
+   "extra": {
+    "pages": 4
+   },
+   "kinds": {
+    "other": 18,
+    "horse": 13,
+    "rabbit": 1
+   },
+   "kinds_not_listed": {
+    "other": 8,
+    "donkey": 1,
+    "squirrel": 1,
+    "lizard": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "montgomery",
+   "name": "Montgomery County, MD 政府公開資料 Adoptable Pets",
+   "url": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 5,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "kinds": {
+    "turtle": 3,
+    "rabbit": 2
+   },
+   "kinds_not_listed": {
+    "quail": 5,
+    "chicken": 5
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "5/5",
+    "passed": true
+   }
+  },
+  {
+   "id": "kingcounty",
+   "name": "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的其他動物）",
+   "url": "https://kingcounty.gov/en/dept/executive-services/animals-pets-pests/regional-animal-services",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 6,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "kinds": {
+    "rabbit": 6
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "6/6",
+    "passed": true
+   }
+  },
+  {
+   "id": "rescueme",
+   "name": "Rescue Me!（美國各州，個人與救援團體刊登）",
+   "url": "https://rabbit.rescueme.org/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": false,
+   "count": 162,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 37,
+   "max_age_days": 180,
+   "max_update_age_days": null,
+   "seconds": 450,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "extra": {
+    "failed": [],
+    "missing": [],
+    "capped_at_250": []
+   },
+   "kinds": {
+    "rabbit": 113,
+    "parrot": 19,
+    "guinea_pig": 12,
+    "turtle": 12,
+    "horse": 5,
+    "songbird": 1
+   },
+   "kinds_not_listed": {
+    "lizard": 20,
+    "chinchilla": 7,
+    "farm": 5,
+    "snake": 4,
+    "rat": 3,
+    "pigeon": 2,
+    "chicken": 2,
+    "goose": 1,
+    "sheep": 1,
+    "cow": 1,
+    "goat": 1,
+    "ferret": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "secondechance",
+   "name": "Seconde Chance（法國，各收容所與救援團體自己刊登）",
+   "url": "https://www.secondechance.org/adoption?species%5B0%5D=3",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 408,
+   "tier2": 1,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 32,
+   "read": "2026-12-27",
+   "countries": [
+    "FR"
+   ],
+   "extra": {
+    "pages": 19
+   },
+   "kinds": {
+    "rabbit": 317,
+    "guinea_pig": 90,
+    "songbird": 2
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "adopteereendier",
+   "name": "adopteereendier.be（比利時 法蘭德斯 政府登錄的收容所）",
+   "url": "https://www.adopteereendier.be/konijnen-en-knaagdieren",
+   "list": "adopt",
+   "ok": false,
+   "count": 597,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.adopteereendier.be', port=443): Max retries exceeded with url: /konijnen-en-knaagdieren (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.adopteereendier.be', port=443) at 0x7f549d7e25a0>, 'Connection to www.adopteereendier.be timed out. (connect timeout=60)'))",
+   "seconds": 230,
+   "extra": {}
+  },
+  {
+   "id": "dyrenes",
+   "name": "Dyrenes Beskyttelse（丹麥）",
+   "url": "https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B1141%5D=1141",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 96,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 23,
+   "read": "2026-12-27",
+   "countries": [
+    "DK"
+   ],
+   "extra": {
+    "pages": 7
+   },
+   "kinds": {
+    "guinea_pig": 31,
+    "rabbit": 29,
+    "parrot": 23,
+    "turtle": 8,
+    "hamster": 3,
+    "songbird": 2
+   },
+   "kinds_not_listed": {
+    "chinchilla": 3,
+    "chicken": 3,
+    "pigeon": 1,
+    "fish": 1,
+    "snake": 1
+   },
+   "pages_opened_for_kind": 6,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_muenchen",
+   "name": "Tierheim München（德國 慕尼黑）",
+   "url": "https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/kleintiere",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 58,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 46,
+    "parrot": 11,
+    "guinea_pig": 1
+   },
+   "kinds_not_listed": {
+    "chinchilla": 2,
+    "degu": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_hamburg",
+   "name": "Hamburger Tierschutzverein（德國 漢堡）",
+   "url": "https://www.hamburger-tierschutzverein.de/tiervermittlung/kleintiere",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 35,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 23,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 9
+   },
+   "kinds": {
+    "rabbit": 24,
+    "parrot": 7,
+    "turtle": 3,
+    "songbird": 1
+   },
+   "kinds_not_listed": {
+    "chicken": 9,
+    "snake": 7,
+    "pigeon": 6,
+    "lizard": 4,
+    "rat": 1,
+    "mouse": 1,
+    "invertebrate": 1
+   },
+   "pages_opened_for_kind": 2,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_bremen",
+   "name": "Bremer Tierschutzverein（德國 不來梅）",
+   "url": "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/44.html?cHash=c594b13bdf6e17d59fef822870438397",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 26,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 11,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 4
+   },
+   "kinds": {
+    "rabbit": 15,
+    "turtle": 8,
+    "parrot": 3
+   },
+   "kinds_not_listed": {
+    "snake": 6,
+    "chinchilla": 1,
+    "quail": 1,
+    "goat": 1,
+    "pig": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_karlsruhe",
+   "name": "Tierheim Karlsruhe（德國 卡爾斯魯爾）",
+   "url": "https://www.tierheim-karlsruhe.de/kleintiere/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 14,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 7,
+    "turtle": 6,
+    "guinea_pig": 1
+   },
+   "kinds_not_listed": {
+    "snake": 3,
+    "chinchilla": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "koeln_zollstock",
+   "name": "Tierheim Köln-Zollstock（德國 科隆）",
+   "url": "https://www.tierheim-koeln-zollstock.de/tiervermittlung/kleintiere/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 11,
+   "tier2": 1,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 5,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "kinds": {
+    "parrot": 5,
+    "rabbit": 3,
+    "songbird": 2,
+    "guinea_pig": 1,
+    "turtle": 1
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "6/7",
+    "passed": true,
+    "why": [
+     "photo 404 text/html; charset=UTF-8"
+    ]
+   }
+  },
+  {
+   "id": "tierschutz_austria",
+   "name": "Tierschutz Austria（奧地利 維也納）",
+   "url": "https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/?animalGroup=SonstigeTiere&animalFrom=0&animalTo=25",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 29,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 43,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "parrot": 15,
+    "turtle": 6,
+    "horse": 2,
+    "songbird": 2,
+    "hamster": 2,
+    "guinea_pig": 1,
+    "rabbit": 1
+   },
+   "kinds_not_listed": {
+    "lizard": 6,
+    "snake": 5,
+    "pig": 4,
+    "fish": 4,
+    "mouse": 3,
+    "degu": 1,
+    "pigeon": 1,
+    "rat": 1,
+    "hedgehog": 1,
+    "cow": 1,
+    "duck": 1,
+    "chicken": 1,
+    "quail": 1,
+    "sheep": 1,
+    "chinchilla": 1,
+    "goat": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tirol",
+   "name": "Tierschutzverein für Tirol 1881（奧地利 提洛邦 因斯布魯克）",
+   "url": "https://www.tierschutzverein-tirol.at/andere-tiere-adoptieren/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 14,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 9,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 2
+   },
+   "kinds": {
+    "rabbit": 5,
+    "turtle": 4,
+    "parrot": 3,
+    "songbird": 2
+   },
+   "kinds_not_listed": {
+    "rat": 2,
+    "snake": 2,
+    "mouse": 1,
+    "chicken": 1,
+    "chinchilla": 1
+   },
+   "pages_opened_for_kind": 3,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "salzburg",
+   "name": "Tierheim Salzburg（奧地利 薩爾斯堡）",
+   "url": "https://tierheim-salzburg.at/searches",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 2,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 2
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "2/2",
+    "photos": "2/2",
+    "passed": true
+   }
+  },
+  {
+   "id": "berner_tierschutz",
+   "name": "Berner Tierschutz（瑞士 伯恩）",
+   "url": "https://www.bernertierschutz.ch/tierzentrum/tiervermittlung/tieradoption/liste-kleintiere/",
+   "list": "adopt",
+   "ok": false,
+   "count": 3,
+   "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "seconds": 32,
+   "extra": {}
+  },
+  {
+   "id": "tbb_basel",
+   "name": "Stiftung TBB Schweiz（瑞士 巴塞爾）",
+   "url": "https://www.tbb.ch/tierheim/tiervermittlung/tiervermittlung-voegel/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 18,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 8,
+   "read": "2026-12-27",
+   "countries": [
+    "CH"
+   ],
+   "extra": {
+    "voegel": 12,
+    "hasenartige": 0,
+    "nagetiere": 1,
+    "reptilien": 6,
+    "taken": 3
+   },
+   "kinds": {
+    "parrot": 8,
+    "turtle": 5,
+    "songbird": 4,
+    "guinea_pig": 1
+   },
+   "kinds_not_listed": {
+    "lizard": 1
+   },
+   "pages_opened_for_kind": 1,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "veeweyde",
+   "name": "Veeweyde（比利時 布魯塞爾、圖爾奈）",
+   "url": "https://www.veeweyde.be/nos-rongeurs/",
+   "list": "adopt",
+   "ok": false,
+   "count": 8,
+   "error": "RuntimeError: no animal read, 8 the day before; treated as a failed read",
+   "seconds": 2,
+   "extra": {
+    "Bruxelles": 0
+   }
+  },
+  {
+   "id": "spa_lyon",
+   "name": "SPA de Lyon et du Sud-Est（法國 里昂）",
+   "url": "https://www.spa-lyon.org/les-animaux/les-animaux-a-brignais/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 3,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "FR"
+   ],
+   "extra": {
+    "Brignais": 2,
+    "Dompierre-sur-Veyle": 1
+   },
+   "kinds": {
+    "rabbit": 3
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "3/3",
+    "photos": "3/3",
+    "passed": true
+   }
+  },
+  {
+   "id": "poznan",
+   "name": "Schronisko dla zwierząt w Poznaniu（波蘭 波茲南）",
+   "url": "https://schronisko.com/zwierzeta/?_f=1&_gatunek=inny",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 2,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 2
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "2/2",
+    "photos": "2/2",
+    "passed": true
+   }
+  },
+  {
+   "id": "wroclaw",
+   "name": "Schronisko dla Bezdomnych Zwierząt we Wrocławiu（波蘭 弗羅茨瓦夫）",
+   "url": "https://schroniskowroclaw.pl/gatunek-zwierzecia/inne/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 2,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 3,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 2
+   },
+   "kinds_not_listed": {
+    "pig": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "2/2",
+    "photos": "2/2",
+    "passed": true
+   }
+  },
+  {
+   "id": "kroliki",
+   "name": "Stowarzyszenie Pomocy Królikom（波蘭，兔子救援協會）",
+   "url": "https://www.kroliki.net/pl/adopcje/lista/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 89,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 14,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 89
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "azyl_torun",
+   "name": "Fundacja Azyl Dla Królików（波蘭 托倫，兔子收容所）",
+   "url": "https://azyl.torun.pl/kroliki-oczekujace-na-adopcje/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 17,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 3,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 18
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   },
+   "label_on_own_page": "2026-12-27",
+   "own_pages": {
+    "opened": 18,
+    "say_not_offered": 1,
+    "page_gone": 0,
+    "not_read": 0,
+    "labels": {
+     "Status: Adopcja w toku": 1
+    }
+   }
+  },
+  {
+   "id": "anaa",
+   "name": "ANAA Asociación Nacional Amigos de los Animales（西班牙 馬德里）",
+   "url": "https://www.anaaweb.org/otros-animales-en-adopcion",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 6,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 24,
+   "read": "2026-12-27",
+   "countries": [
+    "ES"
+   ],
+   "extra": {
+    "pages": 1,
+    "listed": 17,
+    "page_gone": 0,
+    "page_not_answered": 0
+   },
+   "kinds": {
+    "rabbit": 6
+   },
+   "kinds_not_listed": {
+    "chicken": 4,
+    "pig": 3,
+    "sheep": 2,
+    "goat": 2
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "6/6",
+    "photos": "6/6",
+    "passed": true
+   },
+   "label_on_own_page": "2026-12-24",
+   "own_pages": {
+    "opened": 6,
+    "say_not_offered": 0,
+    "page_gone": 0,
+    "not_read": 0,
+    "labels": {}
+   }
+  },
+  {
+   "id": "woodgreen",
+   "name": "Woodgreen Pets Charity（英國 劍橋郡）",
+   "url": "https://woodgreen.org.uk/pets/?species=rabbit",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 12,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 22,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "kinds": {
+    "guinea_pig": 7,
+    "rabbit": 5
+   },
+   "kinds_not_listed": {
+    "rat": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "manytears",
+   "name": "Many Tears Animal Rescue（英國 威爾斯）",
+   "url": "https://www.manytearsrescue.org/adopt/other-animals/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 0
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "worldhorsewelfare",
+   "name": "World Horse Welfare（英國，馬匹救援）",
+   "url": "https://www.worldhorsewelfare.org/rehome/search",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 64,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 16,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 5
+   },
+   "kinds": {
+    "horse": 64
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "redwings",
+   "name": "Redwings Horse Sanctuary（英國，馬匹救援）",
+   "url": "https://www.redwings.org.uk/support-us/rehome-a-rescued-horse",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 3,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "horse": 3
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "3/3",
+    "photos": "3/3",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_nspca",
+   "name": "NSPCA（愛爾蘭 都柏林）",
+   "url": "https://nspca.ie/adopt-a-pet/adopt-a-small-animal/",
+   "list": "adopt",
+   "ok": false,
+   "count": 22,
+   "error": "RuntimeError: no animal read, 22 the day before; treated as a failed read",
+   "seconds": 3,
+   "extra": {
+    "pages": 0
+   }
+  },
+  {
+   "id": "austin_pets",
+   "name": "Austin Pets Alive!（美國 德州 奧斯汀）",
+   "url": "https://www.austinpetsalive.org/adopt/other-animals",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": false,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 0
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "ebr_oregon",
+   "name": "Exotic Bird Rescue of Oregon（美國 奧勒岡州，鳥類救援）",
+   "url": "https://www.ebroregon.org/our-birds",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 33,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "parrot": 32,
+    "songbird": 1
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "toronto_humane",
+   "name": "Toronto Humane Society（加拿大 多倫多）",
+   "url": "https://www.torontohumanesociety.com/smallpet-adopt-process/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 8,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 6,
+    "parrot": 2
+   },
+   "kinds_not_listed": {
+    "rat": 3
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "calgary_humane",
+   "name": "Calgary Humane Society（加拿大 卡加利）",
+   "url": "https://www.calgaryhumane.ca/adopt/exotics/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 16,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 11,
+    "guinea_pig": 3,
+    "songbird": 2
+   },
+   "kinds_not_listed": {
+    "chicken": 3,
+    "snake": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   },
+   "own_pages": {
+    "opened": 16,
+    "say_not_offered": 0,
+    "page_gone": 0,
+    "not_read": 0,
+    "labels": {}
+   }
+  },
+  {
+   "id": "montreal_spca",
+   "name": "Montreal SPCA（加拿大 蒙特婁）",
+   "url": "https://www.spca.com/en/adoption/rabbits-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 20,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 7,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "kinds": {
+    "rabbit": 11,
+    "hamster": 4,
+    "guinea_pig": 4,
+    "parrot": 1
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "ottawa_humane",
+   "name": "Ottawa Humane Society（加拿大 渥太華）",
+   "url": "https://www.ottawahumane.ca/adopt/small-animals-birds-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 3,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 3
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "3/3",
+    "photos": "3/3",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_spca_nz",
+   "name": "SPCA New Zealand（紐西蘭）",
+   "url": "https://www.spca.nz/adopt?species=small-animals",
+   "list": "adopt",
+   "ok": false,
+   "count": 31,
+   "error": "PermissionError: site refused this runner (robots.txt answered 403); will retry next run",
+   "seconds": 1,
+   "extra": {}
+  },
+  {
+   "id": "sydney_dch",
+   "name": "Sydney Dogs and Cats Home（澳洲 雪梨）",
+   "url": "https://sydneydogsandcatshome.org/adopt/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 1,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "AU"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "kinds": {
+    "rabbit": 1
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "1/1",
+    "photos": "1/1",
+    "passed": true
+   }
+  },
+  {
+   "id": "ark",
+   "name": "アニマルレフュージ関西 ARK（日本 大阪、東京）",
+   "url": "https://arkbark.net/adopt/others/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 1,
+    "with_details": 0
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_asahikawa",
+   "name": "旭川市動物愛護センター あにまある（日本 北海道旭川）",
+   "url": "https://www.douaicenter.jp/animal/list/transfer/other",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 0
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "tsubasa",
+   "name": "認定NPO法人 TSUBASA（日本 埼玉縣，鳥類救援）",
+   "url": "https://www.tsubasa.ne.jp/foster-bird/mtb-entry/small/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 63,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 12,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "small": 29,
+    "medium": 6,
+    "big": 28,
+    "requests_stopped": 5
+   },
+   "kinds": {
+    "parrot": 57,
+    "songbird": 6
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "nagano",
+   "name": "長野県動物愛護センター（日本 長野縣）",
+   "url": "https://www.pref.nagano.lg.jp/dobutsuaigo/joto/inu-neko/syoudoubutsu.html",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 2,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "kinds": {
+    "rabbit": 2
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "2/2",
+    "photos": "2/2",
+    "passed": true
+   }
+  },
+  {
+   "id": "kara",
+   "name": "동물권행동 카라 KARA（韓國 首爾）",
+   "url": "https://ekara.org/kams/adopt?status=%EC%9E%85%EC%96%91%EA%B0%80%EB%8A%A5",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 21
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "gyeonggi",
+   "name": "경기도 동물보호복지 플랫폼（韓國 京畿道）",
+   "url": "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=E&srchSttus=1&srchCnter=",
+   "list": "adopt",
+   "ok": false,
+   "count": 0,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='animal.gg.go.kr', port=443): Max retries exceeded with url: /adoption-animals?srchAnimalSe=E&srchSttus=1&srchCnter= (Caused by ConnectTimeoutError(<HTTPSConnection(host='animal.gg.go.kr', port=443) at 0x7f549cef5d00>, 'Connection to animal.gg.go.kr timed out. (connect timeo",
+   "seconds": 230,
+   "extra": {}
+  },
+  {
+   "id": "spca_hk",
+   "name": "Hong Kong SPCA 香港愛護動物協會",
+   "url": "https://www.spca.org.hk/adoption/animals-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 22,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 83,
+   "read": "2026-12-27",
+   "countries": [
+    "HK"
+   ],
+   "extra": {
+    "listed": 28,
+    "on_hold": 0,
+    "page_not_read": 0
+   },
+   "kinds": {
+    "turtle": 12,
+    "rabbit": 6,
+    "guinea_pig": 2,
+    "parrot": 2
+   },
+   "kinds_not_listed": {
+    "snake": 5,
+    "rat": 1
+   },
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "spca_sg",
+   "name": "SPCA Singapore（新加坡）",
+   "url": "https://spca.org.sg/services/adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 5,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "listed": 0
+   },
+   "kinds": {},
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "mickaboo",
+   "name": "Mickaboo Companion Bird Rescue（美國 加州，鳥類救援）",
+   "url": "https://mickaboo.org/birds",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 306,
+   "tier2": 18,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 377,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "extra": {
+    "listed": 329,
+    "hospice": 7,
+    "states": {
+     "Currently in Foster Care": 329
+    },
+    "page_not_read": 0
+   },
+   "kinds": {
+    "parrot": 299,
+    "songbird": 25
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "7/7",
+    "passed": true
+   }
+  },
+  {
+   "id": "rabbitrescue_ca",
+   "name": "Rabbit Rescue Inc.（加拿大 安大略，兔子救援）",
+   "url": "https://rabbitrescue.ca/adopt/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 12,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 15,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "listed": 12,
+    "page_not_read": 0
+   },
+   "kinds": {
+    "rabbit": 12
+   },
+   "kinds_not_listed": {},
+   "pages_opened_for_kind": 0,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  }
+ ],
+ "requests": 1486,
+ "state_version": 2,
+ "kinds": {
+  "rabbit": 849,
+  "parrot": 470,
+  "guinea_pig": 165,
+  "horse": 87,
+  "turtle": 68,
+  "songbird": 48,
+  "hamster": 9
+ }
+}

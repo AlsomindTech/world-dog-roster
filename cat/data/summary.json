@@ -1,0 +1,1926 @@
+{
+ "updated": "2026-12-26T19:54:53+00:00",
+ "date": "2026-12-27",
+ "full_run": "2026-12-27",
+ "full_run_at": "2026-12-26T19:54:53+00:00",
+ "total": 15084,
+ "adopted_shown": 0,
+ "help_total": 543,
+ "tier2_total": 78,
+ "tier3_total": 68,
+ "game": {
+  "level1": 15627,
+  "level2": 78,
+  "sample": 1000,
+  "adopted": 0,
+  "level3": 68,
+  "excluded_sources": []
+ },
+ "new_today": 90,
+ "events_today": {
+  "adopted": 0,
+  "left": 112,
+  "reserved": 5,
+  "hidden": 0
+ },
+ "countries": [
+  {
+   "cc": "FR",
+   "name": "法國",
+   "count": 10066,
+   "status": {
+    "listed": 10066
+   },
+   "files": [
+    "FR-0.json",
+    "FR-1.json",
+    "FR-2.json",
+    "FR-3.json",
+    "FR-4.json",
+    "FR-5.json"
+   ],
+   "sources": [
+    "bardot",
+    "secondechance",
+    "spa_lyon"
+   ]
+  },
+  {
+   "cc": "JP",
+   "name": "日本",
+   "count": 1924,
+   "status": {
+    "listed": 1924
+   },
+   "files": [
+    "JP-0.json"
+   ],
+   "sources": [
+    "ark",
+    "cat_asahikawa",
+    "cat_hamamatsu",
+    "cat_kumamoto",
+    "cat_neco_republic",
+    "cat_okinawa",
+    "chibawan",
+    "omusubi"
+   ]
+  },
+  {
+   "cc": "US",
+   "name": "美國",
+   "count": 1721,
+   "status": {
+    "listed": 1712,
+    "available": 33
+   },
+   "files": [
+    "US-0.json"
+   ],
+   "sources": [
+    "austin_pets",
+    "kingcounty",
+    "montgomery",
+    "rescueme"
+   ]
+  },
+  {
+   "cc": "BE",
+   "name": "比利時",
+   "count": 43,
+   "status": {
+    "listed": 795
+   },
+   "files": [
+    "BE-0.json"
+   ],
+   "sources": [
+    "adopteereendier",
+    "sanscollier",
+    "veeweyde"
+   ]
+  },
+  {
+   "cc": "PL",
+   "name": "波蘭",
+   "count": 509,
+   "status": {
+    "listed": 509
+   },
+   "files": [
+    "PL-0.json"
+   ],
+   "sources": [
+    "krakow",
+    "napaluchu",
+    "poznan",
+    "wroclaw"
+   ]
+  },
+  {
+   "cc": "ES",
+   "name": "西班牙",
+   "count": 242,
+   "status": {
+    "listed": 178,
+    "available": 64
+   },
+   "files": [
+    "ES-0.json"
+   ],
+   "sources": [
+    "anaa",
+    "malaga",
+    "zaragoza"
+   ]
+  },
+  {
+   "cc": "NZ",
+   "name": "紐西蘭",
+   "count": 0,
+   "status": {
+    "listed": 168
+   },
+   "files": [
+    "NZ-0.json"
+   ],
+   "sources": [
+    "cat_spca_nz"
+   ]
+  },
+  {
+   "cc": "DE",
+   "name": "德國",
+   "count": 124,
+   "status": {
+    "listed": 124
+   },
+   "files": [
+    "DE-0.json"
+   ],
+   "sources": [
+    "koeln_zollstock",
+    "tierheim_bremen",
+    "tierheim_hamburg",
+    "tierheim_karlsruhe",
+    "tierheim_muenchen"
+   ]
+  },
+  {
+   "cc": "DK",
+   "name": "丹麥",
+   "count": 105,
+   "status": {
+    "listed": 105
+   },
+   "files": [
+    "DK-0.json"
+   ],
+   "sources": [
+    "dyrenes"
+   ]
+  },
+  {
+   "cc": "GB",
+   "name": "英國",
+   "count": 74,
+   "status": {
+    "listed": 74
+   },
+   "files": [
+    "GB-0.json"
+   ],
+   "sources": [
+    "battersea",
+    "cat_uspca",
+    "woodgreen"
+   ]
+  },
+  {
+   "cc": "KR",
+   "name": "韓國",
+   "count": 57,
+   "status": {
+    "listed": 65
+   },
+   "files": [
+    "KR-0.json"
+   ],
+   "sources": [
+    "gyeonggi",
+    "kara"
+   ]
+  },
+  {
+   "cc": "HK",
+   "name": "香港",
+   "count": 65,
+   "status": {
+    "listed": 65
+   },
+   "files": [
+    "HK-0.json"
+   ],
+   "sources": [
+    "spca_hk"
+   ]
+  },
+  {
+   "cc": "SG",
+   "name": "新加坡",
+   "count": 0,
+   "status": {
+    "listed": 38
+   },
+   "files": [
+    "SG-0.json"
+   ],
+   "sources": [
+    "spca_sg"
+   ]
+  },
+  {
+   "cc": "CA",
+   "name": "加拿大",
+   "count": 36,
+   "status": {
+    "listed": 36
+   },
+   "files": [
+    "CA-0.json"
+   ],
+   "sources": [
+    "calgary_humane",
+    "montreal_spca",
+    "toronto_humane"
+   ]
+  },
+  {
+   "cc": "AT",
+   "name": "奧地利",
+   "count": 26,
+   "status": {
+    "listed": 26
+   },
+   "files": [
+    "AT-0.json"
+   ],
+   "sources": [
+    "salzburg",
+    "tierschutz_austria",
+    "tirol"
+   ]
+  },
+  {
+   "cc": "TW",
+   "name": "台灣",
+   "count": 23,
+   "status": {
+    "listed": 23
+   },
+   "files": [
+    "TW-0.json"
+   ],
+   "sources": [
+    "doghome",
+    "spca_tw"
+   ]
+  },
+  {
+   "cc": "CH",
+   "name": "瑞士",
+   "count": 16,
+   "status": {
+    "listed": 19
+   },
+   "files": [
+    "CH-0.json"
+   ],
+   "sources": [
+    "berner_tierschutz",
+    "tbb_basel"
+   ]
+  },
+  {
+   "cc": "AU",
+   "name": "澳洲",
+   "count": 18,
+   "status": {
+    "listed": 18
+   },
+   "files": [
+    "AU-0.json"
+   ],
+   "sources": [
+    "sydney_dch"
+   ]
+  },
+  {
+   "cc": "IE",
+   "name": "愛爾蘭",
+   "count": 0,
+   "status": {
+    "listed": 15
+   },
+   "files": [
+    "IE-0.json"
+   ],
+   "sources": [
+    "cat_nspca"
+   ]
+  },
+  {
+   "cc": "IL",
+   "name": "IL",
+   "count": 14,
+   "status": {
+    "listed": 14
+   },
+   "files": [
+    "IL-0.json"
+   ],
+   "sources": [
+    "cat_spca_il"
+   ]
+  },
+  {
+   "cc": "SE",
+   "name": "瑞典",
+   "count": 12,
+   "status": {
+    "listed": 12
+   },
+   "files": [
+    "SE-0.json"
+   ],
+   "sources": [
+    "cat_katthem"
+   ]
+  },
+  {
+   "cc": "NL",
+   "name": "荷蘭",
+   "count": 9,
+   "status": {
+    "listed": 9
+   },
+   "files": [
+    "NL-0.json"
+   ],
+   "sources": [
+    "utrecht"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "id": "taiwan_moa",
+   "name": "農業部 動物認領養公開資料（全台公立收容所）",
+   "url": "https://data.gov.tw/dataset/85903",
+   "list": "adopt",
+   "ok": false,
+   "count": 0,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='data.moa.gov.tw', port=443): Max retries exceeded with url: /Service/OpenData/TransService.aspx?UnitId=QcbUEzN6E6DL&$top=1000&$skip=0 (Caused by ConnectTimeoutError(<HTTPSConnection(host='data.moa.gov.tw', port=443) at 0x7f88647ef3e0>, 'Connection to data.moa.gov.tw timed o",
+   "seconds": 76,
+   "extra": {}
+  },
+  {
+   "id": "spca_tw",
+   "name": "Taiwan SPCA 台灣防止虐待動物協會",
+   "url": "https://www.spca.org.tw/help/rehoming",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 11,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "TW"
+   ],
+   "extra": {
+    "dogs": 11
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "doghome",
+   "name": "中華民國流浪動物花園協會",
+   "url": "https://www.doghome.org.tw/all_stories.php",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 12,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "TW"
+   ],
+   "extra": {
+    "dogs": 12,
+    "others_skipped": 15
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "artt",
+   "name": "台灣動物緊急救援小組（傷病犬醫療個案）",
+   "url": "https://www.savedogs.org/index.php/RescueFollowups",
+   "ok": true,
+   "list": "help",
+   "help_count": 6,
+   "complete": true,
+   "count": 6,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "TW"
+   ],
+   "extra": {
+    "cases": 6
+   },
+   "spot_check": {
+    "pages": "6/6",
+    "photos": "6/6",
+    "passed": true
+   }
+  },
+  {
+   "id": "montgomery",
+   "name": "Montgomery County, MD 政府公開資料 Adoptable Pets",
+   "url": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 19,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "kingcounty",
+   "name": "King County, WA 政府公開資料 Lost, found, adoptable pets（只取可認養的貓）",
+   "url": "https://kingcounty.gov/en/dept/executive-services/animals-pets-pests/regional-animal-services",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 14,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "zaragoza",
+   "name": "Centro Municipal de Protección Animal de Zaragoza（西班牙 薩拉戈薩 市政府開放資料）",
+   "url": "https://www.zaragoza.es/sede/portal/proteccion-animal/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 64,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "ES"
+   ],
+   "extra": {
+    "total_animals": 185
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "rescueme",
+   "name": "Rescue Me!（美國各州，個人與救援團體刊登）",
+   "url": "https://cat.rescueme.org/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": false,
+   "count": 1688,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 459,
+   "max_age_days": 180,
+   "max_update_age_days": null,
+   "seconds": 67,
+   "read": "2026-12-27",
+   "countries": [
+    "US"
+   ],
+   "extra": {
+    "failed": [],
+    "missing": [],
+    "capped_at_250": []
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "7/8",
+    "passed": true,
+    "why": [
+     "photo 404 image/gif"
+    ]
+   }
+  },
+  {
+   "id": "cuddly",
+   "name": "CUDDLY（收容所為傷病貓募醫療費）",
+   "url": "https://cuddly.com/campaigns",
+   "ok": true,
+   "list": "help",
+   "help_count": 529,
+   "complete": true,
+   "count": 529,
+   "tier2": 0,
+   "tier3": 68,
+   "too_old": 156,
+   "max_age_days": 180,
+   "max_update_age_days": null,
+   "seconds": 40,
+   "read": "2026-12-27",
+   "countries": [
+    "US",
+    "XX",
+    "MX"
+   ],
+   "extra": {
+    "pages": 38
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "battersea",
+   "name": "Battersea Dogs & Cats Home（英國）",
+   "url": "https://www.battersea.org.uk/cats/cat-rehoming-gallery",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 57,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 7,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "ark",
+   "name": "アニマルレフュージ関西 ARK（日本 大阪、東京）",
+   "url": "https://arkbark.net/adopt/cat/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 33,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 54,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 2,
+    "with_details": 0
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "kara",
+   "name": "동물권행동 카라 KARA（韓國 首爾）",
+   "url": "https://ekara.org/kams/adopt?status=%EC%9E%85%EC%96%91%EA%B0%80%EB%8A%A5",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 57,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "KR"
+   ],
+   "extra": {
+    "pages": 21
+   },
+   "not_offered_by_words": 1,
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "gyeonggi",
+   "name": "경기도 동물보호복지 플랫폼（韓國 京畿道）",
+   "url": "https://animal.gg.go.kr/adoption-animals?srchAnimalSe=C&srchSttus=1&srchCnter=",
+   "list": "adopt",
+   "ok": false,
+   "count": 8,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='animal.gg.go.kr', port=443): Max retries exceeded with url: /adoption-animals?srchAnimalSe=C&srchSttus=1&srchCnter= (Caused by ConnectTimeoutError(<HTTPSConnection(host='animal.gg.go.kr', port=443) at 0x7f8863f21490>, 'Connection to animal.gg.go.kr timed out. (connect timeo",
+   "seconds": 230,
+   "extra": {}
+  },
+  {
+   "id": "gunma",
+   "name": "群馬県動物愛護センター（日本 群馬縣）",
+   "url": "https://www.pref.gunma.jp/page/710676.html",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "page_updated": "2026-12-24"
+   },
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_muenchen",
+   "name": "Tierheim München（德國 慕尼黑）",
+   "url": "https://tierschutzverein-muenchen.de/tiervermittlung/tierheim/katzen",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 45,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_hamburg",
+   "name": "Hamburger Tierschutzverein（德國 漢堡）",
+   "url": "https://www.hamburger-tierschutzverein.de/tiervermittlung/katzen",
+   "ok": true,
+   "list": "both",
+   "help_count": 8,
+   "complete": true,
+   "count": 32,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 7,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 4
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_bremen",
+   "name": "Bremer Tierschutzverein（德國 不來梅）",
+   "url": "https://www.bremer-tierschutzverein.de/tiervermittlung/unsere-tiere/tierart/1.html?cHash=1a540fb478897f8fdfe67bf9980317db",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 26,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 3,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierheim_karlsruhe",
+   "name": "Tierheim Karlsruhe（德國 卡爾斯魯爾）",
+   "url": "https://www.tierheim-karlsruhe.de/katzen/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 10,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "koeln_zollstock",
+   "name": "Tierheim Köln-Zollstock（德國 科隆）",
+   "url": "https://www.tierheim-koeln-zollstock.de/tiervermittlung/katzen/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 19,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "DE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tierschutz_austria",
+   "name": "Tierschutz Austria（奧地利 維也納）",
+   "url": "https://www.tierschutz-austria.at/tiervermittlung/unsere-tiere/?animalGroup=Katze&animalFrom=0&animalTo=25",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 15,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 46,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tirol",
+   "name": "Tierschutzverein für Tirol 1881（奧地利 提洛邦 因斯布魯克）",
+   "url": "https://www.tierschutzverein-tirol.at/katze-adoptieren/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 10,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "salzburg",
+   "name": "Tierheim Salzburg（奧地利 薩爾斯堡）",
+   "url": "https://tierheim-salzburg.at/searches?search=cat",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 1,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "AT"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "1/1",
+    "photos": "1/1",
+    "passed": true
+   }
+  },
+  {
+   "id": "berner_tierschutz",
+   "name": "Berner Tierschutz（瑞士 伯恩）",
+   "url": "https://www.bernertierschutz.ch/tierzentrum/tiervermittlung/tieradoption/liste-katzen/",
+   "list": "adopt",
+   "ok": false,
+   "count": 3,
+   "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+   "seconds": 32,
+   "extra": {}
+  },
+  {
+   "id": "adopteereendier",
+   "name": "adopteereendier.be（比利時 法蘭德斯 政府登錄的收容所）",
+   "url": "https://www.adopteereendier.be/katten",
+   "list": "adopt",
+   "ok": false,
+   "count": 744,
+   "error": "ConnectTimeout: HTTPSConnectionPool(host='www.adopteereendier.be', port=443): Max retries exceeded with url: /katten (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.adopteereendier.be', port=443) at 0x7f8863801c10>, 'Connection to www.adopteereendier.be timed out. (connect timeout=60)'))",
+   "seconds": 230,
+   "extra": {}
+  },
+  {
+   "id": "sanscollier",
+   "name": "Sans Collier（比利時 瓦隆）",
+   "url": "https://www.sanscollier.be/chats-a-adopter/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 43,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "BE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "veeweyde",
+   "name": "Veeweyde（比利時 布魯塞爾、圖爾奈）",
+   "url": "https://www.veeweyde.be/nos-chats/",
+   "list": "adopt",
+   "ok": false,
+   "count": 8,
+   "error": "RuntimeError: no dogs parsed; the page (12186 characters) shows: One moment, please... Loader Please wait while your request is being verified...",
+   "seconds": 3,
+   "extra": {
+    "Bruxelles": 0,
+    "Tournai": 0
+   }
+  },
+  {
+   "id": "utrecht",
+   "name": "Dierenasiel Utrecht（荷蘭 烏特勒支）",
+   "url": "https://www.dierenasielutrecht.nl/katten/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 9,
+   "tier2": 2,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "NL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "7/7",
+    "passed": true
+   }
+  },
+  {
+   "id": "dyrenes",
+   "name": "Dyrenes Beskyttelse（丹麥）",
+   "url": "https://www.dyrenesbeskyttelse.dk/adopter-et-dyr?species%5B1139%5D=1139",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 105,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 9,
+   "read": "2026-12-27",
+   "countries": [
+    "DK"
+   ],
+   "extra": {
+    "pages": 5
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "spa_lyon",
+   "name": "SPA de Lyon et du Sud-Est（法國 里昂）",
+   "url": "https://www.spa-lyon.org/les-animaux/les-animaux-a-brignais/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 25,
+   "tier2": 1,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "FR"
+   ],
+   "extra": {
+    "Brignais": 20,
+    "Dompierre-sur-Veyle": 6
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "7/7",
+    "passed": true
+   }
+  },
+  {
+   "id": "bardot",
+   "name": "Fondation Brigitte Bardot（法國）",
+   "url": "https://adoption.fondationbrigittebardot.fr/adopter-un-chat.php?a=de_0_a_3_ans",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 611,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 84,
+   "read": "2026-12-27",
+   "countries": [
+    "FR"
+   ],
+   "extra": {
+    "de_0_a_3_ans": 611,
+    "de_4_a_9_ans": 611,
+    "de_plus_de_9_ans": 611
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "secondechance",
+   "name": "Seconde Chance（法國，各收容所與救援團體自己刊登）",
+   "url": "https://www.secondechance.org/adoption?species%5B0%5D=2",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 9430,
+   "tier2": 72,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 649,
+   "read": "2026-12-27",
+   "countries": [
+    "FR"
+   ],
+   "extra": {
+    "pages": 403
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "napaluchu",
+   "name": "Schronisko na Paluchu（波蘭 華沙）",
+   "url": "https://napaluchu.waw.pl/zwierzeta/koty-do-adopcji/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 135,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 9,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "with_sex": 141
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   },
+   "label_on_own_page": "2026-12-27",
+   "own_pages": {
+    "opened": 141,
+    "say_not_offered": 6,
+    "page_gone": 0,
+    "not_read": 0,
+    "labels": {
+     "Na ten moment kot nie do adopcji": 6
+    }
+   }
+  },
+  {
+   "id": "krakow",
+   "name": "Schronisko dla Bezdomnych Zwierząt w Krakowie（波蘭 克拉科夫）",
+   "url": "https://www.schronisko.krakow.pl/adoptuj/?f_type=kot",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 212,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 49,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 18
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "wroclaw",
+   "name": "Schronisko dla Bezdomnych Zwierząt we Wrocławiu（波蘭 弗羅茨瓦夫）",
+   "url": "https://schroniskowroclaw.pl/gatunek-zwierzecia/koty/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 50,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 9,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 5
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "poznan",
+   "name": "Schronisko dla zwierząt w Poznaniu（波蘭 波茲南）",
+   "url": "https://schronisko.com/zwierzeta/?_f=1&_gatunek=kot",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 112,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "PL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "anaa",
+   "name": "ANAA Asociación Nacional Amigos de los Animales（西班牙 馬德里）",
+   "url": "https://www.anaaweb.org/gatos-en-adopcion",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 144,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 196,
+   "read": "2026-12-27",
+   "countries": [
+    "ES"
+   ],
+   "extra": {
+    "pages": 1,
+    "listed": 144,
+    "page_gone": 0,
+    "page_not_answered": 0
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "malaga",
+   "name": "Protectora de Animales y Plantas de Málaga（西班牙 馬拉加）",
+   "url": "https://www.protectoramalaga.com/gatos-en-adopcion/1/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 34,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 63,
+   "read": "2026-12-27",
+   "countries": [
+    "ES"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "woodgreen",
+   "name": "Woodgreen Pets Charity（英國 劍橋郡）",
+   "url": "https://woodgreen.org.uk/adoption-and-rehoming/adopt-a-rescue-cat/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 10,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "edch",
+   "name": "Edinburgh Dog and Cat Home（英國 愛丁堡）",
+   "url": "https://edch.org.uk/cats/cats-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 0,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [],
+   "extra": {
+    "pages": 0
+   },
+   "spot_check": {
+    "pages": "0/0",
+    "photos": "0/0",
+    "passed": true
+   }
+  },
+  {
+   "id": "austin_pets",
+   "name": "Austin Pets Alive!（美國 德州 奧斯汀）",
+   "url": "https://www.austinpetsalive.org/adopt/cats",
+   "list": "adopt",
+   "ok": false,
+   "count": 24,
+   "error": "RuntimeError: no dogs parsed; the page (12270 characters) shows: One moment, please... Loader Please wait while your request is being verified...",
+   "seconds": 0,
+   "extra": {
+    "pages": 0
+   }
+  },
+  {
+   "id": "toronto_humane",
+   "name": "Toronto Humane Society（加拿大 多倫多）",
+   "url": "https://www.torontohumanesociety.com/adoption-and-rehoming/adopt/cats/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 9,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "calgary_humane",
+   "name": "Calgary Humane Society（加拿大 卡加利）",
+   "url": "https://www.calgaryhumane.ca/adopt/cats/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 15,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 0,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   },
+   "own_pages": {
+    "opened": 15,
+    "say_not_offered": 0,
+    "page_gone": 0,
+    "not_read": 0,
+    "labels": {}
+   }
+  },
+  {
+   "id": "sydney_dch",
+   "name": "Sydney Dogs and Cats Home（澳洲 雪梨）",
+   "url": "https://sydneydogsandcatshome.org/adopt/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 18,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "AU"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "lost_dogs_home",
+   "name": "The Lost Dogs' Home（澳洲 墨爾本）",
+   "url": "https://dogshome.com/adopt/?type=cat",
+   "list": "adopt",
+   "ok": false,
+   "count": 0,
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://dogshome.com/adopt/?type=cat",
+   "seconds": 0,
+   "extra": {}
+  },
+  {
+   "id": "chibawan",
+   "name": "ちばわん（日本 千葉）",
+   "url": "https://chibawan.net/catdetailscat/cat/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 44,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 5,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "omusubi",
+   "name": "OMUSUBI お結び（日本，保護團體自己刊登，只取貓）",
+   "url": "https://omusubi.petokoto.com/search/type-cats",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 1058,
+   "tier2": 3,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 110,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 82,
+    "taken": 117,
+    "cards_not_read": 438
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_nspca",
+   "name": "NSPCA（愛爾蘭 都柏林）",
+   "url": "https://nspca.ie/adopt-a-pet/adopt-a-cat/",
+   "list": "adopt",
+   "ok": false,
+   "count": 15,
+   "error": "RuntimeError: no cats parsed; the page (0 characters) shows: ",
+   "seconds": 1,
+   "extra": {
+    "pages": 0
+   }
+  },
+  {
+   "id": "cat_uspca",
+   "name": "Ulster SPCA（英國 北愛爾蘭）",
+   "url": "https://uspca.co.uk/adopt-a-pet/meet-our-cats",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 7,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "GB"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "7/7",
+    "photos": "7/7",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_spca_il",
+   "name": "SPCA Israel צער בעלי חיים（以色列 特拉維夫）",
+   "url": "https://spca.co.il/%d7%90%d7%99%d7%9e%d7%95%d7%a6%d7%99%d7%9d/animal_type-cat/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 14,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 4,
+   "read": "2026-12-27",
+   "countries": [
+    "IL"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_okinawa",
+   "name": "沖縄県動物愛護管理センター（日本 沖繩縣）",
+   "url": "https://www.aniwel-pref.okinawa/animals/transfer/cats",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 13,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_kumamoto",
+   "name": "熊本県動物愛護（日本 熊本縣）",
+   "url": "https://www.kumamoto-doubutuaigo.jp/animals/index/type_id:2/animal_id:2",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 54,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 5,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 3
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_asahikawa",
+   "name": "旭川市動物愛護センター あにまある（日本 北海道旭川）",
+   "url": "https://www.douaicenter.jp/animal/list/transfer/cat",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 8,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_hamamatsu",
+   "name": "浜松市動物愛護教育センター（日本 靜岡縣濱松）",
+   "url": "https://www.hama-aikyou.jp/jouto/cat/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 9,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_katthem",
+   "name": "Stockholms Katthem（瑞典 斯德哥爾摩）",
+   "url": "https://www.katthemmet.nu/katter",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 12,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "SE"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "cat_spca_nz",
+   "name": "SPCA New Zealand（紐西蘭）",
+   "url": "https://www.spca.nz/adopt?species=cats",
+   "list": "adopt",
+   "ok": false,
+   "count": 168,
+   "error": "PermissionError: site refused this runner (robots.txt answered 403); will retry next run",
+   "seconds": 1,
+   "extra": {}
+  },
+  {
+   "id": "cat_neco_republic",
+   "name": "ネコリパブリック（日本 岐阜、東京等地）",
+   "url": "https://www.neco-republic.jp/cat?cat_enrollment=enrollment",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 705,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 89,
+   "read": "2026-12-27",
+   "countries": [
+    "JP"
+   ],
+   "extra": {
+    "pages": 24
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "tbb_basel",
+   "name": "Stiftung TBB Schweiz（瑞士 巴塞爾）",
+   "url": "https://www.tbb.ch/tierheim/tiervermittlung/tiervermittlung-katzen/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 16,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 2,
+   "read": "2026-12-27",
+   "countries": [
+    "CH"
+   ],
+   "extra": {
+    "katzen": 16,
+    "taken": 13
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "montreal_spca",
+   "name": "Montreal SPCA（加拿大 蒙特婁）",
+   "url": "https://www.spca.com/en/adoption/cats-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 12,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 1,
+   "read": "2026-12-27",
+   "countries": [
+    "CA"
+   ],
+   "extra": {
+    "pages": 1
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "spca_hk",
+   "name": "Hong Kong SPCA 香港愛護動物協會",
+   "url": "https://www.spca.org.hk/adoption/animals-for-adoption/",
+   "ok": true,
+   "list": "adopt",
+   "help_count": 0,
+   "complete": true,
+   "count": 65,
+   "tier2": 0,
+   "tier3": 0,
+   "too_old": 0,
+   "max_age_days": null,
+   "max_update_age_days": null,
+   "seconds": 168,
+   "read": "2026-12-27",
+   "countries": [
+    "HK"
+   ],
+   "extra": {
+    "listed": 65,
+    "on_hold": 0,
+    "page_not_read": 0
+   },
+   "spot_check": {
+    "pages": "8/8",
+    "photos": "8/8",
+    "passed": true
+   }
+  },
+  {
+   "id": "spca_sg",
+   "name": "SPCA Singapore（新加坡）",
+   "url": "https://spca.org.sg/services/adoption/",
+   "list": "adopt",
+   "ok": false,
+   "count": 38,
+   "error": "RuntimeError: no animals parsed; the page says: One moment, please... Loader Please wait while your request is being verified...",
+   "seconds": 32,
+   "extra": {
+    "listed": 0
+   }
+  }
+ ],
+ "requests": 1677,
+ "state_version": 2
+}

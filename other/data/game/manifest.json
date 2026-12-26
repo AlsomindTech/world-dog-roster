@@ -1,0 +1,227 @@
+{
+ "schema": 2,
+ "updated": "2026-12-26T20:51:15+00:00",
+ "date": "2026-12-27",
+ "rules": [
+  "每一筆都是程式在今天，於原網站目前的名單上實際看到的",
+  "原網站標示已被認養、已預訂、已結案、已過世、已送出的不列入",
+  "個人刊登平台（Rescue Me）只收刊登 180 天內的",
+  "農業部資料：這隻動物的資料或照片一年內沒有任何異動就不列入（欄位 updated）",
+  "只用動物的原網站；只轉載別的網站內容的彙整網站不用",
+  "每個來源每天隨機打開 8 隻動物的原始頁面與照片，打不開超過四分之一，該來源當天整批不列入",
+  "link_kind 為 shelter 時，找不到這隻動物自己的頁面，請用 ref（收容編號）與 contact 向收容所查詢",
+  "被認養的動物不在 t1、t2；之前在名單上、之後原網站明確標示被認養的，另外放在 adopted.json（用 id 對照）；只是從原網站消失的不放"
+ ],
+ "levels": {
+  "1": "單隻動物＋照片",
+  "2": "單隻動物、沒有照片（只放在這裡，名冊網頁不顯示）",
+  "3": "組織（沒有單隻動物的資料）"
+ },
+ "fields": {
+  "sex": "原網站寫的性別（中文）",
+  "sex_code": "M 公 / F 母；不知道就不給",
+  "neutered": "true 已結紮 / false 未結紮；原網站沒寫就不給",
+  "age": "原網站寫的年紀（統一成 2歲3個月、約3歲、成年、幼年 這類寫法；原網站寫生日時換算成讀取當天的歲數）",
+  "age_months": "知道歲數時的月數（約幾歲就照幾歲算）",
+  "stage": "幼年 young / 成年 adult / 老年 senior；原網站只寫幼年、成年、老年時照它，寫歲數的不推算（各種動物的壽命不同）",
+  "breed": "原網站寫的品種或種類",
+  "breed_std": "種類的標準英文名（原網站只寫種類時才給）",
+  "mix": "true 混種 / false 標示為單一品種；看不出來就不給",
+  "color": "原網站寫的毛色原文",
+  "size": "S / M / L / XL，原網站有寫才給",
+  "link_kind": "page：link 是這隻動物自己的頁面；shelter：找不到牠自己的頁面，用 ref 與 contact 向收容所查詢",
+  "photo": "照片網址（原網站的第一張）",
+  "photos": "原網站有多張照片時的網址清單，照原網站的順序，第一張等於 photo；目前的來源都只在列表給一張，所以還沒有資料",
+  "traits": "個性數值：名冊不提供（留給使用的人自己填）",
+  "updated": "原網站這筆資料最後一次異動的日期（農業部 animal_update 或照片異動日，取較新的）；超過一年沒異動的動物不列入",
+  "intake": "入所日期（農業部 animal_createtime，與全國動物收容管理系統頁面上的入所日期相同）",
+  "found": "尋獲地（農業部），只留到路名或地區；門牌、人名、電話已移除",
+  "story": "原網站對這隻動物的介紹原文，多段用換行分開（農業部的資料備註與其他說明，政府資料開放授權，使用時註明資料來源）；電話已移除",
+  "name_placeholder": "true：原網站沒有名字欄位，name 是毛色＋品種拼成的",
+  "name_text": "從介紹原文找到的名字（「我叫…」「牠叫…」這類寫法）；找不到就不給",
+  "adopted_on": "（adopted.json）確認被認養的日期",
+  "adopted_proof": "（adopted.json）確認的依據，例如原網站的標示",
+  "kind": "動物的種類（rabbit 兔子、guinea_pig 天竺鼠、parrot 鸚鵡、turtle 龜、horse 馬…，全部的代號與各語言名稱在 data/kinds.json）；看不出來時是 other"
+ },
+ "excluded_sources_today": [],
+ "files": {
+  "level1": {
+   "count": 1696,
+   "by_country": {
+    "AT": {
+     "count": 45,
+     "files": [
+      "t1/AT-0.json"
+     ]
+    },
+    "AU": {
+     "count": 1,
+     "files": [
+      "t1/AU-0.json"
+     ]
+    },
+    "CA": {
+     "count": 59,
+     "files": [
+      "t1/CA-0.json"
+     ]
+    },
+    "CH": {
+     "count": 18,
+     "files": [
+      "t1/CH-0.json"
+     ]
+    },
+    "DE": {
+     "count": 144,
+     "files": [
+      "t1/DE-0.json"
+     ]
+    },
+    "DK": {
+     "count": 96,
+     "files": [
+      "t1/DK-0.json"
+     ]
+    },
+    "ES": {
+     "count": 6,
+     "files": [
+      "t1/ES-0.json"
+     ]
+    },
+    "FR": {
+     "count": 411,
+     "files": [
+      "t1/FR-0.json"
+     ]
+    },
+    "GB": {
+     "count": 79,
+     "files": [
+      "t1/GB-0.json"
+     ]
+    },
+    "HK": {
+     "count": 22,
+     "files": [
+      "t1/HK-0.json"
+     ]
+    },
+    "JP": {
+     "count": 65,
+     "files": [
+      "t1/JP-0.json"
+     ]
+    },
+    "PL": {
+     "count": 110,
+     "files": [
+      "t1/PL-0.json"
+     ]
+    },
+    "TW": {
+     "count": 114,
+     "files": [
+      "t1/TW-0.json"
+     ]
+    },
+    "US": {
+     "count": 519,
+     "files": [
+      "t1/US-0.json"
+     ]
+    },
+    "XX": {
+     "count": 7,
+     "files": [
+      "t1/XX-0.json"
+     ]
+    }
+   }
+  },
+  "level2": {
+   "count": 20,
+   "by_country": {
+    "DE": {
+     "count": 1,
+     "files": [
+      "t2/DE-0.json"
+     ]
+    },
+    "FR": {
+     "count": 1,
+     "files": [
+      "t2/FR-0.json"
+     ]
+    },
+    "US": {
+     "count": 18,
+     "files": [
+      "t2/US-0.json"
+     ]
+    }
+   }
+  },
+  "sample": {
+   "count": 996,
+   "files": [
+    "sample.json"
+   ],
+   "note": "每天固定抽出的第 1 級認養區動物，最多 1,000 隻，每個國家都有"
+  },
+  "adopted": {
+   "count": 0,
+   "files": [
+    "adopted.json"
+   ],
+   "note": "之前在名單上、之後原網站明確標示被認養的動物，保留 30 天"
+  },
+  "level3": {
+   "count": 18,
+   "files": [
+    "t3.json"
+   ]
+  }
+ },
+ "species": "other",
+ "kinds": {
+  "guinea_pig": "天竺鼠",
+  "gerbil": "沙鼠",
+  "hamster": "倉鼠",
+  "chinchilla": "絨鼠",
+  "degu": "八齒鼠",
+  "ferret": "雪貂",
+  "hedgehog": "刺蝟",
+  "sugar_glider": "蜜袋鼯",
+  "squirrel": "松鼠",
+  "rabbit": "兔子",
+  "rat": "大鼠",
+  "mouse": "小鼠",
+  "parrot": "鸚鵡",
+  "songbird": "金絲雀、文鳥等小型鳥",
+  "pigeon": "鴿子",
+  "quail": "鵪鶉",
+  "chicken": "雞",
+  "duck": "鴨",
+  "goose": "鵝",
+  "turtle": "龜",
+  "snake": "蛇",
+  "lizard": "蜥蜴",
+  "amphibian": "蛙等兩棲類",
+  "fish": "魚",
+  "invertebrate": "蜘蛛、蝸牛等",
+  "donkey": "驢",
+  "horse": "馬",
+  "alpaca": "羊駝",
+  "goat": "山羊",
+  "sheep": "綿羊",
+  "pig": "豬",
+  "cow": "牛",
+  "bird": "其他鳥類",
+  "reptile": "其他爬蟲",
+  "small": "其他小動物",
+  "farm": "其他農場動物",
+  "other": "其他動物"
+ }
+}
