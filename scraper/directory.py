@@ -104,7 +104,7 @@ SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "batters
               "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue",
               "birmingham_dogs", "edch", "woodgreen", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
               "cat_kumamoto", "kumamoto_city", "hiroshima_pref", "hiroshima_city", "cat_okinawa", "cat_asahikawa", "sacramento", "ventura", "multnomah",
-              "toronto_city", "cardiff")  # adopteereendier, secondechance and omusubi list many shelters or groups
+              "toronto_city", "cardiff", "kochi", "dresden", "blacktown")  # adopteereendier, secondechance and omusubi list many shelters or groups
 SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
            "gunma": "https://www.pref.gunma.jp/soshiki/86/",
            "bardot": "https://www.fondationbrigittebardot.fr/",  # the dogs are on its adoption site
@@ -114,6 +114,7 @@ SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-ado
            "sacramento": "https://animalcare.saccounty.gov/",  # these three: the animals are on 24PetConnect
            "ventura": "https://animalservices.venturacounty.gov/",
            "toronto_city": "https://www.toronto.ca/community-people/animals-pets/",
+           "dresden": "https://www.dresden.de/de/rathaus/aemter-und-einrichtungen/unternehmen/tierheim.php",
            "peacewanko": "https://wanko.peace-winds.org/",
            "save_the_dogs": "https://www.savethedogs.eu/en/"}  # the dogs are on its adoption site  # the dogs come from a data portal
 

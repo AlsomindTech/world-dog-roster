@@ -4,7 +4,8 @@ one form. A source file only names the shelter's page there (see sources/sacrame
 Every card holds a picture marked "Image_<number>" and lines such as "Name: MYNX (A1052430)", "Gender: Spayed Female",
 "Breed: American Bulldog mix", "Animal type: Dog", "Age: 2 years, 9 months old", "Brought to the shelter: 2026.12.04". A list page shows
 30 animals and says how many there are ("Animals: 1 - 30 of 493"). When fewer are read than it says, the reading counts as failed:
-a list is never taken for complete when it is not. The animal's own page is /<page>/Details/<shelter>/<number>.
+a list is never taken for complete when it is not. The animal's own page is /<page>/Details/<shelter>/<number>; one shelter's cards
+show only names, so its animals' own pages are opened (details=True).
 """
 import datetime as dt
 import re
@@ -22,15 +23,14 @@ MAX_PAGES = 40
 LABELS = ("Name", "Gender", "Sex", "Breed", "Animal type", "Age", "Weight", "Color", "Brought to the shelter", "Intake Date", "Located at", "Location", "Shelter",
           "Availability", "Status", "ViewType", "Animal ID", "Intake Type", "Days in Care", "Days Out", "Kennel Substatus", "Comments", "Description", "More Info")
 MARK = re.compile(r"Image_([A-Za-z]*\d+)$")
-QUOTE = r"(?:[\"']|&quot;|&#39;)*"
-OPEN = re.compile(rf"Details\w*\s*(?:\(\s*|/){QUOTE}([A-Za-z][\w-]*){QUOTE}\s*[,/]\s*{QUOTE}([A-Za-z]*\d+)", re.I)  # Details('SACC','A922834')
+OPEN = re.compile(r"Details\(\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*\)")  # Details('VNTRAdopt', 'VNTR', 'A889480'): page, shelter, number
 COUNT = re.compile(r"Animals?\s*:\s*(\d+)\s*-\s*(\d+)\s*of\s*(\d+)", re.I)
 OFFERED = re.compile(r"^available\b", re.I)
 
 
 def url(page):
-    """The list of this run's animals; the list of all animals for the run that takes the kinds other than dogs and cats."""
-    return SITE + page + pick("?at=DOG", "?at=CAT", "")
+    """The list of this run's animals."""
+    return SITE + page + pick("?at=DOG", "?at=CAT", "?at=OTHER")
 
 
 def _mark(img):
@@ -91,7 +91,7 @@ def parse(html_text, base, page, *, cc, org, place, idp):
         texts = list(node.stripped_strings)
         facts = headings.labelled([clean(x) for x in texts], LABELS)
         kind = facts.get("animal type", "").lower()
-        if (kind in ("dog", "cat", "")) if OTHER else (kind and kind != pick("dog", "cat")):
+        if kind and ((kind in ("dog", "cat")) if OTHER else (kind != pick("dog", "cat"))):
             continue
         state = facts.get("availability") or facts.get("status") or ""
         if (state and not OFFERED.match(state)) or facts.get("viewtype", "adopt").lower() not in ("adopt", "") or not_offered(facts.get("name"), state):
@@ -99,17 +99,13 @@ def parse(html_text, base, page, *, cc, org, place, idp):
         name = re.sub(r"\s*\(?\s*#?\s*" + re.escape(ref) + r"\s*\)?\s*$", "", facts.get("name", "")).strip(" *\"'.-")
         opened = OPEN.search(str(node)) or OPEN.search(str((node.parent.attrs if node.parent is not None else {}).get("onclick") or ""))
         photo = img_url(img, base)
-        rec = {"id": f"{idp}-{ref}", "cc": cc, "name": (name.title() if name.isupper() else name)[:60] or ref, "breed": _breed(facts.get("breed", "")),
-               "sex": _sex(facts.get("gender") or facts.get("sex") or ""), "age": re.sub(r"\s*\bold\b|^age unknown$|^unknown$", "", facts.get("age", ""), flags=re.I).strip(),
-               "place": place, "org": org, "status": "available", "photo": "" if re.search(r"no[-_]?(?:image|photo)", photo, re.I) else photo,
-               "link": f"{SITE}{page}/Details/{opened.group(1)}/{ref}" if opened else base, "ref": ref, "note": "",
-               "since": _day(facts.get("brought to the shelter") or facts.get("intake date") or "")}
+        rec = {"id": f"{idp}-{ref}", "cc": cc, "name": (name.title() if name.isupper() else name)[:60] or ref, "breed": "", "sex": "未標示", "age": "", "place": place, "org": org, "status": "available", "photo": "" if re.search(r"no[-_]?(?:image|photo)", photo, re.I) else photo,
+               "link": f"{SITE}{opened.group(1)}/Details/{opened.group(2)}/{opened.group(3)}" if opened else base, "ref": ref, "note": "", "since": ""}
+        facts_of(facts, rec)
         if not opened:
             rec["link_kind"] = "shelter"  # no page for this animal was found: people ask with its number
         if not name:
             rec["name_placeholder"] = True
-        if facts.get("color"):
-            rec["color"] = facts["color"][:40]
         if OTHER:
             rec["kind"] = kinds.kind_of([facts.get("breed", ""), kind])
         out.append(rec)
@@ -118,12 +114,54 @@ def parse(html_text, base, page, *, cc, org, place, idp):
     return out, first, last, total
 
 
-def read(f, page, extra, **who):
+def facts_of(facts, rec):
+    """Writes the facts that a card or an own page gives (labelled lines) into a record."""
+    if facts.get("breed"):
+        rec["breed"] = _breed(facts["breed"])
+    if _sex(facts.get("gender") or facts.get("sex") or "") != "未標示":
+        rec["sex"] = _sex(facts.get("gender") or facts["sex"])
+    age = re.sub(r"\s*\bold\b|^age unknown$|^unknown$", "", facts.get("age", ""), flags=re.I).strip()
+    if age:
+        rec["age"] = age
+    if facts.get("color"):
+        rec["color"] = facts["color"][:40]
+    came = _day(facts.get("brought to the shelter") or facts.get("intake date") or "")
+    if came:
+        rec["since"] = came
+
+
+def open_details(f, recs, extra):
+    """Fills in the facts from every animal's own page; the ones whose page says that they are gone are left out."""
+    out, unread = [], 0
+    for r in recs:
+        try:
+            g = f.get(r["link"], timeout=40, retries=1)
+            if g.status_code == 404:
+                continue
+            g.raise_for_status()
+        except PermissionError:
+            raise
+        except Exception:
+            unread += 1
+            out.append(r)
+            continue
+        soup = BeautifulSoup(g.text, "lxml")
+        for x in soup(["script", "style", "noscript", "nav", "footer", "select"]):
+            x.decompose()
+        facts_of(headings.labelled([clean(x) for x in soup.stripped_strings], LABELS + ("Kennel", "City Found", "Bio")), r)
+        if OTHER:
+            r["kind"] = kinds.kind_of([r["breed"]])
+        out.append(r)
+    extra["own_pages_not_read"] = unread
+    return out
+
+
+def read(f, page, extra, details=False, **who):
     """All animals of a shelter's page. extra: the source's EXTRA, for the report."""
     first_url = url(page)
     recs, ids, last, total, n = [], set(), 0, 0, 0
     while n < MAX_PAGES:
-        r = f.get(first_url + (("&" if "?" in first_url else "?") + f"index={last}" if n else ""), timeout=60)
+        r = f.get(first_url + (f"&index={last}" if n else ""), timeout=60)
         r.raise_for_status()
         part, start, end, total = parse(r.text, first_url, page, **who)
         n += 1
@@ -141,4 +179,4 @@ def read(f, page, extra, **who):
         raise RuntimeError(f"{last} of {total} animals read")
     if not recs and not OTHER:
         raise RuntimeError(pick("no dogs parsed", "no cats parsed"))
-    return recs
+    return open_details(f, recs, extra) if details else recs

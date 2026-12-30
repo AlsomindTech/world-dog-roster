@@ -15,7 +15,7 @@ NOT_ANIMAL = re.compile(r"(?:icon|logo|banner|btn|button|arrow|spacer|blank|page
 
 
 def parts(html_text, base, starts):
-    """The animals of a page, in page order: [{"title", "under", "texts", "photos", "anchor"}].
+    """The animals of a page, in page order: [{"title", "under", "texts", "photos", "alts", "anchor"}].
 
     starts: a pattern that only the animals' headings fit. An animal's part runs to the next heading of the same or a higher
     level. "under": the headings above it ("犬" or "猫"); "anchor": the heading's id, so that a link can lead straight to it."""
@@ -30,7 +30,7 @@ def parts(html_text, base, starts):
                 text = clean(el.get_text(" "))
                 above = {k: v for k, v in above.items() if k < level}
                 if rx.search(text):
-                    cur = {"title": text, "under": [above[k] for k in sorted(above)], "texts": [], "photos": [], "anchor": el.get("id") or "",
+                    cur = {"title": text, "under": [above[k] for k in sorted(above)], "texts": [], "photos": [], "alts": [], "anchor": el.get("id") or "",
                            "level": level, "node": el}
                     out.append(cur)
                 elif cur is not None and level <= cur["level"]:
@@ -40,6 +40,7 @@ def parts(html_text, base, starts):
                 src = img_url(el, base)
                 if src and not NOT_ANIMAL.search(src.split("?")[0]) and src not in cur["photos"]:
                     cur["photos"].append(src)
+                    cur["alts"].append(clean(el.get("alt")))
         elif cur is not None and isinstance(el, NavigableString) and not isinstance(el, PreformattedString):
             t = clean(el)
             if t and cur["node"] not in el.parents:
@@ -69,7 +70,7 @@ def labelled(texts, labels):
 
 
 FACTS_JA = {"breed": ("種類", "品種", "犬種", "猫種"), "sex": ("性別",), "age": ("推定年齢", "年齢", "年令", "生年月日", "推定生年月日"), "color": ("毛色", "被毛色"),
-            "size": ("体格", "体の大きさ", "大きさ", "体型"), "note": ("性格", "特徴", "備考", "コメント", "紹介文"), "since": ("収容日", "収容年月日", "保護日", "入所日"),
+            "size": ("体格", "体の大きさ", "大きさ", "体型"), "note": ("センターからのコメント", "その他特徴", "性格", "特徴", "備考", "コメント", "紹介文"), "since": ("収容日", "収容年月日", "保護日", "入所日"),
             "updated": ("最終更新日", "更新日")}
 
 
@@ -91,7 +92,8 @@ def facts_ja(html_text, today=None):
         out["sex"] = sex_ja(got["sex"])
     if got["age"]:
         then = re.search(r"[（(]\s*(20\d\d)年?", ages.western(got["age"]))  # "2～4歳（2026年）": the year of the estimate
-        out["age"] = ages.since_then(re.sub(r"[（(].*$", "", got["age"]).strip(), then.group(1) if then else "", today)
+        age = re.sub(r"[（(].*$|\s*(?:体重|去勢|避妊|不妊|フィラリア|オス|メス).*$", "", got["age"]).strip()
+        out["age"] = ages.since_then(age + ("歳" if re.fullmatch(r"\d{1,2}", age) else ""), then.group(1) if then else "", today)
     if got["color"]:
         out["color"] = got["color"]
     size = {"小": "S", "中": "M", "大": "L"}.get(got["size"][:1])
@@ -132,17 +134,17 @@ def fill_ja(f, recs):
 
 
 def phone(html_text):
-    """The first Japanese telephone number that the page gives after the word 電話 or TEL."""
+    """The first Japanese telephone number that the page gives after a word such as 電話 or 連絡先."""
     text = clean(BeautifulSoup(html_text, "lxml").get_text(" "))
-    m = re.search(r"(?:電話(?:番号)?|TEL|☎)\s*[:：]?\s*(?:（[^）]{0,12}）)?\s*(0\d{1,4}[-－ー‐]\d{1,4}[-－ー‐]\d{3,4})", text, re.I)
+    m = re.search(r"(?:電話(?:番号)?|TEL|☎|連絡先|問い?合わ?せ先)\s*[:：]?\s*(?:（[^）]{0,12}）)?\s*(0\d{1,4}[-－ー‐]\d{1,4}[-－ー‐]\d{3,4})", text, re.I)
     return re.sub(r"[－ー‐]", "-", m.group(1)) if m else ""
 
 
 def sex_ja(text):
-    """公 / 母 with （已結紮） where the text says it, from "雌（避妊済）", "オス 去勢済み"."""
+    """公 / 母 with （已結紮） where the text says it, from "雌（避妊済）", "オス 去勢済み", "不妊メス"."""
     m = re.search(r"メス|♀|雌|女の子|オス|♂|雄|男の子", text or "")
     if not m:
         return "未標示"
     sex = "母" if m.group(0) in ("メス", "♀", "雌", "女の子") else "公"
-    done = re.search(r"(?<!未)(?:避妊|去勢|不妊)(?:去勢)?(?:手術)?\s*(?:済|有|あり|実施)", text)
+    done = re.search(r"(?<!未)(?:避妊|去勢|不妊)(?:去勢)?(?:手術)?\s*(?:済|有|あり|実施|メス|オス|雌|雄)", text)
     return sex + "（已結紮）" if done else sex

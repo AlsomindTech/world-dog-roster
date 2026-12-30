@@ -212,7 +212,9 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
     if key == "species":  # which animals the "source" lines below are read for: dog (when not given), cat or other
         os.environ["SPECIES"] = url
         for m in [m for m in sys.modules if m.startswith("scraper.") and m != "scraper.common"]:
-            del sys.modules[m]  # the readers are loaded again for these animals
+            del sys.modules[m]  # the readers, and the parts they share, are loaded again for these animals
+            if m.count(".") == 1 and hasattr(sys.modules["scraper"], m.split(".")[1]):
+                delattr(sys.modules["scraper"], m.split(".")[1])
         continue
     if key == "source":  # run one source reader the way the daily run does
         import importlib

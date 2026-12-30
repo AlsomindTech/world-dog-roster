@@ -97,7 +97,12 @@ AGE_WORDS = {
     **dict.fromkeys(("young", "young adult", "jung", "jeune", "młody", "młoda", "joven", "giovane"), "青年犬"),
     **dict.fromkeys(("adult", "adulte", "erwachsen", "dorosły", "dorosła", "adulto", "adulta"), "成犬"),
     **dict.fromkeys(("senior", "sénior", "mayor", "anziano", "anziana"), "老犬"),
-    **dict.fromkeys(("unknown", "unbekannt", "inconnu", "noage", "no age"), ""),
+    **dict.fromkeys(("unknown", "unbekannt", "inconnu", "noage", "no age", "不明", "age unknown"), ""),
+    **dict.fromkeys(("子犬", "仔犬", "子猫", "仔猫", "幼齢"), "幼犬"),
+    **dict.fromkeys(("若齢", "若犬", "若い"), "青年犬"),
+    **dict.fromkeys(("成齢", "成犬", "成猫"), "成犬"),
+    **dict.fromkeys(("老齢", "高齢", "老犬", "老猫", "シニア", "シニア犬", "シニア猫", "middle aged to senior"), "老犬"),
+    **dict.fromkeys(("middle aged", "middle-aged"), "成犬"),
 }
 
 

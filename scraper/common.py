@@ -111,6 +111,8 @@ class Fetcher:
                 if r.status_code in (429, 500, 502, 503, 504) and i < retries:
                     time.sleep(10 * (i + 1))
                     continue
+                if not kw.get("stream") and "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
+                    r.encoding = "utf-8"  # the server does not say it, the page does
                 if r.status_code == 200 and not kw.get("stream"):
                     self.page = r  # the last page read: a list that shows no animal may say so in words (run.py)
                 if share and r.status_code == 200:
@@ -122,6 +124,22 @@ class Fetcher:
                 err = e
                 time.sleep(5 * (i + 1))
         raise err
+
+
+    def post(self, url, data, timeout=60):
+        """Sends a page's own form (the "next page" button of some sites is one), with the same rules and pauses as get()."""
+        if not self.allowed(url):
+            raise PermissionError(f"robots.txt disallows {url}")
+        host = urlparse(url).netloc
+        wait = self.crawl_delay(url) - (time.time() - self.last.get(host, 0))
+        if wait > 0:
+            time.sleep(wait)
+        r = self.s.post(url, data=data, timeout=timeout)
+        self.last[host] = time.time()
+        self.count += 1
+        if "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():
+            r.encoding = "utf-8"
+        return r
 
 
 def clean(s):

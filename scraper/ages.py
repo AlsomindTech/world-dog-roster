@@ -15,10 +15,10 @@ MONTHS = (r"months?(?:\(s\))?|mos?|monate?n?|mois|maand(?:en)?|miesi[ąa]c[ae]?|
 WEEKS = r"weeks?|wks?|wochen?|semaines?|weken|week|tygodni\w*|tydzień|semanas?|settiman[ae]|veckor|vecka|uger|uge|hetes|hét|週|周|週間|주"
 NUM = r"(\d{1,2}(?:[.,]\d)?)\s*"
 SPAN = re.compile(rf"^(?:{NUM}(?:{YEARS})\.?)?[\s,&/]*(?:(?:and|und|et|en|y|e|i|og|och)\s+)?(?:{NUM}(?:{MONTHS})\.?)?[\s,&/]*(?:{NUM}(?:{WEEKS})\.?)?$", re.I)
-RANGE = re.compile(rf"^(\d{{1,2}})\s*(?:-|–|~|〜|～|to|bis|à|a|do|tot)\s*(\d{{1,2}})\s*(?:({YEARS})|{MONTHS})$", re.I)
+RANGE = re.compile(rf"^(\d{{1,2}})\s*(?:({YEARS})|({MONTHS}))?\s*(?:-|–|~|〜|～|to|bis|à|a|do|tot)\s*(\d{{1,2}})\s*(?:({YEARS})|({MONTHS}))$", re.I)
 UNDER = re.compile(r"^(?:under|less than|unter|moins d.|minder dan|poniżej|menos de|meno di)\s*(?:1|one|a|einem|un)\s*(?:year|jahr|an|jaar|rok\w*|año|anno)$|^1\s*(?:歲|歳|才)\s*未[満滿]$", re.I)
 ABOUT = re.compile(r"^(?:about|approx\w*\.?|around|circa|ca\.?|c\.|etwa|ungefähr|environ|env\.?|ongeveer|około|ok\.|aprox\w*\.?|unos|推定|約|约|およそ|약)\s*|"
-                   r"\s*(?:くらい|ぐらい|程度|位|前後|左右|頃|ごろ|old|alt|（推估）|（推定）|\(推定\)|\(推估\)|추정)$", re.I)
+                   r"\s*(?:くらい|ぐらい|程度|位|前後|左右|頃|ごろ|以上|以下|以内|以降|過ぎ|old|alt|（推估）|（推定）|\(推定\)|\(推估\)|추정)$", re.I)
 MONTH_NAMES = {m: i for i, row in enumerate((
     "january januar janvier januari styczeń stycznia enero gennaio", "february februar février fevrier februari luty lutego febrero febbraio", "march märz mars maart marzec marca marzo",
     "april avril kwiecień kwietnia abril aprile", "may mai mei maj maja mayo maggio", "june juni juin czerwiec czerwca junio giugno", "july juli juillet lipiec lipca julio luglio",
@@ -124,8 +124,11 @@ def plain(text, today):
             break
         t, about = cut, True
     m = RANGE.match(t)
-    if m and int(m.group(1)) < int(m.group(2)):  # "2-3 years", "4〜5ヶ月": the middle
-        return write(0, (int(m.group(1)) + int(m.group(2))) * (12 if m.group(3) else 1) // 2, True)
+    if m:  # "2-3 years", "4〜5ヶ月", "6か月～1歳": the middle
+        high = int(m.group(4)) * (12 if m.group(5) else 1)
+        low = int(m.group(1)) * (12 if m.group(2) or (m.group(5) and not m.group(3)) else 1)
+        if low < high:
+            return write(0, (low + high) // 2, True)
     m = SPAN.match(t)
     if not m or not any(m.groups()):
         return str(text)
