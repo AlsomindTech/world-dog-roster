@@ -1,23 +1,24 @@
-"""Japan: Kumamoto Prefecture (熊本県動物愛護), cats that can be adopted from its health centres and animal centre.
+"""Japan: Kumamoto Prefecture (熊本県動物愛護), dogs and cats that can be adopted from its health centres and animal centre.
 
-The cards have no name, so the name is the kind and the control number.
-
-Cats only: read in the cat run (see species.py).
+The cards have no name, so the name is the kind and the control number. (Kumamoto City has a centre and a list of its own:
+kumamoto_city.py.)
 """
 import re
 
+from scraper import headings
 from scraper.sources import cardlist
+from scraper.species import pick
 
 NAME = "熊本県動物愛護（日本 熊本縣）"
-URL = "https://www.kumamoto-doubutuaigo.jp/animals/index/type_id:2/animal_id:2"
+URL = "https://www.kumamoto-doubutuaigo.jp/animals/index/type_id:2/animal_id:" + pick("1", "2")
 COMPLETE = True
 EXTRA = {}
 HREF = r"/animals/detail/\d+$"
-PAGE = "https://www.kumamoto-doubutuaigo.jp/animals/index/type_id:2/animal_id:2/page:{n}"
+PAGE = URL + "/page:{n}"
 
 
 def fetch(f):
-    recs, pages = cardlist.read_pages(f, URL, HREF, page_url=PAGE, max_pages=60, cc="JP", org="熊本県動物愛護センター・保健所", place="熊本県", idp="jp-kumamoto")
+    recs, pages = cardlist.read_pages(f, URL, HREF, page_url=PAGE, max_pages=60, cc="JP", org="熊本県動物愛護センター・保健所", place="熊本県", idp="jp-kumamoto", all_dogs=True)
     for r in recs:
         kind = re.search(r"種類\s*(\S+)", r["note"])
         ref = re.search(r"個体管理ナンバー\s*([A-Z0-9-]+)", r["note"])
@@ -25,14 +26,14 @@ def fetch(f):
         came = re.search(r"収容日\s*(20\d\d)年(\d{1,2})月(\d{1,2})日", r["note"])
         r["breed"] = kind.group(1) if kind else ""
         r["ref"] = ref.group(1) if ref else ""
-        r["name"] = " ".join(x for x in (r["breed"], r["ref"]) if x) or "猫"
+        r["name"] = " ".join(x for x in (r["breed"], r["ref"]) if x) or pick("犬", "猫")
         r["name_placeholder"] = True
         if place:
             r["place"] = f"熊本県 {place.group(1)}"
         if came:
             r["since"] = f"{came.group(1)}-{int(came.group(2)):02d}-{int(came.group(3)):02d}"
         r["note"] = ""  # the rest of the card is the centre's phone number
-    EXTRA["pages"] = pages
+    EXTRA.update(pages=pages, own_pages_not_read=headings.fill_ja(f, recs))
     if not recs:
-        raise RuntimeError("no cats parsed")
+        raise RuntimeError(pick("no dogs parsed", "no cats parsed"))
     return recs

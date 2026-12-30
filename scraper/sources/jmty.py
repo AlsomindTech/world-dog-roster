@@ -1,9 +1,12 @@
 """Japan: Jimoty (jmty.jp) 'pet - dogs' rehoming board, all prefectures.
 
-robots.txt allows all paths. About 50 listings per page; the run walks every page.
+robots.txt allows all paths. About 50 listings per page; the run walks every page. Many owners leave the post standing when
+the dog has found a home and only change its title; the title is read by scraper/titles.py. Posts about cats, birds and other
+animals in this part of the board, and announcements of adoption days, are left out.
 """
 import re
 
+from scraper import titles
 from scraper.common import cards
 
 NAME = "ジモティー 犬の里親募集（日本全國）"
@@ -51,7 +54,7 @@ def parse(html_text, base, today=None):
         m = re.match(ART, link)
         title = c["title"] or c["text"][:60]
         adopted = bool(ADOPTED.search(title))
-        if CLOSED.search(title) and not adopted:
+        if (CLOSED.search(title) and not adopted) or titles.not_one_dog(title):
             continue
         photo = c["img"] if c["img"] and "no_img" not in c["img"] and "/articles/images/" in c["img"] else ""
         txt = c["text"]
@@ -79,7 +82,7 @@ def parse(html_text, base, today=None):
         out.append({
             "id": f"jp-jmty-{m.group(2)}", "cc": "JP", "name": title[:80], "breed": breed, "sex": sex,
             "age": age, "place": f"{pref}{city}" if city and pref else (pref or city),
-            "org": "ジモティー", "status": "adopted" if adopted else ("reserved" if RESERVED.search(title) else "listed"),
+            "org": "ジモティー", "status": "adopted" if adopted else ("reserved" if RESERVED.search(title) or titles.closed(title) else "listed"),
             "photo": photo, "link": link, "note": "", "since": since,
         })
     return out

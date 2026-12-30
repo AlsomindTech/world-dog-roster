@@ -1,7 +1,8 @@
 """France: Seconde Chance, where French shelters and rescue groups post their animals themselves; dogs only.
 
 The list filtered to dogs (species 1) is split into pages; each card links to the dog's page on the site,
-which the shelter that posted it keeps.
+which the shelter that posted it keeps. Since 2026-12-30 the site answers visitors from outside France with "Accès restreint": it is
+asked once a day whether it is open again, and is not read in any other way.
 """
 import re
 
@@ -57,6 +58,8 @@ def fetch(f):
             r["place"] = f"France ({m.group(2)})"
         about(r, TEXTS.get(r["link"], ""))
     EXTRA["pages"] = pages
+    if not recs and f.page is not None and "Accès restreint" in f.page.text:
+        raise PermissionError("the site lets only visitors from France in; will look again next run")
     if not recs and not OTHER:  # a list of other animals may be empty for a time
         raise RuntimeError("no dogs parsed")
     return recs
