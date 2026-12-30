@@ -103,6 +103,7 @@ jobs:
           RETRY: ${{ steps.gate.outputs.dog_only }}
           EVENT: ${{ github.event_name }}
           SITE_DIR: site
+          PHOTO_SECONDS: "600"  # the longest time for opening photos (scraper/photos.py); most days it takes a few minutes
           SHARED_PAGES: /tmp/shared-pages  # pages that hold several kinds of animals, kept for the steps below
         run: |
           ONLY_SOURCES="${ONLY_INPUT:-$RETRY}"
@@ -169,15 +170,26 @@ jobs:
           RETRY: ${{ steps.gate.outputs.cat_only }}
           EVENT: ${{ github.event_name }}
           READ_MINUTES: "100"
+          PHOTO_SECONDS: "420"
           TRANSLATE_MINUTES: "45"
           TRANSLATE_SECONDS: "2100"
         run: bash scraper/list.sh
+
+      # when the last list takes too long and GitHub stops the job, the cats read today are not lost
+      - name: Save the cats before the last list is read
+        if: steps.cats.outcome == 'success' && steps.gate.outputs.other_go == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          bash scraper/add_page.sh
+          bash scraper/save_state.sh
 
       - name: Other animals
         if: steps.gate.outputs.other_go == '1'
         id: others
         continue-on-error: true
-        timeout-minutes: 90
+        timeout-minutes: 125
         env:
           SPECIES: other
           SITE_DIR: site
@@ -185,7 +197,8 @@ jobs:
           ONLY_INPUT: ${{ github.event.inputs.only }}
           RETRY: ${{ steps.gate.outputs.other_only }}
           EVENT: ${{ github.event_name }}
-          READ_MINUTES: "60"
+          READ_MINUTES: "95"  # 60 was not enough on 2026-12-29 and 30: the list kept the animals of 28 December
+          PHOTO_SECONDS: "240"
           TRANSLATE_MINUTES: "25"
           TRANSLATE_SECONDS: "1200"
         run: bash scraper/list.sh
