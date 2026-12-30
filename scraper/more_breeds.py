@@ -2,6 +2,7 @@
 Polish, Spanish, Italian), and other spellings of breeds that are in the table already."""
 
 DOGS = [
+    ["獵鹿犬", "Staghound", "スタッグハウンド", "Staghound", "Staghound", "Staghound", "Staghound", "Staghound"],
     ["黑嘴犬", "Black Mouth Cur", "ブラックマウス・カー", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur", "Black Mouth Cur"],
     ["山地犬", "Mountain Cur", "マウンテン・カー", "Mountain Cur", "Mountain Cur", "Mountain Cur", "Mountain Cur", "Mountain Cur"],
     ["卡他豪拉豹犬", "Catahoula Leopard Dog", "カタフーラ・レオパード・ドッグ", "Catahoula Leopard Dog", "Chien léopard catahoula", "Catahoula", "Catahoula", "Catahoula",
@@ -144,10 +145,10 @@ CATS = [
 DOG_WORDS = {
     "Mixed breed": ("雑種（ミックス犬）", "雑種犬", "米克斯", "Blandras", "X-breed", "Large Mixed Breed", "Medium Mixed Breed", "Small Mixed Breed", "Cruzado", "Cruzada", "Cruce", "Mestiza", "kruising", "Bastard", "Kundel", "雑種(ミックス)", "雑種（ミックス）", "Cross breed", "Crossbreed"),
     "German Shepherd": ("ON", "Pastor Aleman", "Owczarek niemiecki"),
-    "American Staffordshire Terrier": ("AST", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Am. Stafford", "Amstaff", "Amstaf", "Staff", "Staffordshire", "Staffordshire terrier americain", "Staffie americain"),
+    "American Staffordshire Terrier": ("AST", "American Staffy", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Am. Stafford", "Amstaff", "Amstaf", "Staff", "Staffordshire", "Staffordshire terrier americain", "Staffie americain"),
     "Pit Bull": ("Am Pit Bull Ter", "PIT", "Pitbull", "Pit Bull", "Pit Bull Terrier", "American Pit Bull", "Pitbullterrier", "Pitbull Terrier"),
     "Staffordshire Bull Terrier": ("Staff Bull Terrier", "Staffie"),
-    "Belgian Malinois": ("Berger belge malinois", "Malinois", "Berger malinois", "BELG", "Malinois Belgian Shepherd", "Mechelse herder", "Pastor belga malinois"),
+    "Belgian Malinois": ("Berger belge malinois", "Belgischer Schäferhund - Malinois", "Malinois", "Berger malinois", "BELG", "Malinois Belgian Shepherd", "Mechelse herder", "Pastor belga malinois"),
     "Labrador Retriever": ("LABRAD", "Labrador", "Labrador Retr"),
     "American Bulldog": ("Amer Bulldog", "Bouledogue americain", "Bouledogue américain"),
     "Jack Russell Terrier": ("Jack russel", "Jack Russell"),
@@ -159,6 +160,7 @@ DOG_WORDS = {
     "Parson Russell Terrier": ("Parson russel",),
     "American Bully": ("American Bully XL", "American Bully Pocket", "Pocket Bully"),
     "Shiba Inu": ("柴", "柴犬"),
+    "Pomeranian": ("Spitz - Zwergspitz",),
     "Yorkshire Terrier": ("ヨークシャテリア", "Yorkshire", "Yorkie"),
     "Siberian Husky": ("Husky siberiano",),
     "Chihuahua": ("Chihuahua Short Coat", "Chihuahua Long Coat"),
