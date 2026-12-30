@@ -35,6 +35,39 @@ def write(years, months, about=False):
     return ("約" if about else "") + (f"{years}歲" if years else "") + (f"{months}個月" if months else "")
 
 
+def today():
+    """The date in Taipei: the date of the run."""
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+
+
+ERAS = {"令和": 2018, "平成": 1988, "昭和": 1925}
+
+
+def western(text):
+    """Years of the Japanese calendar as they are counted elsewhere: 令和8年 -> 2026年, 平成元年 -> 1989年."""
+    return re.sub(r"(令和|平成|昭和)\s*(\d{1,2}|元)\s*年", lambda m: f"{ERAS[m.group(1)] + (1 if m.group(2) == '元' else int(m.group(2)))}年", str(text or ""))
+
+
+def day(text):
+    """The first full date in a Japanese text as 2026-12-19; "" when there is none."""
+    m = re.search(r"(20\d\d)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", western(text))
+    return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}" if m else ""
+
+
+def since_then(text, then, today):
+    """What an age has become: it was right on the day "then" ("推定1.5歳（令和8年12月16日現在）"), or in that year ("2～4歳（2026年）")."""
+    now = plain(text, today)
+    m = re.fullmatch(r"(約?)(?:(\d+)歲)?(?:(\d+)個月)?", now)
+    d = re.fullmatch(r"((?:19|20)\d\d)(?:-(\d\d)(?:-(\d\d))?)?", then or "")
+    if not m or not (m.group(2) or m.group(3)) or not d:
+        return now
+    t = dt.date.fromisoformat(today)
+    passed = (t.year - int(d.group(1))) * 12
+    if d.group(2):
+        passed += t.month - int(d.group(2)) - (1 if d.group(3) and t.day < int(d.group(3)) else 0)
+    return write(0, int(m.group(2) or 0) * 12 + int(m.group(3) or 0) + passed, bool(m.group(1))) if passed > 0 else now
+
+
 def birth(text):
     """(year, month, day) of a birthday; month and day are 0 when they are not given. None when the text is no birthday."""
     t = re.sub(r"^(?:born|geb\w*\.?|né[e]?|nacid[oa]|nat[oa]|ur\.?|urodzon\w*|出生)\s*(?:on|in|am|im|le|en|el|il|dnia|w)?\s*[:：]?\s*", "", text.strip(), flags=re.I)
@@ -69,7 +102,7 @@ def since_birth(born, today):
 
 def plain(text, today):
     """The age in the one wording; the text itself when it is not understood; "" when it says nothing."""
-    t = " ".join(str(text or "").replace("，", ",").split())
+    t = " ".join(western(text).replace("，", ",").split())
     if not t or re.fullmatch(r"\W*|(?:約|约)?\s*[?？]\s*(?:歲|岁|歳)?|n/?a|none", t, re.I):
         return ""
     word = AGE_WORDS.get(t.lower())

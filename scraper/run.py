@@ -11,6 +11,7 @@ and also keeps in the 'state' branch so the next run can compare with it:
   data/orgs.json               level 3: organisations (no single-dog data)
   data/game/                   files for other programs: only records confirmed valid (see manifest.json)
   state/first_seen.tsv         id -> first and last day seen
+  state/photos.tsv             which photo addresses were opened, when, and what they gave (see photos.py)
 With SPECIES=cat the same program makes the cat list, under SITE_DIR/cat/, and with SPECIES=other the list of all other
 animals (rabbits, birds, tortoises, horses ...), under SITE_DIR/other/ (see species.py); that one also has
   data/kinds.json              the kinds of animals on the list: their names in the page languages and how many of each
@@ -31,9 +32,10 @@ import traceback
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scraper import ages, kinds, ownpage  # noqa: E402
+from scraper import ages, kinds, ownpage, photos, titles  # noqa: E402
 from scraper.common import Fetcher, clean  # noqa: E402
 from scraper.countries import COUNTRY_ZH  # noqa: E402
+from scraper.forms import NO_BREED  # noqa: E402
 from scraper.species import CAT, OTHER, pick, site_dir, zh  # noqa: E402
 from scraper.translate import breed_info  # noqa: E402  (breed table)
 from scraper.words import SPONSOR, not_offered, says_none  # noqa: E402
@@ -55,20 +57,23 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "save_the_dogs",
            "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue", "birmingham_dogs",
            "edch", "woodgreen", "secondechance", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
-           "omusubi", "tbb_basel", "montreal_spca", "spca_hk", "spca_sg", "orgs"]
+           "omusubi", "tbb_basel", "montreal_spca", "spca_hk", "spca_sg",
+           # shelters that a city, county or prefecture runs itself
+           "cat_kumamoto", "kumamoto_city", "hiroshima_pref", "hiroshima_city", "cat_okinawa", "cat_asahikawa",
+           "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "cardiff", "orgs"]
 # the sources that also have cats, and the ones that have only cats
 CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
                "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
                "adopteereendier", "sanscollier", "veeweyde", "utrecht", "dyrenes", "spa_lyon", "bardot", "secondechance", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "malaga",
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
                "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca",
-               "spca_hk", "spca_sg"]
+               "spca_hk", "spca_sg", "hiroshima_city", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city"]
 # the sources that also have other animals, and the ones that have only other animals
 OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
                  "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi",
-                 "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca"]
+                 "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca", "sacramento", "monterey", "ventura", "harris", "orange_nc", "toronto_city"]
 if CAT:
     SOURCES = CAT_SOURCES
 if OTHER:
@@ -129,7 +134,7 @@ def check_words(recs):
     for r in recs:
         if r.get("status") not in ("listed", "available") or r.get("tier") == 3 or r.get("list") == "help":
             continue
-        if not_offered(r.get("name"), r.get("note")):
+        if not_offered(r.get("name"), r.get("note")) or titles.closed(r.get("name")):
             r["status"] = "reserved"
             n += 1
         elif SPONSOR.search(f"{r.get('name') or ''} {r.get('note') or ''}"):
@@ -287,10 +292,21 @@ def main():
         if (r.get("since") or "") > TODAY:  # a typing error on the site: "in the shelter since 2029-08-28"
             r["since"] = ""
         r["age"] = ages.believable(ages.plain(r.get("age"), TODAY), r.get("kind") or pick("dog", "cat"), r.get("note"))
+        r["name"] = re.sub(r"[\s,–—-]+$", "", r.get("name") or "") or r.get("name")
+        if NO_BREED.fullmatch((r.get("breed") or "").strip()):  # "Brak danych", "UNKNOWN"
+            r["breed"] = ""
 
     # ---- spot check: open a few dogs' own pages and photos per source ----
     spot = spot_check(f, current, src_report, set(names))
     own_pages(current, src_report, set(names))
+    told = photos.check(current, src_report, set(names), os.path.join(STATE, "photos.tsv"), TODAY, int(os.environ.get("PHOTO_SECONDS") or 600))
+    for rep in src_report:
+        if rep["id"] in told:
+            rep["photos_checked"] = told[rep["id"]]
+            if rep.get("ok") and "tier2" in rep and rep["id"] in names:
+                rep["tier2"] += told[rep["id"]]["none"]
+    print(f"photos: {sum(x['opened'] for x in told.values())} opened, {sum(x['none'] for x in told.values())} animals without a real photo; "
+          f"sites that did not let them be opened: {[k for k, v in told.items() if v.get('refused')]}", flush=True)
 
     # ---- levels: 1 = single dog with photo, 2 = single dog without photo, 3 = organisation ----
     for v in current.values():
@@ -347,7 +363,7 @@ def main():
     for k, old in prev.items():
         src = old.get("src")
         judged = src in ok_sources or (src in ok_names and old.get("scope") in complete_scopes.get(src, set()))
-        if judged and k not in current and k not in went and k not in aged_out:
+        if judged and k not in current and k not in went and k not in aged_out and k not in tier2:
             gone.setdefault(src, []).append(old)
     # sources that can show, for a dog that left, that it was clearly adopted (e.g. its post now says so)
     proof = {}
@@ -569,12 +585,17 @@ def spot_check(f, current, src_report, read_now):
         pages = page_n = photos = photo_n = 0
         taken = []  # labels on the animals' own pages that say what the list did not: reserved, not for adoption ...
         why = []  # what went wrong with each page or photo that did not open, to find the cause
+        # requests without any answer, one after another: after three the site (or the site of its photos) is known not to answer
+        silent = silent_photos = 0
         for r in sample:
+            if silent >= 3:
+                break
             try:
                 if r.get("link_kind") == "shelter" or not r.get("link"):
                     raise PermissionError("no page for this dog")  # nothing to open; not counted
-                g = f.get(r["link"], timeout=40, retries=1)
+                g = f.get(r["link"], timeout=40, retries=0 if silent else 1)
                 page_n += 1
+                silent = 0
                 if g.status_code == 200 and not ownpage.to_front_page(r["link"], g.url):
                     pages += 1
                     ask = r["status"] in ("listed", "available") and r.get("list") != "help" and own_page_rule(rep["id"]) is not False
@@ -590,17 +611,20 @@ def spot_check(f, current, src_report, read_now):
                 pass  # the site asks programs not to open this page; not counted
             except Exception as e:
                 page_n += 1
+                silent += 1
                 why.append(f"page {type(e).__name__}")
-            if r.get("photo"):
+            if r.get("photo") and silent_photos < 3:
                 photo_n += 1
                 try:  # a photo is opened the way a browser shows it on a page
-                    g = f.get(r["photo"], timeout=40, retries=1, stream=True, check_robots=False)
+                    g = f.get(r["photo"], timeout=40, retries=0 if silent_photos else 1, stream=True, check_robots=False)
+                    silent = silent_photos = 0
                     if g.status_code == 200 and is_picture(g):
                         photos += 1
                     else:
                         why.append(f"photo {g.status_code} {g.headers.get('content-type', '-')[:30]}")
                     g.close()
                 except Exception as e:
+                    silent, silent_photos = silent + 1, silent_photos + 1
                     why.append(f"photo {type(e).__name__}")
         res = {"pages": f"{pages}/{page_n}", "photos": f"{photos}/{photo_n}",
                "passed": (page_n == 0 or pages >= 0.75 * page_n) and (photo_n == 0 or photos >= 0.75 * photo_n)}

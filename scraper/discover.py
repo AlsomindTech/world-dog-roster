@@ -220,7 +220,19 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
         try:
             mod = importlib.import_module(f"scraper.sources.{url}")
             f.share = bool(getattr(mod, "SHARED", False))
-            recs = mod.fetch(f)
+            kept, plain_get = [], type(f).get
+            def get(address, **kw):  # noqa: E306  (the first pages a reader reads are kept, to correct the reader when it reads them wrongly)
+                r = plain_get(f, address, **kw)
+                if len(kept) < 5 and not kw.get("stream"):
+                    kept.append(address)
+                    with gzip.open(f"{OUT}/raw/src_{os.environ.get('SPECIES') or 'dog'}_{url}_{len(kept)}.gz", "wb") as g:
+                        g.write(f"<!-- {r.status_code} {r.url} -->\n".encode() + r.content[:3_000_000])
+                return r
+            f.get = get
+            try:
+                recs = mod.fetch(f)
+            finally:
+                del f.get
             from scraper.species import OTHER, SPECIES
             from scraper.words import not_offered
             taken = [x["id"] for x in recs if not_offered(x.get("name"), x.get("note"))]
@@ -231,17 +243,27 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
                 recs, opened = kinds.settle(f, recs, {})
                 count = dict(collections.Counter(x["kind"] for x in recs).most_common())
             photo = [x for x in recs if x.get("photo")]
+            opened_photos = []
+            for x in photo[:3]:  # do the photos and the animals' own pages open?
+                for what in ("photo", "link"):
+                    try:
+                        with f.get(x[what], retries=0, timeout=25, stream=True, check_robots=what == "link") as g:
+                            opened_photos.append(f"{what} {g.status_code} {g.headers.get('content-type', '-')[:20]} {g.headers.get('content-length', '-')}")
+                    except Exception as e:
+                        opened_photos.append(f"{what} {type(e).__name__}")
             helps = sum(1 for x in photo if x.get("list") == "help")
             newest = max((x.get("since") or "" for x in photo), default="")
             log(f"OK   {SPECIES} source {url}: {len(photo)} animals with photo (help list {helps}, adoption {len(photo) - helps}) "
                 f"no photo {len(recs) - len(photo)} newest={newest or '-'} {time.time() - t:.0f}s "
                 f"extra={getattr(mod, 'EXTRA', {})} kinds={count} opened={opened} taken_by_words={len(taken)} e.g. {[(x['name'], (x.get('photo') or '')[:70]) for x in recs[:2]]}")
+            log(f"     with sex {sum(1 for x in recs if x.get('sex') not in ('', None, '未標示'))}, age {sum(1 for x in recs if x.get('age'))}, breed {sum(1 for x in recs if x.get('breed'))}, "
+                f"own page {sum(1 for x in recs if x.get('link_kind') != 'shelter')} of {len(recs)}; opened: {opened_photos}")
             os.makedirs(f"{OUT}/sources", exist_ok=True)
             import json
             with open(f"{OUT}/sources/{SPECIES}_{url}.json", "w", encoding="utf-8") as fh:
                 json.dump(recs, fh, ensure_ascii=False, indent=0)
         except Exception as e:
-            log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]}")
+            log(f"FAIL source {url}: {type(e).__name__}: {str(e)[:200]} extra={getattr(sys.modules.get(f'scraper.sources.{url}'), 'EXTRA', {})}")
         continue
     follow = key.endswith("+")
     key = key.rstrip("+")
