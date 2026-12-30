@@ -48,17 +48,21 @@ def parts(html_text, base, starts):
     return out
 
 
+# "🐾性格（好きな事・苦手な事）": the words about the animal come after it
+ONLY_A_HEADING = re.compile(r"[^\w（(【\[]*[【\[]?(?:性格|特徴|紹介|コメント|備考|好きな事|苦手な事)(?:\s*[（(][^）)]*[）)])?[】\]]?\s*[:：▽▼]?")
+
+
 def every_labelled(texts, labels):
     """{label: [value, ...]} from texts that follow each other: "性別：メス" in one, or "性別" and "メス" in two (a table, <b>性別</b>：メス)."""
     texts = list(texts)
-    rx = re.compile(rf"({'|'.join(re.escape(x) for x in sorted(labels, key=len, reverse=True))})\s*(?:[:：]\s*(.*))?$", re.I | re.S)
+    rx = re.compile(rf"({'|'.join(re.escape(x) for x in sorted(labels, key=len, reverse=True))})\s*(?:[:：▽▼]\s*(.*))?$", re.I | re.S)
     out = {}
     for i, x in enumerate(texts):
         m = rx.match(x)
         if not m:
             continue
         value, k = (m.group(2) or "").strip(), i + 1
-        while not value and k < len(texts) and k <= i + 2 and not rx.match(texts[k]):
+        while (not value or ONLY_A_HEADING.fullmatch(value)) and k < len(texts) and k <= i + 3 and not rx.match(texts[k]):
             value, k = texts[k].lstrip(":： 　").strip(), k + 1
         out.setdefault(m.group(1).lower(), []).append(value)
     return out
@@ -87,7 +91,7 @@ def facts_ja(html_text, today=None):
     said = every_labelled([clean(x) for x in soup.stripped_strings], [x for v in FACTS_JA.values() for x in v])
     # the same words can stand in the page's search fields: the first value that can be one is taken
     fits = {"breed": lambda x: len(x) <= 40 and x not in ("犬", "猫", "犬猫", "動物", "すべて", "全て", "その他"), "sex": lambda x: sex_ja(x) != "未標示" and len(x) <= 24, "age": lambda x: re.search(r"\d|[幼成老若高中]", x) and len(x) <= 40, "size": lambda x: x[0] in "小中大",
-            "since": ages.day, "updated": ages.day, "note": lambda x: len(x) > 3 and not NOT_ABOUT.search(x)}
+            "since": ages.day, "updated": ages.day, "note": lambda x: len(x) > 3 and not NOT_ABOUT.search(x) and not ONLY_A_HEADING.fullmatch(x)}
     got = {k: next((x for label in v for x in said.get(label, []) if x and fits.get(k, lambda x: len(x) <= 40)(x)), "") for k, v in FACTS_JA.items()}
     out = {}
     if got["breed"]:  # "種類：雑種 性別：メス 体 格：中型": all in one line
@@ -107,7 +111,8 @@ def facts_ja(html_text, today=None):
     if size:
         out["size"] = size
     if got["note"]:
-        out["note"] = got["note"][:100]
+        label = next((x for x in ("人馴れ", "人慣れ") if got["note"] in said.get(x, [])), "")  # "人馴れ：している" says nothing without its label
+        out["note"] = ((label + "：" if label else "") + got["note"])[:100]
     for k in ("since", "updated"):
         if ages.day(got[k]):
             out[k] = ages.day(got[k])

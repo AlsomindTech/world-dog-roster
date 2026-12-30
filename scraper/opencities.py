@@ -80,7 +80,7 @@ def parse(html_text, base, who, own=""):
         if not kind.strip(" ,") or (DOG_OR_CAT.search(kind) if OTHER else not OURS.search(kind)):
             continue
         lines = [clean(x) for x in facts["additional info"].stripped_strings] if "additional info" in facts else []
-        text = re.sub(r"^Description e\.g\.? .{0,60}?Max \d+ characters\s*", "", " ".join(lines), flags=re.I)  # the hint of the council's own form
+        text = re.sub(r"^Description e\.g\.? .{0,60}?Max \d+ characters\s*(?:\(letters\)\s*)?", "", " ".join(lines), flags=re.I)  # the hint of the council's own form
         offered = next((v for k, v in plain.items() if "adopt" in k), "")  # "Available for Adoption", "Enquire about adopting by calling 6566 3200"
         if offered.lower() != "yes" or not_offered(heading, text[:300]):
             continue
