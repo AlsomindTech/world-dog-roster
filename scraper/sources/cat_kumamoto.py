@@ -15,7 +15,8 @@ COMPLETE = True
 EXTRA = {}
 HREF = r"/animals/detail/\d+$"
 PAGE = URL + "/page:{n}"
-CALLED = re.compile(r"(?:保健所での|センターでの)?(?:呼称|名前|愛称|仮名|通称)\s*(?:は|[:：])\s*「?([^\s「」。、，,（(♪☆★]{1,20})」?(?:です)?")
+CALLED = re.compile(r"(?:(?:保健所|センター)(?:での|の)?)?(?:呼称|呼び名|名前|愛称|仮名|通称)\s*(?:は|[:：])\s*「?([^\s「」。、，,（(♪☆★]{1,20})」?(?:です)?")
+WITH_AGE = re.compile(r"^\s*([^\s\d０-９。、]{1,10}?(?:君|くん|ちゃん|さん))\s*([0-9０-９]{1,2})\s*[歳才]\s*$")  # "ソラ君９歳": its name and its real age
 
 
 def fetch(f):
@@ -37,7 +38,11 @@ def fetch(f):
     EXTRA.update(pages=pages, own_pages_not_read=headings.fill_ja(f, recs))
     for r in recs:
         said = CALLED.search(r["note"])
-        if said:
+        both = WITH_AGE.match(r["note"])
+        if both:
+            r.update(name=both.group(1), age=f"{int(both.group(2))}歲", note="")
+            r.pop("name_placeholder", None)
+        elif said:
             r["name"] = said.group(1)[:40]
             r.pop("name_placeholder")
             r["note"] = (r["note"][:said.start()] + r["note"][said.end():]).strip(" 　、。")
