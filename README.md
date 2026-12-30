@@ -79,7 +79,7 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | Birmingham Dogs Home | 英國伯明罕 | 認養區 | 公開列表頁 |
 | Edinburgh Dog and Cat Home | 英國愛丁堡 | 認養區 | 公開列表頁 |
 | Woodgreen Pets Charity | 英國劍橋郡 | 認養區 | 公開列表頁 |
-| Seconde Chance（法國的收容所與救援團體自己刊登，只取狗；每隻狗標示刊登的單位） | 法國 | 認養區 | 公開列表頁 |
+| Seconde Chance（法國的收容所與救援團體自己刊登，只取狗；每隻狗標示刊登的單位；2026-12-30 起網站只讓法國境內的電腦打開，目前讀不到） | 法國 | 認養區 | 公開列表頁 |
 | Austin Pets Alive!（列表頁只顯示一部分狗） | 美國德州奧斯汀 | 認養區 | 公開列表頁 |
 | Toronto Humane Society | 加拿大多倫多 | 認養區 | 公開列表頁 |
 | Calgary Humane Society | 加拿大卡加利 | 認養區 | 公開列表頁 |
@@ -91,6 +91,29 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 | The Lost Dogs' Home | 澳洲墨爾本 | 認養區 | 公開列表頁 |
 | Milagros Caninos | 墨西哥 | 認養區 | 公開列表頁 |
 | OMUSUBI お結び（日本的保護團體自己刊登，只取狗；網站審核刊登的團體） | 日本 | 認養區 | 公開列表頁 |
+| 熊本県動物愛護センター・保健所 | 日本熊本縣 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| 熊本市動物愛護センター | 日本熊本縣熊本市 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| 広島県動物愛護センター（全部的狗在同一頁，用管理編號向中心詢問） | 日本廣島縣 | 認養區 | 公開列表頁 |
+| 広島市動物愛護センター（全部的狗在同一頁，用編號向中心詢問；只讓給廣島市和府中町的居民） | 日本廣島縣廣島市 | 認養區 | 公開列表頁 |
+| 高知県中央・中村小動物管理センター（高知縣和高知市的收容所，委託公司經營） | 日本高知縣 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| 沖縄県動物愛護管理センター | 日本沖繩縣 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| 旭川市動物愛護センター あにまある | 日本北海道旭川 | 認養區 | 公開列表頁 |
+| Sacramento County Animal Care Services（郡政府的收容所，名單在 24PetConnect） | 美國加州沙加緬度郡 | 認養區 | 公開列表頁 |
+| Hitchcock Road Animal Services（郡政府和市政府的收容所，名單在 24PetConnect） | 美國加州蒙特雷郡 | 認養區 | 公開列表頁 |
+| Ventura County Animal Services（郡政府的收容所，名單在 24PetConnect） | 美國加州文圖拉郡 | 認養區 | 公開列表頁 |
+| Harris County Pets（郡政府的收容所，名單在 24PetConnect） | 美國德州哈里斯郡 | 認養區 | 公開列表頁 |
+| Orange County Animal Services（郡政府的收容所，名單在 24PetConnect） | 美國北卡羅來納州橙郡 | 認養區 | 公開列表頁 |
+| Multnomah County Animal Services（郡政府的收容所；網站只讓程式讀第一頁，所以不是全部） | 美國奧勒岡州波特蘭 | 認養區 | 公開列表頁 |
+| City of Toronto Animal Services（市政府的收容所，名單在 24PetConnect） | 加拿大多倫多市 | 認養區 | 公開列表頁 |
+| City of Calgary Animal Services（市政府的收容所，名單在 24PetConnect） | 加拿大卡加利市 | 認養區 | 公開列表頁 |
+| Cardiff Dogs Home（卡地夫市政府的收容所） | 英國威爾斯卡地夫 | 認養區 | 公開列表頁與每隻狗的頁面 |
+| Brown Street Kennels（丹地市政府的犬舍；全部的狗在同一頁，用編號詢問） | 英國蘇格蘭丹地 | 認養區 | 公開列表頁 |
+| Tierheim Dresden（德勒斯登市政府的收容所；全部的狗在同一頁，用編號詢問） | 德國德勒斯登 | 認養區 | 公開列表頁 |
+| Tierschutzzentrum Dortmund（多特蒙德市政府的收容所） | 德國多特蒙德 | 認養區 | 每隻狗的頁面 |
+| TierQuarTier Wien（維也納市政府的收容所） | 奧地利維也納 | 認養區 | 公開列表頁 |
+| Blacktown Animal Rehoming Centre（布萊克敦市政府的收容所） | 澳洲雪梨布萊克敦 | 認養區 | 公開列表頁 |
+| Campbelltown Animal Care Facility（坎貝爾敦市政府的收容所） | 澳洲雪梨坎貝爾敦 | 認養區 | 公開列表頁 |
+| 澳洲 11 個地方政府的收容所（Queanbeyan-Palerang、Griffith、Nambucca Valley、Armidale、Bathurst、Wingecarribee、Mid-Western、Kempsey、Warrumbungle、Southern Grampians、Baw Baw；只取寫明可以認養的；沒有自己的頁面，用編號詢問） | 澳洲新南威爾斯州、維多利亞州 | 認養區 | 公開列表頁 |
 
 最高原則：不讓使用者連到已經不存在的狗，或已經沒在運作的組織。
 - 網頁上的每一隻狗，都是當天在原網站目前的名單上實際看到的；點照片會打開這隻狗在原網站自己的頁面
@@ -108,6 +131,8 @@ https://cleonap.com/?utm_source=github&utm_medium=referral&utm_campaign=dog-rost
 - 有些收容所只在狗自己的頁面上寫已預訂、不開放認養，列表上沒有寫。這些來源每天把每一隻的頁面都打開確認；其他來源每天抽查 8 隻，發現有這種情況，就改成每天全部打開（`scraper/ownpage.py`；來源檔寫 `OWN_PAGES = True` 的固定全部打開）。頁面已經不存在的，也不列入
 - OMUSUBI 找到家之後仍把動物留在列表上，卡片開頭寫「お結び決定」（已決定）、「トライアル中」（試住中）、「審査中」（審核中）；這些都不列入（2026-12-24 起；之前誤列了約 1,000 隻）。刊登的人在名字裡寫「Adopted」「Adoption pending」「en cours d'adoption」「réservé」的也不列入
 - 原網站的名字或列表卡片上寫已預訂、已有人選或申請已滿（「feste Interessenten」「voldoende kandidaten」「募集を停止」）、暫停中（「On hold」）、試住中（「zur Probe」「お試し中」）、還沒開放（「bientôt à l'adoption」）、已找到家（「a trouvé sa famille」）、已被認養、已離世（例如「Regenbogenbrücke」「虹の橋」「무지개다리」或只寫「Verstorben」的標籤）的狗不列入。這些字寫在 `scraper/words.py`，每次執行會拿來檢查名單上的每一隻，包括當次沒有重讀的來源；收容所只徵求助養人的，放在幫助區
+- ジモティー的刊登人找到新家之後，常常不撤下貼文，只改標題（「里親様が決まりました」「譲渡完了」「ありがとうございました」「一旦受付中止」）。標題說已有新家、已有人選或暫停受理的，都不列入（`scraper/titles.py`；2026-12-30 起，之前誤列了約 670 隻）。刊登在狗的分類裡的貓、鳥等其他動物，和只公告送養會的貼文，也不列入
+- 照片打不開，或只是「沒有照片」的圖、收容所放的示意圖，算沒有照片，不顯示在網頁上（`scraper/photos.py`；2026-12-30 起）。700 隻以內的來源，每張照片都打開確認，之後每 10 到 17 天再確認一次；打不開的每天再試
 - 網頁只顯示最近一次完整更新時，在原網站目前名單上看到的狗；完整更新超過 30 小時沒有成功，網頁暫停顯示名單，避免列出可能已被認養或已離世的狗
 
 ## 執行方式
