@@ -1,7 +1,7 @@
 """Japan: Kumamoto Prefecture (熊本県動物愛護), dogs and cats that can be adopted from its health centres and animal centre.
 
-The cards have no name, so the name is the kind and the control number. (Kumamoto City has a centre and a list of its own:
-kumamoto_city.py.)
+The cards have no name; the animal's own page often gives one in a remark ("呼称：裕二郎"). Without it the name is the kind and the
+control number. (Kumamoto City has a centre and a list of its own: kumamoto_city.py.)
 """
 import re
 
@@ -15,6 +15,7 @@ COMPLETE = True
 EXTRA = {}
 HREF = r"/animals/detail/\d+$"
 PAGE = URL + "/page:{n}"
+CALLED = re.compile(r"(?:保健所での|センターでの)?(?:呼称|名前|愛称|仮名|通称)\s*(?:は|[:：])\s*「?([^\s「」。、，,（(♪☆★]{1,20})」?(?:です)?")
 
 
 def fetch(f):
@@ -34,6 +35,12 @@ def fetch(f):
             r["since"] = f"{came.group(1)}-{int(came.group(2)):02d}-{int(came.group(3)):02d}"
         r["note"] = ""  # the rest of the card is the centre's phone number
     EXTRA.update(pages=pages, own_pages_not_read=headings.fill_ja(f, recs))
+    for r in recs:
+        said = CALLED.search(r["note"])
+        if said:
+            r["name"] = said.group(1)[:40]
+            r.pop("name_placeholder")
+            r["note"] = (r["note"][:said.start()] + r["note"][said.end():]).strip(" 　、。")
     if not recs:
         raise RuntimeError(pick("no dogs parsed", "no cats parsed"))
     return recs

@@ -23,7 +23,7 @@ def in_list(card):
 
 def name_fix(name):
     name = re.sub(r"\s*20\d\d年\d{1,2}月\d{1,2}日\s*", " ", name).strip()  # the day it was put on the list
-    return re.sub(r"^(?:推進棟\s*|成犬譲渡促進プログラム\s*)+", "", name).strip() or name, ""  # where it lives, the programme it is in
+    return re.sub(r"^(?:NEW\s*|推進棟\s*|成犬譲渡促進プログラム\s*)+", "", name, flags=re.I).strip() or name, ""  # where it lives, the programme it is in
 
 
 def fetch(f):

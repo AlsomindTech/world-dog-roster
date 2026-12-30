@@ -1,6 +1,7 @@
 """US: Multnomah County Animal Services (Portland, Oregon): the county's own shelter, dogs and cats.
 
-One list for all animals, 24 a page. A card has the name, what the shelter asks of the new home ("No Cats", "OK with Kids 12+"),
+One list for all animals, 24 a page; the site asks programs to read only the first page (robots.txt), so the list is never complete.
+A card has the name, what the shelter asks of the new home ("No Cats", "OK with Kids 12+"),
 the breed, the sex, the age and where the animal lives. The breed is the only word that says which kind of animal it is
 ("American Shelter Dog", "Domestic Cat"); an animal whose breed says neither is left out and named in the report.
 """
@@ -12,7 +13,7 @@ from scraper.translate import breed_info
 
 NAME = "Multnomah County Animal Services（美國 奧勒岡州波特蘭）"
 URL = "https://www.multcopets.org/adoptables"
-COMPLETE = True
+COMPLETE = False
 EXTRA = {}
 SHARED = True  # dogs and cats are on the same pages: read once for both
 HREF = r"multcopets\.org/adoptable/\d+/?$"
@@ -20,7 +21,7 @@ SEX = re.compile(r"(?:neutered |spayed |intact |unaltered )?(?:male|female|unkno
 RULE = re.compile(r"(?:no|ok|good|not|only|needs?|adults?|kids?|children|dogs?|cats?)\b.{0,40}", re.I)
 OTHER_KIND = re.compile(pick(r"\bcat\b|domestic\s+\w+hair|\bkitten\b|rabbit|guinea|hamster|bird|parrot|snake|lizard|turtle|tortoise|chicken|rooster|pig\b|goat",
                              r"\bdog\b|\bpuppy\b|rabbit|guinea|hamster|bird|parrot|snake|lizard|turtle|tortoise|chicken|rooster|pig\b|goat"), re.I)
-OURS = re.compile(pick(r"\bdog\b|\bpuppy\b", r"\bcat\b|domestic\s+\w+hair|\bkitten\b"), re.I)
+OURS = re.compile(pick(r"\bdog\b|\bpuppy\b|\bpit ?bull|shepherd|terrier|retriever|hound", r"\bcat\b|domestic\s+\w+hair|\bkitten\b"), re.I)
 CARDS = {}
 
 
@@ -41,12 +42,10 @@ def keep(card):
 def fetch(f):
     CARDS.clear()
     EXTRA["kind_not_clear"] = []
-    recs, pages = cardlist.read_pages(f, URL, HREF, page_url=URL + "?page={m}", max_pages=20, cc="US", org="Multnomah County Animal Services",
-                                      place="Troutdale, Oregon", idp="us-multnomah", keep=keep, all_dogs=True)
+    recs, _ = cardlist.read_pages(f, URL, HREF, cc="US", org="Multnomah County Animal Services", place="Troutdale, Oregon", idp="us-multnomah", keep=keep, all_dogs=True)
     for r in recs:
         r.update(CARDS.get(r["link"], {}))
         r["ref"] = r["link"].rstrip("/").rsplit("/", 1)[-1]
-    EXTRA["pages"] = pages
     if not recs:
         raise RuntimeError(pick("no dogs parsed", "no cats parsed"))
     return recs
