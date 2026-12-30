@@ -11,7 +11,7 @@ from scraper import ownpage
 from scraper.common import clean, img_url
 from scraper.headings import NOT_ANIMAL
 from scraper.sources import cardlist
-from scraper.translate import breed_rows
+from scraper.stories import age_in, breed_in
 from scraper.words import story_note
 
 NAME = "Cardiff Dogs Home（英國 威爾斯卡地夫市）"
@@ -21,27 +21,9 @@ EXTRA = {}
 OWN_PAGES = False  # they are all opened here
 HREF = r"cardiffdogshome\.co\.uk/20\d\d/\d\d/[^/]+/?$"
 HELLO = re.compile(r"^(?:hello|hi)\b.{0,6}\b(?:i.?m|i am|we.?re|we are|my name)\b", re.I)
-NUMBER = {w: i for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split(), 1)}
-AGE = re.compile(rf"(?:(approx(?:imately)?\.?|aged?|around|about|just)\s+)?\b(\d{{1,2}}(?:\s*(?:-|–|to|or)\s*\d{{1,2}})?|{'|'.join(NUMBER)})[\s-]*(year|month|week)s?\b(\s*-?\s*(?:old|young|of age))?", re.I)
 STAGE = re.compile(r"\b(puppy|young adult|young|middle aged|adult|senior|older|elderly)\b", re.I)
 WISH = re.compile(r"^I(?:'m|’m|\s)\s*(?:am |need|prefer|would|may|do|don.?t|can|not)", re.I)  # "I need an active home, ...": what a home must have
-PLAIN = re.compile(r"\b(cane corso|chow|staff(?:y|ie)|lurcher|whippet|greyhound|labrador|husky|malinois|dachshund|spaniel|collie|beagle|rottweiler|poodle|pomeranian|chihuahua|terrier|corgi|mastiff|bulldog)\b")
 MONTH = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
-
-
-def breed_in(text):
-    """The first breed of the table that a story names, with " cross" when the story says so."""
-    words = re.findall(r"[A-Za-z][A-Za-z'’-]*", text)
-    for i in range(len(words)):
-        if not (words[i][0].isupper() or (i and words[i - 1].lower() == "old")):
-            continue
-        for n in (4, 3, 2, 1):
-            name = " ".join(words[i:i + n])
-            rows = breed_rows(name)[0]
-            if rows and rows[0][1] != "Mixed breed" and i + n <= len(words):
-                return name + (" cross" if i + n < len(words) and re.fullmatch(r"cross|x|mix|crossbreed", words[i + n], re.I) else "")
-    said = PLAIN.search(text[:160])  # "our beautiful chow Miss Red": written without a capital
-    return said.group(1).title() if said else ""
 
 
 def details(html_text, base, rec):
@@ -64,10 +46,9 @@ def details(html_text, base, rec):
     size = next((m.group(1).lower() for x in texts[1:8] if (m := re.match(r"(small|medium|large)\b.{0,12}\bsized$", x, re.I))), "")
     if size:
         rec["size"] = size[0].upper()
-    # "3-year-old", "approximately 13 years young"; not "at the centre for 12 months"
-    age, stage = next((m for m in AGE.finditer(tale) if m.group(1) or m.group(4)), None), STAGE.search(line)
+    age, stage = age_in(tale), STAGE.search(line)
     if age:
-        rec["age"] = f"{NUMBER.get(age.group(2).lower(), age.group(2))} {age.group(3).lower()}s"
+        rec["age"] = age
     elif stage:
         rec["age"] = {"older": "senior", "elderly": "senior", "middle aged": "adult"}.get(stage.group(1).lower(), stage.group(1).lower())
     rec["breed"] = breed_in(tale)

@@ -7,7 +7,7 @@ import re
 from bs4 import BeautifulSoup
 
 from scraper.common import clean, img_url
-from scraper.sources.cardiff import NUMBER, breed_in
+from scraper.stories import age_in, breed_in, sex_in
 from scraper.words import not_offered, story_note
 
 NAME = "Brown Street Kennels（英國 蘇格蘭丹地市）"
@@ -15,7 +15,6 @@ URL = "https://www.dundeecity.gov.uk/service-area/neighbourhood-services/brown-s
 COMPLETE = True
 EXTRA = {}
 OWN_PAGES = False  # the dogs have no pages of their own
-AGE = re.compile(rf"\b(\d{{1,2}}|{'|'.join(NUMBER)})(?:[\s-]and[\s-]a[\s-]half)?[\s-]*(year|month|week)s?\b", re.I)
 
 
 def parse(html_text, base):
@@ -36,10 +35,8 @@ def parse(html_text, base):
         photo = img_url(img, base) if img is not None else ""
         ref = re.search(r"/(\d{4,6})\D", photo)
         fact = lambda label: next(iter(re.findall(label + r"\s*:\s*([^|]+)", said)), "").strip()  # noqa: E731
-        sex = re.search(r"\b(?:(female|girl|she|her)|(male|boy|he|his))\b", said, re.I)
-        age = AGE.search(said)
         out.append({"id": "gb-dundee-" + (ref.group(1) if ref else re.sub(r"\W+", "-", name.lower())), "cc": "GB", "name": name[:40], "breed": fact("Breed")[:60] or breed_in(text),
-                    "sex": "未標示" if not sex else "母" if sex.group(1) else "公", "age": f"{NUMBER.get(age.group(1).lower(), age.group(1))} {age.group(2).lower()}s" if age else "",
+                    "sex": sex_in(said), "age": age_in(said),
                     "place": "Dundee, Scotland", "org": "Brown Street Kennels (Dundee City Council)", "status": "listed", "photo": photo, "link": base, "link_kind": "shelter",
                     "ref": ref.group(1) if ref else name, "contact": "01382 432100", "note": story_note(next((x.strip("\u200b") for x in lines[1:] if len(x) > 60 and "|" not in x), "")), "since": ""})
     said_n = re.search(r"We have\s*(\d+)\s*dogs? available", clean(soup.get_text(" ")), re.I)

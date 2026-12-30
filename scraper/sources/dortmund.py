@@ -1,8 +1,9 @@
-"""Germany: Tierschutzzentrum Dortmund, the City of Dortmund's own animal home: dogs, cats and small animals looking for a home.
+"""Germany: Tierschutzzentrum Dortmund, the City of Dortmund's own animal home: dogs looking for a home.
 
-The city's overview builds its list in the visitor's browser, so the animals' own pages are found in the city's site map. An own page has
-the name and breed as its heading, labelled facts (Geburtsdatum, Geschlecht, Größe, Im Tierschutzzentrum seit dem) and small cards of the
-other animals that are looking for a home; a card with "reserviert" is promised to somebody.
+The city's overview builds its list in the visitor's browser. An animal's own page has the name and breed as its heading, labelled facts
+(Geburtsdatum, Geschlecht, Größe, Im Tierschutzzentrum seit dem) and small cards of the other animals that are looking for a home, with
+"reserviert" on the ones that are promised to somebody. So one page leads to all others: the reading starts from the pages that were on
+our list the day before, or from START.
 """
 import re
 from urllib.parse import urljoin
@@ -11,17 +12,16 @@ from bs4 import BeautifulSoup
 
 from scraper import kinds
 from scraper.common import clean, img_url
-from scraper.species import CAT, OTHER, pick
+from scraper.species import CAT, OTHER
 from scraper.words import not_offered, story_note
 
 NAME = "Tierschutzzentrum Dortmund（德國 多特蒙德市）"
 URL = "https://www.dortmund.de/themen/tiere/tierschutzzentrum/tiervermittlung/"
-MAP = "https://www.dortmund.de/technisches/sitemap.xml"
+START = ["mr-bo-3", "venus", "crusty-2", "gabby-3", "chico-4", "bernd-5", "ben-3", "kruemel-2", "mila-2", "thor-2", "findus", "angel-2", "erna"]
 COMPLETE = True
 EXTRA = {}
 OWN_PAGES = False  # they are all opened here
-SHARED = True  # the same pages for dogs, cats and other animals
-MAX_PAGES = 150
+MAX_PAGES = 120
 OWN = re.compile(r"https://www\.dortmund\.de/themen/tiere/tierschutzzentrum/tiervermittlung/[\w-]+\.html")
 FEMALE, MALE = re.compile(r"\bweiblich\b", re.I), re.compile(r"\bmännlich\b", re.I)
 
@@ -91,17 +91,17 @@ def parse(html_text, base):
 
 
 def fetch(f):
-    g = f.get(MAP, timeout=60)
-    g.raise_for_status()
-    links = set(OWN.findall(g.text))
-    for m in re.findall(r"<loc>\s*([^<\s]+\.xml[^<\s]*)\s*</loc>", g.text)[:15]:  # a map of maps
-        if not links:
-            links |= set(OWN.findall(f.get(m, timeout=60).text))
-    recs, taken, unread = {}, set(), 0
-    for link in sorted(links)[:MAX_PAGES]:
+    queue = [u for u in getattr(f, "known", []) if OWN.fullmatch(u)] + [f"{URL}{x}.html" for x in START]
+    recs, taken, opened, unread = {}, set(), 0, 0
+    asked = set()
+    while queue and opened < MAX_PAGES:
+        link = queue.pop(0)
+        if link in asked:
+            continue
+        asked.add(link)
         try:
             r = f.get(link, timeout=60, retries=1)
-            if r.status_code == 404:
+            if r.status_code in (404, 410):  # it has found a home
                 continue
             r.raise_for_status()
         except PermissionError:
@@ -109,15 +109,18 @@ def fetch(f):
         except Exception:
             unread += 1
             continue
+        opened += 1
         for address, rec in parse(r.text, r.url).items():
+            if address not in asked:
+                queue.append(address)
             if rec is None:
                 taken.add(address)
             elif address not in recs or address == r.url:  # the animal's own page says more than its card
                 recs[address] = rec
-    EXTRA.update(own_pages=len(links), not_read=unread, taken=len(taken))
-    if links and unread > len(links) * 0.25:
-        raise RuntimeError(f"{unread} of {len(links)} animals' pages could not be read")
+    EXTRA.update(own_pages=opened, not_read=unread, taken=len(taken))
+    if unread > max(3, opened * 0.25):
+        raise RuntimeError(f"{unread} of {opened + unread} animals' pages could not be read")
     out = [r for a, r in recs.items() if a not in taken]
-    if not out and not OTHER:
-        raise RuntimeError(pick("no dogs parsed", "no cats parsed"))
+    if not out:
+        raise RuntimeError("no dogs parsed")
     return out
