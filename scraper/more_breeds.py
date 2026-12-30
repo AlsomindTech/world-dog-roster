@@ -110,6 +110,15 @@ DOGS = [
     ["德國硬毛指示犬", "German Wirehaired Pointer", "ジャーマン・ワイヤーヘアード・ポインター", "Deutsch Drahthaar", "Chien d'arrêt allemand à poil dur", "Wyżeł niemiecki szorstkowłosy", "Braco alemán de pelo duro",
      "Bracco tedesco a pelo duro", "Drahthaar"],
     ["大陸鬥牛犬", "Continental Bulldog", "コンチネンタル・ブルドッグ", "Continental Bulldog", "Bouledogue continental", "Buldog kontynentalny", "Bulldog continental", "Bulldog continentale", "Continental Bulldogge"],
+    ["那不勒斯獒犬", "Neapolitan Mastiff", "ナポリタン・マスティフ", "Mastino Napoletano", "Mâtin de Naples", "Mastif neapolitański", "Mastín napolitano", "Mastino napoletano"],
+    ["萬能㹴", "Airedale Terrier", "エアデール・テリア", "Airedale Terrier", "Airedale terrier", "Airedale terrier", "Airedale terrier", "Airedale terrier"],
+    ["卡羅萊納犬", "Carolina Dog", "カロライナ・ドッグ", "Carolina Dog", "Chien de Caroline", "Carolina Dog", "Perro de Carolina", "Carolina Dog"],
+    ["猴㹴", "Affenpinscher", "アーフェンピンシャー", "Affenpinscher", "Affenpinscher", "Affenpinczer", "Affenpinscher", "Affenpinscher"],
+    ["德國品犬", "German Pinscher", "ジャーマン・ピンシャー", "Deutscher Pinscher", "Pinscher allemand", "Pinczer średni", "Pinscher alemán", "Pinscher tedesco"],
+    ["德國獵㹴", "German Hunting Terrier", "ヤークト・テリア", "Deutscher Jagdterrier", "Terrier de chasse allemand", "Niemiecki terier myśliwski", "Terrier cazador alemán", "Jagdterrier tedesco", "Jagdterrier"],
+    ["史奇派克犬", "Schipperke", "スキッパーキ", "Schipperke", "Schipperke", "Schipperke", "Schipperke", "Schipperke"],
+    ["北海道犬", "Hokkaido", "北海道犬", "Hokkaido", "Hokkaïdo", "Hokkaido", "Hokkaido", "Hokkaido"],
+    ["布爾阿拉伯犬", "Bull Arab", "ブル・アラブ", "Bull Arab", "Bull Arab", "Bull Arab", "Bull Arab", "Bull Arab"],
 ]
 
 CATS = [
@@ -133,26 +142,32 @@ CATS = [
 
 # another spelling -> the English name of its row
 DOG_WORDS = {
-    "Mixed breed": ("雑種（ミックス犬）", "雑種犬", "米克斯", "Blandras", "X-breed", "Large Mixed Breed", "Medium Mixed Breed", "Small Mixed Breed", "Cruzado", "Cruzada", "Cruce", "Mestiza", "kruising", "Bastard", "Kundel"),
+    "Mixed breed": ("雑種（ミックス犬）", "雑種犬", "米克斯", "Blandras", "X-breed", "Large Mixed Breed", "Medium Mixed Breed", "Small Mixed Breed", "Cruzado", "Cruzada", "Cruce", "Mestiza", "kruising", "Bastard", "Kundel", "雑種(ミックス)", "雑種（ミックス）", "Cross breed", "Crossbreed"),
     "German Shepherd": ("ON", "Pastor Aleman", "Owczarek niemiecki"),
     "American Staffordshire Terrier": ("AST", "American Staffordshire", "American Staff", "American Satff", "American Stafford", "Am. Staffordshire Terrier", "Am. Stafford", "Amstaff", "Amstaf", "Staff", "Staffordshire", "Staffordshire terrier americain", "Staffie americain"),
-    "Pit Bull": ("Am Pit Bull Ter", "PIT", "Pitbull", "Pit Bull", "Pit Bull Terrier"),
+    "Pit Bull": ("Am Pit Bull Ter", "PIT", "Pitbull", "Pit Bull", "Pit Bull Terrier", "American Pit Bull", "Pitbullterrier", "Pitbull Terrier"),
     "Staffordshire Bull Terrier": ("Staff Bull Terrier", "Staffie"),
     "Belgian Malinois": ("Berger belge malinois", "Malinois", "Berger malinois", "BELG", "Malinois Belgian Shepherd", "Mechelse herder", "Pastor belga malinois"),
     "Labrador Retriever": ("LABRAD", "Labrador", "Labrador Retr"),
     "American Bulldog": ("Amer Bulldog", "Bouledogue americain", "Bouledogue américain"),
     "Jack Russell Terrier": ("Jack russel", "Jack Russell"),
-    "Great Dane": ("Dogue allemand", "Deutsche Dogge"),
+    "Great Dane": ("Dogue allemand", "Deutsche Dogge", "Dogge"),
     "French Bulldog": ("BOULEDOGUE FRANCAIS Français", "BOULEDOGUE Bouledogue Français", "Bouledogue francais"),
     "Border Collie": ("BORDER",),
     "Poodle": ("Miniature Poodle", "Standard Poodle", "Toy Poodle"),
     "Greyhound": ("Levrier", "Lévrier"),
     "Parson Russell Terrier": ("Parson russel",),
-    "American Bully": ("American Bully XL",),
+    "American Bully": ("American Bully XL", "American Bully Pocket", "Pocket Bully"),
     "Shiba Inu": ("柴", "柴犬"),
     "Yorkshire Terrier": ("ヨークシャテリア", "Yorkshire", "Yorkie"),
     "Siberian Husky": ("Husky siberiano",),
     "Chihuahua": ("Chihuahua Short Coat", "Chihuahua Long Coat"),
+    "Australian Cattle Dog": ("Cattle Dog", "Red Heeler", "Queensland Heeler", "Red Cattle",),
+    "Rhodesian Ridgeback": ("Ridgeback",),
+    "Australian Shepherd": ("Miniatur Australian Shepherd", "Miniature Australian Shepherd", "Mini Aussie",),
+    "Cane Corso": ("Cane Corso Italiano", "Russische Cane Corso",),
+    "Shar Pei": ("Chinese Sharpei", "Chinese Shar-Pei", "Sharpei",),
+    "Catahoula Leopard Dog": ("Catahoula Leopard Hound",),
 }
 CAT_WORDS = {
     "Mixed breed": ("雑種（ミックス猫）", "雑種（ミックス犬）", "Mestizo", "X-breed"),

@@ -230,11 +230,19 @@ for raw in open(os.path.join(HERE, "discover_list.txt"), encoding="utf-8"):
                     with gzip.open(f"{OUT}/raw/src_{os.environ.get('SPECIES') or 'dog'}_{url}_{len(kept)}.gz", "wb") as g:
                         g.write(f"<!-- {r.status_code} {r.url} -->\n".encode() + r.content[:3_000_000])
                 return r
-            f.get = get
+            plain_post = type(f).post
+            def post(address, *a, **kw):  # noqa: E306  (the answers to a page's own list request are kept too)
+                r = plain_post(f, address, *a, **kw)
+                if len(kept) < 5:
+                    kept.append(address)
+                    with gzip.open(f"{OUT}/raw/src_{os.environ.get('SPECIES') or 'dog'}_{url}_{len(kept)}.gz", "wb") as g:
+                        g.write(f"<!-- {r.status_code} {r.url} -->\n".encode() + r.content[:3_000_000])
+                return r
+            f.get, f.post, f.known = get, post, []
             try:
                 recs = mod.fetch(f)
             finally:
-                del f.get
+                del f.get, f.post
             from scraper.species import OTHER, SPECIES
             from scraper.words import not_offered
             taken = [x["id"] for x in recs if not_offered(x.get("name"), x.get("note"))]

@@ -2,7 +2,7 @@
 
 A council's page lists every animal in its care, ten a page: a heading with the name or number, "Found on 17 December 2026", and
 labelled lines (Council Reference Number, Breed, Colour, Sex, Desexed, Additional Info, Available for Adoption: Yes). Strays whose owner
-is still being looked for are in the same list without that last line: they are left out. The next page is asked for with the page's
+is still being looked for are in the same list without that last line: they are counted and left out. The next page is asked for with the page's
 own "Next" button (a form). This file is not a source itself: blacktown.py, qprc.py, griffith.py ... say which council's page to read.
 """
 import re
@@ -12,7 +12,8 @@ from bs4 import BeautifulSoup
 
 from scraper import kinds
 from scraper.common import clean, img_url
-from scraper.species import OTHER, pick
+from scraper.species import CAT, OTHER, pick
+from scraper.stories import age_in, breed_in, sex_in
 from scraper.words import not_offered, story_note
 
 MAX_PAGES = 40
@@ -25,8 +26,6 @@ SHORT = {"am staff": "American Staffordshire Terrier", "amstaff": "American Staf
 NOT_NAME = re.compile(r"^(?:a|an|the|very|so|not|looking|good|friendly|shy|male|female|restricted|dogs?|cats?|kittens?|pupp(?:y|ies)|your|our|just|still|currently|"
                       r"lost|found|missing|rego|imp|impound(?:ed)?|pound|surrender(?:ed)?|stray|unknown|na|n/a|no|yes)$", re.I)
 STATUS = re.compile(r"adopt|available|ready|lost|missing|found|male\b|rego|impound|surrender|\bfor sale\b", re.I)
-AGE = re.compile(r"(?:(?P<before>approx(?:imately)?\.?|aged?|about|around|est(?:imated)?\.?|roughly)\s*:?\s*)?(?P<n>\d{1,2})\s*-?\s*"
-                 r"(?P<unit>years?|yrs?|y/?o\b|months?|mths?|weeks?|wks?)\s*(?P<after>-?\s*old|of age|young)?", re.I)
 
 
 def age_of(text):
@@ -41,17 +40,6 @@ def age_of(text):
         return f"{m.group(1)} {'years' if m.group(2).lower() == 'y' else 'months'}"
     m = re.match(r"\s*(puppy|kitten|juvenile|young|adult|mature|senior)", text, re.I)
     return {"mature": "senior", "juvenile": "young"}.get(m.group(1).lower(), m.group(1).lower()) if m else ""
-
-
-def age_in(text):
-    """The age that a sentence gives: "Approx. 18 months of age" -> "18 months"; "vaccination due in 2 weeks" is none."""
-    for m in AGE.finditer(text):
-        if re.search(r"\b(?:from|over|under|until|at)\s*$", text[:m.start()], re.I):  # "desexing booked from 4 months old"
-            continue
-        if m.group("before") or m.group("after") or m.group("unit").lower().replace("/", "") == "yo":
-            unit = m.group("unit").lower()[0]
-            return f"{m.group('n')} " + {"y": "years", "m": "months", "w": "weeks"}[unit]
-    return ""
 
 
 def breed_of(breed, cross):
@@ -76,7 +64,9 @@ def name_of(heading, text):
 def parse(html_text, base, who, own=""):
     """(records of this run's animals, how many entries of all kinds the page has, how many the site says there are)."""
     soup, out, n = BeautifulSoup(html_text, "lxml"), [], 0
-    for item in soup.select(".item-adoption"):
+    for item in soup.select(".list-item"):
+        if item.select_one("h2") is None or item.select_one(".list-item-details, .published-on") is None:
+            continue
         n += 1
         facts = {}
         for li in item.select("li"):
@@ -100,15 +90,15 @@ def parse(html_text, base, who, own=""):
         since = f"{came.group(3)}-{MONTH.get(came.group(2).lower(), 1):02d}-{int(came.group(1)):02d}" if came else ""
         img = item.select_one("img.thumbnail-image") or item.find("img")
         about = [x.strip(" -") for x in lines if x.startswith("-") and len(x) > 4]
-        sex = {"male": "公", "female": "母"}.get(plain.get("sex", "").lower().split(" ")[0], "未標示")
+        sex = {"male": "公", "female": "母"}.get(plain.get("sex", "").lower().split(" ")[0]) or sex_in(f"{heading}. {text}")
         if sex != "未標示" and plain.get("desexed", "").lower().startswith("yes"):
             sex += "（已結紮）"
         slug = re.sub(r"[^a-z0-9]+", "-", ref.lower()).strip("-")
         if not own:  # these numbers start again every year, and one number can stand for two animals
             slug = "-".join(x for x in (slug, re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"), since.replace("-", "")) if x)
         rec = {"id": f"{who['idp']}-{slug}", "cc": "AU", "name": (name or ref or heading)[:40],
-               "breed": breed_of(breed, cross), "sex": sex,
-               "age": age_of(after("Age")) or age_in(text), "color": plain.get("colour", "")[:40], "place": who["place"], "org": who["org"], "status": "available",
+               "breed": breed_of(breed, cross) or ("" if CAT or OTHER else breed_in(text[:300])), "sex": sex,
+               "age": age_of(after("Age")) or age_in(f"{heading}. {text}"), "color": plain.get("colour", "")[:40], "place": who["place"], "org": who["org"], "status": "available",
                "photo": img_url(img, base) if img is not None else "", "link": urljoin(base, own + ref) if own else base, "ref": ref,
                "note": ", ".join(about[:4])[:100] or story_note(text), "since": since}
         if not own:
