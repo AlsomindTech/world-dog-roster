@@ -513,8 +513,9 @@ def main():
         "tier2_total": len(tier2),
         "tier3_total": len(tier3),
         "game": game,
-        "new_today": len(new_ids),
-        "events_today": {t: sum(1 for e in events if e["type"] == t) for t in ("adopted", "left", "reserved", "hidden")},
+        # of the whole day: a later run of a few sources does not set these numbers back to its own
+        "new_today": sum(1 for r in current.values() if r.get("first") == TODAY and shown(r)),
+        "events_today": {t: sum(1 for e in day_events if e["type"] == t) for t in ("adopted", "left", "reserved", "hidden")},
         "countries": countries,
         "sources": src_report,
         "requests": f.count,
@@ -531,7 +532,7 @@ def main():
     except Exception:
         hist = []
     hist = [h for h in hist if h.get("date") != TODAY]
-    hist.append({"date": TODAY, "total": summary["total"], "new": len(new_ids), **summary["events_today"],
+    hist.append({"date": TODAY, "total": summary["total"], "new": summary["new_today"], **summary["events_today"],
                  "by_src": {s_["id"]: s_["count"] for s_ in src_report}})
     hist = sorted(hist, key=lambda h: h["date"])[-400:]
     with open(hist_path, "w", encoding="utf-8") as fh:
