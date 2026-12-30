@@ -99,6 +99,7 @@ def parse(html_text, base, page, *, cc, org, place, idp):
         name = re.sub(r"\s*\(?\s*#?\s*" + re.escape(ref) + r"\s*\)?\s*$", "", facts.get("name", "")).strip(" *\"'.-")
         opened = OPEN.search(str(node)) or OPEN.search(str((node.parent.attrs if node.parent is not None else {}).get("onclick") or ""))
         photo = img_url(img, base)
+        name = re.sub(r"\s*\(.*$", "", name).strip() or name  # "Royce (Hidden Gem)": remarks of the shelter
         rec = {"id": f"{idp}-{ref}", "cc": cc, "name": (name.title() if name.isupper() else name)[:60] or ref, "breed": "", "sex": "未標示", "age": "", "place": place, "org": org, "status": "available", "photo": "" if re.search(r"no[-_]?(?:image|photo)", photo, re.I) else photo,
                "link": f"{SITE}{opened.group(1)}/Details/{opened.group(2)}/{opened.group(3)}" if opened else base, "ref": ref, "note": "", "since": ""}
         facts_of(facts, rec)

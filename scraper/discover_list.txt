@@ -1,21 +1,11 @@
-# round 49: public shelters: Vienna's photos, Dortmund's pages, the councils' lists with their strays, Calgary
+# round 50: the small councils of Australia in one reader; Sudbury, Surrey, Monterrey
 species	dog
-source	tierquartier
-source	dortmund
-source	qprc
-source	griffith
-source	armidale
+source	au_councils
 source	calgary_city
-source	dundee
+ca-sudbury+	https://www.greatersudbury.ca/live/animal-services-and-wildlife/animal-shelter/adopt-a-pet/
+ca-surrey+	https://www.surrey.ca/services-payments/animals/surrey-animal-resource-centre/adopt-pet
+mx-monterrey-lista	https://huellitas.monterrey.gob.mx/assets/AnimalesLista.3441a2b2.js
 species	cat
-source	tierquartier
-source	qprc
-source	griffith
-source	armidale
-source	calgary_city
+source	au_councils
 species	other
-source	tierquartier
-source	qprc
-source	griffith
-source	armidale
-source	calgary_city
+source	au_councils

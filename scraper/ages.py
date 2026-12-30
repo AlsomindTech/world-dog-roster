@@ -113,7 +113,7 @@ def plain(text, today):
     if word is not None:
         return zh(word)
     born = birth(re.sub(r"^(?:推定|約|约)\s*", "", t))
-    if m := re.fullmatch(rf"((?:19|20)\d\d)\s*(?:{YEARS})", t, re.I):  # "2013 años": the year of birth in the place of the age
+    if m := re.fullmatch(rf"(?:ca?\.?|circa|ok\.?|około|env\.?)?\s*((?:19|20)\d\d)\s*(?:{YEARS})", t, re.I):  # "2013 años": the year of birth in the place of the age
         born = (int(m.group(1)), 0, 0)
     if born:
         return since_birth(born, today) or t

@@ -61,7 +61,7 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            # shelters that a city, county or prefecture runs itself
            "cat_kumamoto", "kumamoto_city", "hiroshima_pref", "hiroshima_city", "cat_okinawa", "cat_asahikawa",
            "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "calgary_city", "cardiff", "dundee",
-           "dresden", "dortmund", "tierquartier", "blacktown", "campbelltown", "qprc", "griffith", "nambucca", "armidale", "orgs"]
+           "dresden", "dortmund", "tierquartier", "blacktown", "campbelltown", "au_councils", "orgs"]
 # the sources that also have cats, and the ones that have only cats
 CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
                "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
@@ -69,14 +69,14 @@ CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingco
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
                "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca",
                "spca_hk", "spca_sg", "hiroshima_city", "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "calgary_city",
-               "dresden", "tierquartier", "blacktown", "campbelltown", "qprc", "griffith", "nambucca", "armidale"]
+               "dresden", "tierquartier", "blacktown", "campbelltown", "au_councils"]
 # the sources that also have other animals, and the ones that have only other animals
 OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
                  "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi",
                  "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca", "sacramento", "monterey", "ventura", "harris", "orange_nc", "toronto_city", "calgary_city", "dresden", "tierquartier", "blacktown",
-                 "campbelltown", "qprc", "griffith", "nambucca", "armidale"]
+                 "campbelltown", "au_councils"]
 if CAT:
     SOURCES = CAT_SOURCES
 if OTHER:

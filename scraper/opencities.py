@@ -3,7 +3,7 @@
 A council's page lists every animal in its care, ten a page: a heading with the name or number, "Found on 17 December 2026", and
 labelled lines (Council Reference Number, Breed, Colour, Sex, Desexed, Additional Info, Available for Adoption: Yes). Strays whose owner
 is still being looked for are in the same list without that last line: they are counted and left out. The next page is asked for with the page's
-own "Next" button (a form). This file is not a source itself: blacktown.py, qprc.py, griffith.py ... say which council's page to read.
+own "Next" button (a form). This file is not a source itself: blacktown.py and au_councils.py say which councils' pages to read.
 """
 import re
 from urllib.parse import urljoin
@@ -80,7 +80,8 @@ def parse(html_text, base, who, own=""):
             continue
         lines = [clean(x) for x in facts["additional info"].stripped_strings] if "additional info" in facts else []
         text = " ".join(lines)
-        if plain.get("available for adoption", "").lower() != "yes" or not_offered(heading, text[:300]):
+        offered = next((v for k, v in plain.items() if "adopt" in k), "")  # "Available for Adoption", "Enquire about adopting by calling 6566 3200"
+        if offered.lower() != "yes" or not_offered(heading, text[:300]):
             continue
         name = name_of(heading, text)
         after = lambda label: next((lines[i + 1].strip(" :") for i, x in enumerate(lines[:-1]) if re.fullmatch(label + r"\s*:?", x, re.I)), "")  # noqa: E731
