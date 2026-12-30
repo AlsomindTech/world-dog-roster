@@ -98,9 +98,9 @@ AGE_WORDS = {
     **dict.fromkeys(("adult", "adulte", "erwachsen", "dorosły", "dorosła", "adulto", "adulta"), "成犬"),
     **dict.fromkeys(("senior", "sénior", "mayor", "anziano", "anziana"), "老犬"),
     **dict.fromkeys(("unknown", "unbekannt", "inconnu", "noage", "no age", "不明", "age unknown"), ""),
-    **dict.fromkeys(("子犬", "仔犬", "子猫", "仔猫", "幼齢"), "幼犬"),
+    **dict.fromkeys(("子犬", "仔犬", "子猫", "仔猫", "幼齢", "幼獣"), "幼犬"),
     **dict.fromkeys(("若齢", "若犬", "若い"), "青年犬"),
-    **dict.fromkeys(("成齢", "成犬", "成猫"), "成犬"),
+    **dict.fromkeys(("成齢", "成犬", "成猫", "成熟", "中齢"), "成犬"),
     **dict.fromkeys(("老齢", "高齢", "老犬", "老猫", "シニア", "シニア犬", "シニア猫", "middle aged to senior"), "老犬"),
     **dict.fromkeys(("middle aged", "middle-aged"), "成犬"),
 }
@@ -119,6 +119,7 @@ def says_none(text, species):
         rf"現在[^。]{{0,25}}{a}[はが][^。]{{0,12}}(?:いません|おりません|ありません|ございません)|{a}[はが]現在[^。]{{0,8}}(?:いません|おりません|ありません|ございません)|"
         rf"(?:目前|現在|暫時)[^。]{{0,12}}(?:沒有|没有|無)[^。]{{0,12}}{a}|(?:현재|등록된)[^.]{{0,15}}{a}[^.]{{0,10}}없습니다|"
         rf"\bno\s+{a}\s+(?:are\s+)?(?:currently|at\s+(?:the|this)\s+moment|at\s+present|right\s+now|available|(?:looking\s+)?for\s+adoption)|"
+        rf"(?<![\d,.])0\s+results?(?:\(s\))?\s+found\b|\bwe\s+have\s+(?:0|no)\s+{a}\s+available|"
         rf"\bcurrently\s+(?:have\s+)?no\s+{a}\b|\b{now_de}\b[^.]{{0,40}}\bkeine?\s+{a}\b|\bkeine?\s+{a}\s+(?:in\s+der\s+vermittlung|zur\s+vermittlung)|"
         rf"\baucune?\s+{a}\s+(?:n.est|disponible|à\s+l.adoption|pour\s+le\s+moment|actuellement)|\bpas\s+de\s+{a}\s+(?:à\s+l.adoption\s+)?(?:pour\s+le\s+moment|actuellement)|"
         rf"\b(?:momenteel|op\s+dit\s+moment)\b[^.]{{0,30}}\bgeen\s+{a}\b|\bno\s+hay\s+{a}\b[^.]{{0,30}}(?:momento|actualmente|disponibles|adopci[óo]n)|"

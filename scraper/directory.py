@@ -104,7 +104,8 @@ SINGLE_ORG = ("spca_tw", "cawia", "doghome", "thara", "artt", "soidog", "batters
               "zaragoza", "kingcounty", "koeln_zollstock", "tierheim_karlsruhe", "tirol", "salzburg", "berner_tierschutz", "manytears", "hope_rescue",
               "birmingham_dogs", "edch", "woodgreen", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "milagros",
               "cat_kumamoto", "kumamoto_city", "hiroshima_pref", "hiroshima_city", "cat_okinawa", "cat_asahikawa", "sacramento", "ventura", "multnomah",
-              "toronto_city", "cardiff", "kochi", "dresden", "blacktown")  # adopteereendier, secondechance and omusubi list many shelters or groups
+              "toronto_city", "cardiff", "kochi", "dundee", "dresden", "dortmund", "tierquartier",
+              "blacktown", "campbelltown", "qprc", "griffith", "nambucca", "armidale")  # adopteereendier, secondechance and omusubi list many shelters or groups
 SITE_OF = {"montgomery": "https://www.montgomerycountymd.gov/animal-services-adoption-center/",
            "gunma": "https://www.pref.gunma.jp/soshiki/86/",
            "bardot": "https://www.fondationbrigittebardot.fr/",  # the dogs are on its adoption site

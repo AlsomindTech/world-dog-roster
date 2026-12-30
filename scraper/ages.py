@@ -44,8 +44,9 @@ ERAS = {"令和": 2018, "平成": 1988, "昭和": 1925}
 
 
 def western(text):
-    """Years of the Japanese calendar as they are counted elsewhere: 令和8年 -> 2026年, 平成元年 -> 1989年."""
-    return re.sub(r"(令和|平成|昭和)\s*(\d{1,2}|元)\s*年", lambda m: f"{ERAS[m.group(1)] + (1 if m.group(2) == '元' else int(m.group(2)))}年", str(text or ""))
+    """Years of the Japanese calendar as they are counted elsewhere: 令和8年 -> 2026年, 平成元年 -> 1989年, H30.7/12 -> 2018.7/12."""
+    t = re.sub(r"(令和|平成|昭和)\s*(\d{1,2}|元)\s*年", lambda m: f"{ERAS[m.group(1)] + (1 if m.group(2) == '元' else int(m.group(2)))}年", str(text or ""))
+    return re.sub(r"(?<![A-Za-z])([RHS])\s*(\d{1,2})(?=\s*[./年]\s*\d)", lambda m: str({"R": 2018, "H": 1988, "S": 1925}[m.group(1)] + int(m.group(2))), t)
 
 
 def day(text):
@@ -103,6 +104,7 @@ def since_birth(born, today):
 def plain(text, today):
     """The age in the one wording; the text itself when it is not understood; "" when it says nothing."""
     t = " ".join(western(text).replace("，", ",").split())
+    t = re.sub(r"生後\s*(?=[\d約])|(?<=[歳才月週])齢$", "", t)  # "生後3ヶ月", "2ヶ月齢"
     if not t or re.fullmatch(r"\W*|(?:約|约)?\s*[?？]\s*(?:歲|岁|歳)?|n/?a|none", t, re.I):
         return ""
     word = AGE_WORDS.get(t.lower())

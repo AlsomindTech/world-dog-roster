@@ -70,8 +70,12 @@ def labelled(texts, labels):
 
 
 FACTS_JA = {"breed": ("種類", "品種", "犬種", "猫種"), "sex": ("性別",), "age": ("推定年齢", "年齢", "年令", "生年月日", "推定生年月日"), "color": ("毛色", "被毛色"),
-            "size": ("体格", "体の大きさ", "大きさ", "体型"), "note": ("センターからのコメント", "その他特徴", "性格", "特徴", "備考", "コメント", "紹介文"), "since": ("収容日", "収容年月日", "保護日", "入所日"),
+            "size": ("体格", "体の大きさ", "大きさ", "体型"), "note": ("センターからのコメント", "その他特徴", "性格", "特徴", "人馴れ", "人慣れ", "備考", "コメント", "紹介文"), "since": ("収容日", "収容年月日", "保護日", "入所日"),
             "updated": ("最終更新日", "更新日")}
+
+
+# remarks that are the centre's own records, not words about the animal
+NOT_ABOUT = re.compile(r"^[○〇■●◯・]|実施済|陰性|陽性|ワクチン|予防接種|検便|体重|現在の状態|時点での|発見されました|収容日|保護されました|マイクロチップ|^(?:種類|性別|年齢|体\s*格)\s*[:：]")
 
 
 def facts_ja(html_text, today=None):
@@ -82,17 +86,20 @@ def facts_ja(html_text, today=None):
         x.decompose()
     said = every_labelled([clean(x) for x in soup.stripped_strings], [x for v in FACTS_JA.values() for x in v])
     # the same words can stand in the page's search fields: the first value that can be one is taken
-    fits = {"breed": lambda x: len(x) <= 40 and x not in ("犬", "猫", "犬猫", "動物", "すべて", "全て", "その他"), "sex": lambda x: sex_ja(x) != "未標示" and len(x) <= 24, "age": lambda x: re.search(r"\d|[幼成老]", x) and len(x) <= 40, "size": lambda x: x[0] in "小中大",
-            "since": ages.day, "updated": ages.day, "note": lambda x: len(x) > 3}
+    fits = {"breed": lambda x: len(x) <= 40 and x not in ("犬", "猫", "犬猫", "動物", "すべて", "全て", "その他"), "sex": lambda x: sex_ja(x) != "未標示" and len(x) <= 24, "age": lambda x: re.search(r"\d|[幼成老若高中]", x) and len(x) <= 40, "size": lambda x: x[0] in "小中大",
+            "since": ages.day, "updated": ages.day, "note": lambda x: len(x) > 3 and not NOT_ABOUT.search(x)}
     got = {k: next((x for label in v for x in said.get(label, []) if x and fits.get(k, lambda x: len(x) <= 40)(x)), "") for k, v in FACTS_JA.items()}
     out = {}
-    if got["breed"]:
-        out["breed"] = got["breed"]
+    if got["breed"]:  # "種類：雑種 性別：メス 体 格：中型": all in one line
+        out["breed"] = re.split(r"\s*(?:性別|体\s*格|毛色|年齢)\s*[:：]", got["breed"])[0]
     if got["sex"]:
         out["sex"] = sex_ja(got["sex"])
     if got["age"]:
         then = re.search(r"[（(]\s*(20\d\d)年?", ages.western(got["age"]))  # "2～4歳（2026年）": the year of the estimate
-        age = re.sub(r"[（(].*$|\s*(?:体重|去勢|避妊|不妊|フィラリア|オス|メス).*$", "", got["age"]).strip()
+        age = re.sub(r"[（(].*$|\s*(?:体重|去勢|避妊|不妊|フィラリア|オス|メス).*$|^(?:推定)?生年月日\s*[:：]?\s*", "", got["age"]).strip()
+        born = re.fullmatch(r"((?:19|20)\d\d)\s*[./年-]\s*(\d{1,2})\s*[./月-]\s*(\d{1,2})\s*日?\s*(?:頃|生まれ|生)?", ages.western(age))
+        if born:  # "2017.9/26", "H30.7/12": the birthday stands in the place of the age
+            age = "{}年{}月{}日".format(*born.groups())
         out["age"] = ages.since_then(age + ("歳" if re.fullmatch(r"\d{1,2}", age) else ""), then.group(1) if then else "", today)
     if got["color"]:
         out["color"] = got["color"]

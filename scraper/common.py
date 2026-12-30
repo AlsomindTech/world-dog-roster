@@ -126,15 +126,15 @@ class Fetcher:
         raise err
 
 
-    def post(self, url, data, timeout=60):
-        """Sends a page's own form (the "next page" button of some sites is one), with the same rules and pauses as get()."""
+    def post(self, url, data=None, json=None, timeout=60):
+        """Sends a page's own form or list request (the "next page" button of some sites is one), with the same rules and pauses as get()."""
         if not self.allowed(url):
             raise PermissionError(f"robots.txt disallows {url}")
         host = urlparse(url).netloc
         wait = self.crawl_delay(url) - (time.time() - self.last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
-        r = self.s.post(url, data=data, timeout=timeout)
+        r = self.s.post(url, data=data, json=json, timeout=timeout)
         self.last[host] = time.time()
         self.count += 1
         if "charset" not in (r.headers.get("content-type") or "").lower() and b"utf-8" in r.content[:3000].lower():

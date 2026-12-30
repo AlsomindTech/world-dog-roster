@@ -60,20 +60,23 @@ SOURCES = ["taiwan_moa", "spca_tw", "cawia", "doghome", "thara", "artt", "montgo
            "omusubi", "tbb_basel", "montreal_spca", "spca_hk", "spca_sg",
            # shelters that a city, county or prefecture runs itself
            "cat_kumamoto", "kumamoto_city", "hiroshima_pref", "hiroshima_city", "cat_okinawa", "cat_asahikawa",
-           "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "cardiff", "dresden", "blacktown", "orgs"]
+           "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "cardiff", "dundee",
+           "dresden", "dortmund", "tierquartier", "blacktown", "campbelltown", "qprc", "griffith", "nambucca", "armidale", "orgs"]
 # the sources that also have cats, and the ones that have only cats
 CAT_SOURCES = ["taiwan_moa", "spca_tw", "doghome", "artt", "montgomery", "kingcounty", "zaragoza", "rescueme", "cuddly", "battersea", "ark", "kara", "gyeonggi", "gunma",
                "tierheim_muenchen", "tierheim_hamburg", "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz",
                "adopteereendier", "sanscollier", "veeweyde", "utrecht", "dyrenes", "spa_lyon", "bardot", "secondechance", "napaluchu", "krakow", "wroclaw", "poznan", "anaa", "malaga",
                "woodgreen", "edch", "austin_pets", "toronto_humane", "calgary_humane", "sydney_dch", "lost_dogs_home", "chibawan", "omusubi",
                "cat_nspca", "cat_uspca", "cat_spca_il", "cat_okinawa", "cat_kumamoto", "cat_asahikawa", "cat_hamamatsu", "cat_katthem", "cat_spca_nz", "cat_neco_republic", "tbb_basel", "montreal_spca",
-               "spca_hk", "spca_sg", "hiroshima_city", "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city", "dresden", "blacktown"]
+               "spca_hk", "spca_sg", "hiroshima_city", "kochi", "sacramento", "monterey", "ventura", "harris", "orange_nc", "multnomah", "toronto_city",
+               "dresden", "dortmund", "tierquartier", "blacktown", "campbelltown", "qprc", "griffith", "nambucca", "armidale"]
 # the sources that also have other animals, and the ones that have only other animals
 OTHER_SOURCES = ["taiwan_moa", "loverabbit", "cuddly", "montgomery", "kingcounty", "rescueme", "secondechance", "adopteereendier", "dyrenes", "tierheim_muenchen", "tierheim_hamburg",
                  "tierheim_bremen", "tierheim_karlsruhe", "koeln_zollstock", "tierschutz_austria", "tirol", "salzburg", "berner_tierschutz", "tbb_basel", "veeweyde", "spa_lyon",
                  "poznan", "wroclaw", "kroliki", "azyl_torun", "anaa", "woodgreen", "manytears", "worldhorsewelfare", "redwings", "cat_nspca", "austin_pets", "ebr_oregon",
                  "toronto_humane", "calgary_humane", "montreal_spca", "ottawa_humane", "cat_spca_nz", "sydney_dch", "ark", "cat_asahikawa", "tsubasa", "nagano", "kara", "gyeonggi",
-                 "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca", "sacramento", "monterey", "ventura", "harris", "orange_nc", "toronto_city", "blacktown"]
+                 "spca_hk", "spca_sg", "mickaboo", "rabbitrescue_ca", "sacramento", "monterey", "ventura", "harris", "orange_nc", "toronto_city", "dresden", "dortmund", "tierquartier", "blacktown",
+                 "campbelltown", "qprc", "griffith", "nambucca", "armidale"]
 if CAT:
     SOURCES = CAT_SOURCES
 if OTHER:
