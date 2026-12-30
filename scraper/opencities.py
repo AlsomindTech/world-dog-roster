@@ -53,6 +53,7 @@ def breed_of(breed, cross):
 def name_of(heading, text):
     """The animal's name: "#131 Boss" -> Boss, "Conney - ready for adoption - DSH, Male - 0751" -> Conney; "" when there is only a number."""
     for part in re.split(r"\s+[-–|]\s+|\s*\|\s*", re.sub(r"[“”\"]", "", heading)):
+        part = re.sub(r"\s*\([A-Z]{2,4}\)", "", part)  # "Suki (SUR)", "Checkers (STR)": surrendered, stray
         part = re.sub(r"\bpound name\b|#?\b(?:[a-z]{1,5}-)?\w*\d[\w/-]*\b|#", " ", part, flags=re.I)
         words = [w for w in part.split() if not NOT_NAME.match(w)]
         name = " ".join(words).strip(" -–,:'’*")
@@ -79,7 +80,7 @@ def parse(html_text, base, who, own=""):
         if not kind.strip(" ,") or (DOG_OR_CAT.search(kind) if OTHER else not OURS.search(kind)):
             continue
         lines = [clean(x) for x in facts["additional info"].stripped_strings] if "additional info" in facts else []
-        text = " ".join(lines)
+        text = re.sub(r"^Description e\.g\.? .{0,60}?Max \d+ characters\s*", "", " ".join(lines), flags=re.I)  # the hint of the council's own form
         offered = next((v for k, v in plain.items() if "adopt" in k), "")  # "Available for Adoption", "Enquire about adopting by calling 6566 3200"
         if offered.lower() != "yes" or not_offered(heading, text[:300]):
             continue

@@ -1,11 +1,4 @@
-# round 50: the small councils of Australia in one reader; Sudbury, Surrey, Monterrey
+# round 51: the councils of Australia once more; the list of Monterrey
 species	dog
 source	au_councils
-source	calgary_city
-ca-sudbury+	https://www.greatersudbury.ca/live/animal-services-and-wildlife/animal-shelter/adopt-a-pet/
-ca-surrey+	https://www.surrey.ca/services-payments/animals/surrey-animal-resource-centre/adopt-pet
-mx-monterrey-lista	https://huellitas.monterrey.gob.mx/assets/AnimalesLista.3441a2b2.js
-species	cat
-source	au_councils
-species	other
-source	au_councils
+mx-monterrey-api	https://bienestaranimal.run.apismty.gob.mx/rest/v1/animales/adopciones/?estatus_adopcion=false
